@@ -125,8 +125,8 @@ export default function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10 text-slate-900">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-black/30 md:grid-cols-2">
-        <section className="relative hidden min-h-[620px] flex-col justify-between overflow-hidden bg-blue-700 p-10 text-white md:flex">
-          <div className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-[40px] border-white/10" />
+        <section className="relative hidden min-h-155 flex-col justify-between overflow-hidden bg-blue-700 p-10 text-white md:flex">
+          <div className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-40 border-white/10" />
           <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-2xl" />
           <div className="relative">
             <DosthLogo className="h-12 w-12 rounded-2xl bg-white p-2" />
@@ -144,7 +144,7 @@ export default function Login() {
           </div>
         </section>
 
-        <section className="flex min-h-[560px] flex-col justify-center px-6 py-12 sm:px-12 md:px-14">
+        <section className="flex min-h-140 flex-col justify-center px-6 py-12 sm:px-12 md:px-14">
           <div className="mb-10 md:hidden">
             <DosthLogo className="h-11 w-11 rounded-xl" />
             <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
