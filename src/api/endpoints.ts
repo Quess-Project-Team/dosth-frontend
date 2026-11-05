@@ -1,4 +1,9 @@
-export const API_ENDPOINTS = {
-  auth: { login: "/api/v1/auth/login" },
-  dashboard: "/api/v1/admin/dashboard",
-} as const;
+export const ENDPOINTS = {
+  auth: {
+    adminLogin: '/auth/admin/login',
+    verifyAdminTotp: '/auth/admin/totp/verify',
+    requestOtp: '/auth/otp/request',
+    verifyOtp: '/auth/otp/verify',
+    refresh: '/auth/token/refresh',
+  },
+}
