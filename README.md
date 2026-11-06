@@ -2,6 +2,16 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## API configuration
+
+Set `VITE_API_BASE_URL` to the backend API base before starting or building the frontend. The local example is in `.env.example`; for local development, create `.env.development` with:
+
+```text
+VITE_API_BASE_URL=http://localhost:8080/api/v1
+```
+
+Set the same variable to the staging or production API base in the corresponding deployment environment. Vite embeds this value into the frontend build, so rebuild when changing environments. Do not put backend secrets in Vite variables.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

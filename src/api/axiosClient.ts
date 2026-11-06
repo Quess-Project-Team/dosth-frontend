@@ -1,13 +1,14 @@
 import axios from 'axios'
+import { API_BASE_URL } from './apiBaseUrl'
 import { tokenStorage } from '../utils/tokenStorage'
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
 
 axiosClient.interceptors.request.use((config) => {
-  if (config.url?.startsWith('/auth/')) {
+  if (config.url?.includes('/auth/')) {
     config.headers.delete('Authorization')
     return config
   }
