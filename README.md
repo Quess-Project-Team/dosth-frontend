@@ -4,13 +4,21 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 ## API configuration
 
-Set `VITE_API_BASE_URL` to the backend API base before starting or building the frontend. The local example is in `.env.example`; for local development, create `.env.development` with:
+Set `VITE_API_BASE_URL` to the backend origin before starting or building the frontend. The API client appends paths under `/api/v1`; do not include that path in the base URL.
 
-```text
-VITE_API_BASE_URL=http://localhost:8080/api/v1
-```
+| Environment | Example origin | Vite configuration |
+| --- | --- | --- |
+| Local | `http://localhost:8080` | Copy `.env.example` to `.env.development` |
+| Staging | `https://api-staging.example.com` | Copy `.env.staging.example` to `.env.staging`, then build with `npm run build -- --mode staging` |
+| Production | `https://api.example.com` | Copy `.env.production.example` to `.env.production`, then build with `npm run build` |
 
-Set the same variable to the staging or production API base in the corresponding deployment environment. Vite embeds this value into the frontend build, so rebuild when changing environments. Do not put backend secrets in Vite variables.
+Vite embeds this value into the frontend build, so build separately for each environment. Local HTTP is allowed only for localhost during development; staging and production must use HTTPS. Environment variables prefixed with `VITE_` are public in the built app: never put backend secrets, database credentials, JWT signing keys, or TOTP encryption keys in them.
+
+The backend must allow the exact frontend origin through CORS. Use explicit origins and the minimum required methods and headers; do not use wildcard origins for authenticated production traffic. Enable credentialed requests only if the agreed backend contract uses cookies.
+
+The frontend endpoint paths are centralized in `src/api/endpoints.ts`. The database ERD does not define HTTP DTOs, token delivery, or cookie behavior; confirm those with the backend API contract before wiring enrollment, recovery, refresh rotation, or logout.
+
+The `src/types/database.types.ts` models use the ERD's column names. The ERD does not show nullability or enum values, and database `bigint`/`numeric` serialization depends on the backend driver, so those types intentionally allow nulls and string-or-number values where applicable. These row types are not a substitute for API response DTOs.
 
 Currently, two official plugins are available:
 

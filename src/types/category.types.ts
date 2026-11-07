@@ -1,1 +1,1 @@
-export interface Category { id: string; name: string; active: boolean; }
+export type { CategoriesRow as Category } from './database.types'

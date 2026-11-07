@@ -21,9 +21,24 @@ function getErrorMessage(error: unknown, fallback: string) {
     if (!error.response) {
       return "Cannot reach the API server. Start the backend and check that VITE_API_BASE_URL points to it.";
     }
-    if (error.response.status === 404) {
-      return "The admin authentication endpoint was not found. Check the backend API routes.";
+
+    switch (error.response.status) {
+      case 400:
+        return "The sign-in request was invalid. Check the submitted details and try again.";
+      case 401:
+        return "Sign-in could not be verified. Check your credentials or authenticator code and try again.";
+      case 403:
+        return "This administrator account is not permitted to sign in.";
+      case 404:
+        return "The admin authentication endpoint was not found. Check the backend API routes.";
+      case 429:
+        return "Too many sign-in attempts. Wait a moment before trying again.";
     }
+
+    if (error.response.status >= 500) {
+      return "The API server encountered an error. Please try again later.";
+    }
+
     return `The API returned an error (${error.response.status}). Please try again or check the backend logs.`;
   }
   return error instanceof Error ? error.message : fallback;
