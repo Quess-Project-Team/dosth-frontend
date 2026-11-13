@@ -23,9 +23,9 @@ type SidebarItem = {
 }
 
 const sidebarItems: SidebarItem[] = [
-  { label: 'Dashboard', icon: 'dashboard' },
+  { label: 'Dashboard', icon: 'dashboard', path: '/dashboard' },
+  { label: 'KYC Verification', icon: 'shield', path: '/kyc' },
   { label: 'Helper Management', icon: 'users' },
-  { label: 'KYC Verification', icon: 'shield' },
   { label: 'Customer Management', icon: 'customer' },
   { label: 'User Management', icon: 'users', path: '/users' },
   { label: 'Categories & Pricing', icon: 'categories' },
