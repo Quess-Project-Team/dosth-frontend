@@ -251,8 +251,10 @@ export default function Users() {
         <div className="flex items-center gap-3">
           <img
             alt="Dosth"
-            className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-white p-1 object-contain"
+            className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 bg-white object-contain"
+            height={48}
             src="/dosth-logo.png"
+            width={48}
           />
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">User Management</h1>
