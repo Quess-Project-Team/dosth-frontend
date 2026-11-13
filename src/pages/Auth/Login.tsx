@@ -310,7 +310,7 @@ export default function Login() {
             className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-2xl"
           />
           <div className="relative">
-            <DosthLogo className="h-12 w-12 rounded-2xl bg-white p-2" />
+            <DosthLogo className="h-12 w-12" />
             <p className="mt-8 text-sm font-semibold uppercase tracking-[0.24em] text-blue-100">
               Dosth Admin
             </p>

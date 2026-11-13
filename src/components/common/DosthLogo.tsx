@@ -21,11 +21,18 @@ export default function DosthLogo(props: DosthLogoProps) {
         strokeWidth="1.8"
       />
       <path
-        d="m12.8 15.9 2.1 2.1 4.5-4.7"
+        d="m9.4 14.7 2.2-1.9a2 2 0 0 1 2.6.1l1 .8 1.1-.8a2 2 0 0 1 2.5.1l1.4 1.2-2.7 3a2 2 0 0 1-2.7.1l-.9-.8-1 .8a2 2 0 0 1-2.7-.1l-2.6-2.5Z"
         stroke="white"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.8"
+        strokeWidth="1.5"
+      />
+      <path
+        d="m13.1 13.8 1.5 1.4 1.7-1.4m-4.2 2.4.6.6m5-4 .7.6"
+        stroke="white"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.3"
       />
     </svg>
   )
