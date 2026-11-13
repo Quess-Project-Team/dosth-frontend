@@ -153,7 +153,7 @@ export default function Sidebar() {
           collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
         }`}
       >
-        <DosthLogo className="h-7.5 w-7.5 shrink-0" />
+        <DosthLogo />
         {!collapsed && <span className="text-sm font-semibold text-slate-900">Dosth</span>}
       </div>
 
