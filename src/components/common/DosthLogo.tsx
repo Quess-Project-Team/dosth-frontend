@@ -1,6 +1,6 @@
-import type { SVGProps } from "react";
+import type { SVGProps } from 'react'
 
-type DosthLogoProps = SVGProps<SVGSVGElement>;
+type DosthLogoProps = SVGProps<SVGSVGElement>
 
 export default function DosthLogo(props: DosthLogoProps) {
   return (
@@ -28,5 +28,5 @@ export default function DosthLogo(props: DosthLogoProps) {
         strokeWidth="1.8"
       />
     </svg>
-  );
+  )
 }

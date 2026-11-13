@@ -14,25 +14,54 @@ export interface AdminLoginRequest {
 }
 
 export interface AdminLoginChallenge {
-  challengeToken: string
-  mfaRequired: true
+  challenge: string
+  nextStep: 'TOTP_ENROLLMENT' | 'TOTP_VERIFICATION'
+  expiresInSeconds: number
 }
 
-export interface AdminAuthUser {
-  id: number | string
-  username: string
-  role: 'ADMIN'
+export interface AdminTotpEnrollmentRequest {
+  challenge: string
 }
 
-export interface AdminLoginResponse {
+export interface AdminTotpEnrollment {
+  secret: string
+  otpAuthUri: string
+  nextStep: 'VERIFY_TOTP'
+}
+
+export interface AdminTotpEnrollmentVerifyRequest {
+  challenge: string
+  code: string
+}
+
+export interface AdminTotpEnrollmentVerifyResponse {
+  message: string
+  recoveryCodes: string[]
+}
+
+export interface AdminTotpVerifyRequest {
+  challenge: string
+  code: string
+}
+
+export interface AdminRecoveryVerifyRequest {
+  challenge: string
+  recoveryCode: string
+}
+
+export interface AdminTokenResponse {
   accessToken: string
   refreshToken: string
-  user: AdminAuthUser
+  tokenType: string
+  expiresIn: number
 }
 
-export interface VerifyAdminTotpRequest {
-  challengeToken: string
-  totpCode: string
+export interface AdminRefreshTokenRequest {
+  refreshToken: string
+}
+
+export interface AdminLogoutRequest {
+  refreshToken: string
 }
 
 export interface RequestOtpRequest {

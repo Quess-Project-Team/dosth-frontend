@@ -25,7 +25,7 @@ if (
 
 const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(apiBaseUrl.hostname)
 
-if (apiBaseUrl.protocol !== 'https:' && !(import.meta.env.DEV && isLocalHost)) {
+if (apiBaseUrl.protocol !== 'https:' && !(import.meta.env.MODE === 'development' && isLocalHost)) {
   throw new Error('VITE_API_BASE_URL must use HTTPS outside local development.')
 }
 

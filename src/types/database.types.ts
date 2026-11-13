@@ -3,7 +3,8 @@ export type DatabaseBigInt = number | string
 export type DatabaseDecimal = number | string
 export type DatabaseTimestamp = string
 export type DatabaseEnum = string
-export type DatabaseJson = null | boolean | number | string | DatabaseJson[] | { [key: string]: DatabaseJson }
+export type DatabaseJson =
+  null | boolean | number | string | DatabaseJson[] | { [key: string]: DatabaseJson }
 // The ERD does not specify column nullability.
 export type DatabaseColumn<T> = T | null
 
