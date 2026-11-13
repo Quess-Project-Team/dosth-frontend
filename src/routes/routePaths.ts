@@ -1,6 +1,6 @@
 export const ROUTE_PATHS = {
   login: "/login",
-  dashboard: "/",
+  dashboard: "/dashboard",
   helpers: "/helpers",
   kyc: "/kyc",
   customers: "/customers",
