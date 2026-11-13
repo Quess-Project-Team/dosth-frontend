@@ -1,28 +1,21 @@
-
-import { useState } from "react";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { useState } from 'react'
+import { CalendarDays, ChevronDown } from 'lucide-react'
 
 interface DateRangeFilterProps {
-  onChange?: (value: string) => void;
+  onChange?: (value: string) => void
 }
 
-export default function DateRangeFilter({
-  onChange,
-}: DateRangeFilterProps) {
-  const [selectedRange, setSelectedRange] = useState("30");
+export default function DateRangeFilter({ onChange }: DateRangeFilterProps) {
+  const [selectedRange, setSelectedRange] = useState('30')
 
   const handleChange = (value: string) => {
-    setSelectedRange(value);
-    onChange?.(value);
-  };
+    setSelectedRange(value)
+    onChange?.(value)
+  }
 
   return (
     <div className="relative inline-flex items-center">
-
-      <CalendarDays
-        size={16}
-        className="absolute left-3 text-gray-500 pointer-events-none"
-      />
+      <CalendarDays size={16} className="absolute left-3 text-gray-500 pointer-events-none" />
 
       <select
         value={selectedRange}
@@ -35,11 +28,7 @@ export default function DateRangeFilter({
         <option value="365">Last 365 days</option>
       </select>
 
-      <ChevronDown
-        size={16}
-        className="absolute right-3 text-gray-500 pointer-events-none"
-      />
-
+      <ChevronDown size={16} className="absolute right-3 text-gray-500 pointer-events-none" />
     </div>
-  );
+  )
 }

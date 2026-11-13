@@ -35,14 +35,8 @@ export default function AppRoutes() {
       <Routes>
         <Route path={ROUTE_PATHS.login} element={<Login />} />
         <Route path="/" element={usersRedirect} />
-        <Route
-          path={ROUTE_PATHS.dashboard}
-          element={protectedPage(<Dashboard />)}
-        />
-        <Route
-          path={ROUTE_PATHS.kyc}
-          element={protectedPage(<KycVerification />)}
-        />
+        <Route path={ROUTE_PATHS.dashboard} element={protectedPage(<Dashboard />)} />
+        <Route path={ROUTE_PATHS.kyc} element={protectedPage(<KycVerification />)} />
         <Route path={ROUTE_PATHS.users} element={usersRoute} />
         <Route path="/user" element={usersRedirect} />
         <Route path="/user-management" element={usersRedirect} />
@@ -51,7 +45,3 @@ export default function AppRoutes() {
     </BrowserRouter>
   )
 }
-
-
-
-
