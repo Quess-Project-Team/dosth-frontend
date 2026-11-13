@@ -248,13 +248,18 @@ export default function Users() {
   return (
     <section className="space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">
-            User Management
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage customer, helper, and administrator accounts.
-          </p>
+        <div className="flex items-center gap-3">
+          <img
+            alt="Dosth"
+            className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-white p-1 object-contain"
+            src="/dosth-logo.png"
+          />
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900">User Management</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Manage customer, helper, and administrator accounts.
+            </p>
+          </div>
         </div>
         <button
           className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 sm:self-auto"

@@ -3,7 +3,6 @@ import axios from 'axios'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import { ENDPOINTS } from '../../api/endpoints'
-import DosthLogo from '../../components/common/DosthLogo'
 import { useAuthContext } from '../../context/AuthContext'
 import type {
   AdminLoginChallenge,
@@ -310,7 +309,11 @@ export default function Login() {
             className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-2xl"
           />
           <div className="relative">
-            <DosthLogo className="h-12 w-12" />
+            <img
+              alt="Dosth"
+              className="h-12 w-12 rounded-xl bg-white object-contain p-1"
+              src="/dosth-logo.png"
+            />
             <p className="mt-8 text-sm font-semibold uppercase tracking-[0.24em] text-blue-100">
               Dosth Admin
             </p>
@@ -327,7 +330,11 @@ export default function Login() {
 
         <section className="flex min-h-145 flex-col justify-center px-6 py-10 sm:px-10 md:px-12 lg:px-14">
           <div className="mb-8 md:hidden">
-            <DosthLogo className="h-11 w-11 rounded-xl" />
+            <img
+              alt="Dosth"
+              className="h-11 w-11 rounded-xl bg-white object-contain p-1"
+              src="/dosth-logo.png"
+            />
             <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
               Dosth Admin
             </p>
