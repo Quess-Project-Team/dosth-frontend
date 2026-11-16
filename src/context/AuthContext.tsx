@@ -36,14 +36,52 @@
 //   return context
 // }
 
-import { useMemo, useState, type ReactNode } from 'react'
+// import { useMemo, useState, type ReactNode } from 'react'
+// import { tokenStorage } from '../utils/tokenStorage'
+// import { AuthContext } from './auth-context'
+
+// export function AuthProvider({ children }: { children: ReactNode }) {
+//   const [session, setSession] = useState(() => {
+//     const token = tokenStorage.getAccessToken()
+//     const isAdminAuthenticated = Boolean(token && tokenStorage.getUserRole() === 'ADMIN')
+
+//     if (token && !isAdminAuthenticated) {
+//       tokenStorage.clear()
+//     }
+
+//     return {
+//       token: isAdminAuthenticated ? token : null,
+//       isAdminAuthenticated,
+//     }
+//   })
+
+//   const setAdminSession = (token: string, refreshToken: string) => {
+//     tokenStorage.setAdminTokens(token, refreshToken)
+//     setSession({ token, isAdminAuthenticated: true })
+//   }
+
+//   const clearSession = () => {
+//     tokenStorage.clear()
+//     setSession({ token: null, isAdminAuthenticated: false })
+//   }
+
+//   const value = useMemo(() => ({ ...session, setAdminSession, clearSession }), [session])
+
+//   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+// }
+
+
+
+import { useContext, useMemo, useState, type ReactNode } from 'react'
 import { tokenStorage } from '../utils/tokenStorage'
 import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(() => {
     const token = tokenStorage.getAccessToken()
-    const isAdminAuthenticated = Boolean(token && tokenStorage.getUserRole() === 'ADMIN')
+    const isAdminAuthenticated = Boolean(
+      token && tokenStorage.getUserRole() === 'ADMIN'
+    )
 
     if (token && !isAdminAuthenticated) {
       tokenStorage.clear()
@@ -65,7 +103,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession({ token: null, isAdminAuthenticated: false })
   }
 
-  const value = useMemo(() => ({ ...session, setAdminSession, clearSession }), [session])
+  const value = useMemo(
+    () => ({ ...session, setAdminSession, clearSession }),
+    [session]
+  )
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+// Custom authentication hook
+export function useAuthContext() {
+  const context = useContext(AuthContext)
+
+  if (!context) {
+    throw new Error('useAuthContext must be used inside AuthProvider')
+  }
+
+  return context
 }
