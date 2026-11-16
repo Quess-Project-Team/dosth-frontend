@@ -1,7 +1,7 @@
 
 import { Eye, Check, X } from "lucide-react";
 
-import type { Booking, BookingStatus } from "../../types/booking.types";
+import type { Booking } from "../../types/booking.types";
 import BookingStatusBadge from "./BookingStatusBadge";
 
 interface Props {

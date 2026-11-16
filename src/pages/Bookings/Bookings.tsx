@@ -8,12 +8,7 @@ import BookingTable from "../../components/bookings/BookingTable";
 import BookingActionModal from "../../components/bookings/BookingActionModal";
 
 import { bookingData } from "../../data/bookingData";
-
-import type {
-  Booking,
-  BookingStatus,
-} from "../../types/booking.types";
-
+import type { Booking } from "../../types/booking.types";
 const Bookings = () => {
   const navigate = useNavigate();
 
