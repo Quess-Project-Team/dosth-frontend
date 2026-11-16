@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react'
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
-  return <main className="grid min-h-screen place-items-center p-6">{children}</main>;
+  return <main className="grid min-h-screen place-items-center p-6">{children}</main>
 }

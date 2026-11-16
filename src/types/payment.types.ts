@@ -1,1 +1,1 @@
-export interface Payment { id: string; bookingId: string; amount: number; status: string; }
+export type { PaymentsRow as Payment } from './database.types'

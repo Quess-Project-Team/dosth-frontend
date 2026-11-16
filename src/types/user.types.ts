@@ -1,1 +1,1 @@
-export interface User { id: string; name: string; email?: string; status?: string; }
+export type { UsersRow as User } from './database.types'

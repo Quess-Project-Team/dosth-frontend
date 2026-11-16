@@ -1,13 +1,13 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  children: ReactNode;
-};
+  children: ReactNode
+}
 
-export default function Button({ children, className = "", ...props }: ButtonProps) {
+export default function Button({ children, className = '', ...props }: ButtonProps) {
   return (
     <button className={`rounded-md px-4 py-2 font-medium ${className}`} {...props}>
       {children}
     </button>
-  );
+  )
 }

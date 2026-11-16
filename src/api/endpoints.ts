@@ -1,4 +1,11 @@
-export const API_ENDPOINTS = {
-  auth: { login: "/api/v1/auth/login" },
-  dashboard: "/api/v1/admin/dashboard",
-} as const;
+export const ENDPOINTS = {
+  auth: {
+    adminLogin: '/api/v1/admin/auth/login',
+    enrollAdminTotp: '/api/v1/admin/auth/totp/enroll',
+    verifyAdminTotpEnrollment: '/api/v1/admin/auth/totp/enroll/verify',
+    verifyAdminTotp: '/api/v1/admin/auth/totp/verify',
+    verifyAdminRecovery: '/api/v1/admin/auth/recovery/verify',
+    refresh: '/api/v1/admin/auth/refresh',
+    logout: '/api/v1/admin/auth/logout',
+  },
+}

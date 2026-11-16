@@ -1,1 +1,1 @@
-export interface Booking { id: string; status: string; customerId: string; helperId?: string; }
+export type { BookingsRow as Booking } from './database.types'
