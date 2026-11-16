@@ -154,8 +154,10 @@ export default function Sidebar() {
       >
         <img
           alt="Dosth"
-          className={`${collapsed ? 'h-10 w-10' : 'h-14 w-14'} shrink-0 object-contain`}
+          className="h-10 w-10 shrink-0 rounded-xl object-contain"
+          height={40}
           src="/dosth-logo.png"
+          width={40}
         />
         {!collapsed && <span className="text-sm font-semibold text-slate-900">Dosth</span>}
       </div>
