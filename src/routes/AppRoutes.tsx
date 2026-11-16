@@ -10,23 +10,10 @@ import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
 
 export default function AppRoutes() {
-  const protectedPage = (page: ReactNode) => (
-    <ProtectedRoute>
-      <DashboardLayout>{page}</DashboardLayout>
-    </ProtectedRoute>
-  )
-
-  const usersRoute = import.meta.env.DEV ? (
-    <DashboardLayout>
-      <Users />
-    </DashboardLayout>
-  ) : (
-    <ProtectedRoute>
-      <DashboardLayout>
-        <Users />
-      </DashboardLayout>
-    </ProtectedRoute>
-  )
+  const appPage = (page: ReactNode) => {
+    const pageWithLayout = <DashboardLayout>{page}</DashboardLayout>
+    return import.meta.env.DEV ? pageWithLayout : <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
+  }
 
   const usersRedirect = <Navigate to={ROUTE_PATHS.users} replace />
 
@@ -35,9 +22,9 @@ export default function AppRoutes() {
       <Routes>
         <Route path={ROUTE_PATHS.login} element={<Login />} />
         <Route path="/" element={usersRedirect} />
-        <Route path={ROUTE_PATHS.dashboard} element={protectedPage(<Dashboard />)} />
-        <Route path={ROUTE_PATHS.kyc} element={protectedPage(<KycVerification />)} />
-        <Route path={ROUTE_PATHS.users} element={usersRoute} />
+        <Route path={ROUTE_PATHS.dashboard} element={appPage(<Dashboard />)} />
+        <Route path={ROUTE_PATHS.kyc} element={appPage(<KycVerification />)} />
+        <Route path={ROUTE_PATHS.users} element={appPage(<Users />)} />
         <Route path="/user" element={usersRedirect} />
         <Route path="/user-management" element={usersRedirect} />
         <Route path="*" element={<NotFound />} />

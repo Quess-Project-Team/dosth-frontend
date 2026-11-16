@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import DosthLogo from '../common/DosthLogo'
 
 type SidebarIconName =
   | 'dashboard'
@@ -153,7 +152,11 @@ export default function Sidebar() {
           collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
         }`}
       >
-        <DosthLogo className="h-7.5 w-7.5 shrink-0" />
+        <img
+          alt="Dosth"
+          className={`${collapsed ? 'h-10 w-10' : 'h-14 w-14'} shrink-0 object-contain`}
+          src="/dosth-logo.png"
+        />
         {!collapsed && <span className="text-sm font-semibold text-slate-900">Dosth</span>}
       </div>
 
