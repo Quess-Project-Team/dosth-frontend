@@ -1,15 +1,14 @@
-
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from 'lucide-react'
 
 interface Props {
-  search: string;
-  status: string;
-  service: string;
-  date: string;
-  onSearchChange: (value: string) => void;
-  onStatusChange: (value: string) => void;
-  onServiceChange: (value: string) => void;
-  onDateChange: (value: string) => void;
+  search: string
+  status: string
+  service: string
+  date: string
+  onSearchChange: (value: string) => void
+  onStatusChange: (value: string) => void
+  onServiceChange: (value: string) => void
+  onDateChange: (value: string) => void
 }
 
 const BookingFilters = ({
@@ -25,13 +24,9 @@ const BookingFilters = ({
   return (
     <div className="bg-white p-4 rounded-xl border border-[#eeeafa] shadow-sm">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-3">
-
         {/* Search */}
         <div className="relative">
-          <Search
-            size={19}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
+          <Search size={19} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
 
           <input
             type="text"
@@ -81,10 +76,9 @@ const BookingFilters = ({
           <SlidersHorizontal size={17} />
           Filter
         </div>
-
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default BookingFilters;
+export default BookingFilters
