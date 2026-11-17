@@ -1,25 +1,23 @@
-
-
 export interface Customer {
-  id: number;
-  fullName: string;
-  email: string;
-  phone: string;
-  registrationDate: string;
-  status: "ACTIVE" | "BLOCKED";
+  id: number
+  fullName: string
+  email: string
+  phone: string
+  registrationDate: string
+  status: 'ACTIVE' | 'BLOCKED'
 }
 
 export interface Booking {
-  bookingId: number;
-  serviceName: string;
-  bookingDate: string;
-  amount: number;
-  status: string;
+  bookingId: number
+  serviceName: string
+  bookingDate: string
+  amount: number
+  status: string
 }
 
 export interface CustomerResponse {
-  content: Customer[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
+  content: Customer[]
+  totalElements: number
+  totalPages: number
+  number: number
 }

@@ -8,7 +8,8 @@ import BookingActionModal from '../../components/bookings/BookingActionModal'
 
 import { bookingData } from '../../data/bookingData'
 import type { Booking } from '../../types/booking.types'
-const Bookings = () => {
+
+export function Bookings() {
   const navigate = useNavigate()
 
   const [bookings, setBookings] = useState<Booking[]>(bookingData)
