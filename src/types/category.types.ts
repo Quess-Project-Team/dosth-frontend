@@ -1,1 +1,36 @@
-export type { CategoriesRow as Category } from './database.types'
+export interface CategoryTask {
+  id: string
+  name: string
+  description?: string
+  active: boolean
+}
+
+export interface CategoryRate {
+  hourlyRate: number
+  minimumHours: number
+  commissionPercent: number
+  effectiveFrom: string
+  effectiveTo?: string
+}
+
+export interface ServiceCategory {
+  id: string
+  name: string
+  slug: string
+  description: string
+  iconName: string
+  active: boolean
+  baseHourlyRate: number
+  minimumHours: number
+  commissionPercent: number
+  popular: boolean
+  tasksCount: number
+  activeHelpersCount: number
+  totalBookings: number
+  tasks: CategoryTask[]
+  rateHistory?: CategoryRate[]
+  createdAt: string
+  updatedAt: string
+}
+
+export type CategoryStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE'
