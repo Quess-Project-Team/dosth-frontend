@@ -1,46 +1,107 @@
+
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+
 import DashboardLayout from '../components/layout/DashboardLayout'
+
 import Dashboard from '../pages/Dashboard/Dashboard'
 import Login from '../pages/Auth/Login'
+import Customers from '../pages/Customers/Customers'
 import KycVerification from '../pages/Helpers/KycVerification'
 import NotFound from '../pages/NotFound/NotFound'
 import Users from '../pages/Users/Users'
+import Bookings from '../pages/Bookings/Bookings'
+import BookingDetails from '../pages/Bookings/BookingDetails'
+
 import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
 
 export default function AppRoutes() {
-  const protectedPage = (page: ReactNode) => (
-    <ProtectedRoute>
+  // Common page wrapper
+  const appPage = (page: ReactNode) => {
+    const pageWithLayout = (
       <DashboardLayout>{page}</DashboardLayout>
-    </ProtectedRoute>
-  )
+    )
 
-  const usersRoute = import.meta.env.DEV ? (
-    <DashboardLayout>
-      <Users />
-    </DashboardLayout>
-  ) : (
-    <ProtectedRoute>
-      <DashboardLayout>
-        <Users />
-      </DashboardLayout>
-    </ProtectedRoute>
-  )
+    return import.meta.env.DEV ? (
+      pageWithLayout
+    ) : (
+      <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
+    )
+  }
 
-  const usersRedirect = <Navigate to={ROUTE_PATHS.users} replace />
+  // Redirect to Users page
+  const usersRedirect = (
+    <Navigate to={ROUTE_PATHS.users} replace />
+  )
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={ROUTE_PATHS.login} element={<Login />} />
-        <Route path="/" element={usersRedirect} />
-        <Route path={ROUTE_PATHS.dashboard} element={protectedPage(<Dashboard />)} />
-        <Route path={ROUTE_PATHS.kyc} element={protectedPage(<KycVerification />)} />
-        <Route path={ROUTE_PATHS.users} element={usersRoute} />
-        <Route path="/user" element={usersRedirect} />
-        <Route path="/user-management" element={usersRedirect} />
-        <Route path="*" element={<NotFound />} />
+        {/* Authentication */}
+        <Route
+          path={ROUTE_PATHS.login}
+          element={<Login />}
+        />
+
+        {/* Default Redirect */}
+        <Route
+          path="/"
+          element={usersRedirect}
+        />
+
+        {/* Dashboard */}
+        <Route
+          path={ROUTE_PATHS.dashboard}
+          element={appPage(<Dashboard />)}
+        />
+
+        {/* KYC Verification */}
+        <Route
+          path={ROUTE_PATHS.kyc}
+          element={appPage(<KycVerification />)}
+        />
+
+        {/* Customer Management */}
+        <Route
+          path={ROUTE_PATHS.customers}
+          element={appPage(<Customers />)}
+        />
+
+        {/* User Management */}
+        <Route
+          path={ROUTE_PATHS.users}
+          element={appPage(<Users />)}
+        />
+
+        {/* Legacy User Redirects */}
+        <Route
+          path="/user"
+          element={usersRedirect}
+        />
+
+        <Route
+          path="/user-management"
+          element={usersRedirect}
+        />
+
+        {/* Booking Management */}
+        <Route
+          path="/bookings"
+          element={appPage(<Bookings />)}
+        />
+
+        {/* Booking Details */}
+        <Route
+          path="/bookings/:id"
+          element={appPage(<BookingDetails />)}
+        />
+
+        {/* Not Found */}
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
       </Routes>
     </BrowserRouter>
   )

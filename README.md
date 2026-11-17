@@ -47,10 +47,11 @@ src/
   utils/        Formatting, validation, and token storage
 ```
 
-The application currently exposes the admin login and user-management screens.
-The sidebar mirrors the admin navigation design, but only User Management is
-available; the other feature entries are disabled and their page files remain
-empty placeholders.
+The application includes the admin login, user-management, dashboard, and KYC
+verification screens. Dashboard, KYC, and user-management routes are available
+without authentication in Vite development mode for preview; production keeps
+these routes protected for admins. Other sidebar entries are placeholders and
+remain disabled.
 
 ## API configuration
 
