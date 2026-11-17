@@ -777,11 +777,7 @@ import {
 } from 'lucide-react'
 
 import { initialHelpers } from '../../data/helperData'
-import type {
-  Helper,
-  HelperApprovalStatus,
-  HelperStatusFilter,
-} from '../../types/helper.types'
+import type { Helper, HelperApprovalStatus, HelperStatusFilter } from '../../types/helper.types'
 
 const HELPER_STORAGE_KEY = 'dosth_admin_helpers'
 
@@ -797,9 +793,7 @@ function loadHelpers(): Helper[] {
 
     const parsed = JSON.parse(raw) as Helper[]
 
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : initialHelpers
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialHelpers
   } catch {
     return initialHelpers
   }
@@ -807,10 +801,7 @@ function loadHelpers(): Helper[] {
 
 function saveHelpers(helpers: Helper[]): void {
   try {
-    localStorage.setItem(
-      HELPER_STORAGE_KEY,
-      JSON.stringify(helpers),
-    )
+    localStorage.setItem(HELPER_STORAGE_KEY, JSON.stringify(helpers))
   } catch {
     // ignore
   }
@@ -863,20 +854,14 @@ const STATUS_TABS: {
 
 function StarRating({ rating }: { rating: number }) {
   if (rating === 0) {
-    return (
-      <span className="text-xs text-slate-400">
-        No ratings yet
-      </span>
-    )
+    return <span className="text-xs text-slate-400">No ratings yet</span>
   }
 
   return (
     <span className="flex items-center gap-1">
       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
 
-      <span className="text-sm font-semibold text-slate-700">
-        {rating.toFixed(1)}
-      </span>
+      <span className="text-sm font-semibold text-slate-700">{rating.toFixed(1)}</span>
     </span>
   )
 }
@@ -899,10 +884,7 @@ function AvatarInitials({
     .toUpperCase()
     .slice(0, 2)
 
-  const sizeClass =
-    size === 'lg'
-      ? 'h-14 w-14 text-lg'
-      : 'h-9 w-9 text-sm'
+  const sizeClass = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-9 w-9 text-sm'
 
   return (
     <div
@@ -922,14 +904,8 @@ interface ConfirmModalProps {
   onClose: () => void
 }
 
-function ConfirmModal({
-  helper,
-  action,
-  onConfirm,
-  onClose,
-}: ConfirmModalProps) {
-  const isDestructive =
-    action === 'SUSPEND' || action === 'REJECT'
+function ConfirmModal({ helper, action, onConfirm, onClose }: ConfirmModalProps) {
+  const isDestructive = action === 'SUSPEND' || action === 'REJECT'
 
   const labels = {
     SUSPEND: {
@@ -959,21 +935,15 @@ function ConfirmModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-
-        <h3 className="text-base font-semibold text-slate-900">
-          {title}
-        </h3>
+        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
 
         <p className="mt-1 text-sm text-slate-500">
-          <span className="font-medium text-slate-700">
-            {helper.fullName}
-          </span>
+          <span className="font-medium text-slate-700">{helper.fullName}</span>
           {' — '}
           {desc}
         </p>
 
         <div className="mt-5 flex justify-end gap-3">
-
           <button
             onClick={onClose}
             className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
@@ -991,7 +961,6 @@ function ConfirmModal({
           >
             {btn}
           </button>
-
         </div>
       </div>
     </div>
@@ -1003,22 +972,14 @@ function ConfirmModal({
 interface DetailModalProps {
   helper: Helper
   onClose: () => void
-  onAction: (
-    helper: Helper,
-    action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT'
-  ) => void
+  onAction: (helper: Helper, action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT') => void
 }
 
-function DetailModal({
-  helper,
-  onClose,
-  onAction,
-}: DetailModalProps) {
+function DetailModal({ helper, onClose, onAction }: DetailModalProps) {
   const cfg = statusConfig[helper.approvalStatus]
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-
       <div
         className="scrollbar-hidden w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl"
         style={{
@@ -1027,27 +988,16 @@ function DetailModal({
           msOverflowStyle: 'none',
         }}
       >
-
         {/* Header */}
 
         <div className="flex items-start justify-between border-b border-slate-100 p-6">
-
           <div className="flex items-center gap-4">
-
-            <AvatarInitials
-              name={helper.fullName}
-              color={helper.avatarColor}
-              size="lg"
-            />
+            <AvatarInitials name={helper.fullName} color={helper.avatarColor} size="lg" />
 
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                {helper.fullName}
-              </h2>
+              <h2 className="text-lg font-bold text-slate-900">{helper.fullName}</h2>
 
-              <p className="text-sm text-slate-500">
-                {helper.id}
-              </p>
+              <p className="text-sm text-slate-500">{helper.id}</p>
 
               <span
                 className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${cfg.bg} ${cfg.text} ${cfg.ring}`}
@@ -1055,26 +1005,19 @@ function DetailModal({
                 {cfg.label}
               </span>
             </div>
-
           </div>
 
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-          >
+          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
             <X className="h-4 w-4" />
           </button>
-
         </div>
 
         {/* Body */}
 
         <div className="space-y-5 p-6">
-
           {/* Contact */}
 
           <div className="grid grid-cols-2 gap-3">
-
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <Mail className="h-4 w-4 shrink-0 text-slate-400" />
               <span className="truncate">{helper.email}</span>
@@ -1100,14 +1043,11 @@ function DetailModal({
 
               <span>
                 Joined{' '}
-                {new Date(helper.joinedAt).toLocaleDateString(
-                  'en-IN',
-                  {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  }
-                )}
+                {new Date(helper.joinedAt).toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
               </span>
             </div>
 
@@ -1116,17 +1056,13 @@ function DetailModal({
 
               <span>
                 Active{' '}
-                {new Date(helper.lastActive).toLocaleDateString(
-                  'en-IN',
-                  {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  }
-                )}
+                {new Date(helper.lastActive).toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
               </span>
             </div>
-
           </div>
 
           {/* Bio */}
@@ -1136,57 +1072,40 @@ function DetailModal({
               About
             </p>
 
-            <p className="text-sm text-slate-600">
-              {helper.bio}
-            </p>
+            <p className="text-sm text-slate-600">{helper.bio}</p>
           </div>
 
           {/* Stats */}
 
           <div className="grid grid-cols-2 gap-3">
-
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">
-                Rating
-              </p>
+              <p className="text-xs text-slate-500">Rating</p>
 
               <div className="mt-1">
                 <StarRating rating={helper.rating} />
               </div>
 
               {helper.ratingCount > 0 && (
-                <p className="text-xs text-slate-400">
-                  {helper.ratingCount} reviews
-                </p>
+                <p className="text-xs text-slate-400">{helper.ratingCount} reviews</p>
               )}
             </div>
 
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">
-                Acceptance Rate
-              </p>
+              <p className="text-xs text-slate-500">Acceptance Rate</p>
 
               <p className="mt-1 text-lg font-bold text-slate-900">
-                {helper.acceptanceRate > 0
-                  ? `${helper.acceptanceRate}%`
-                  : '—'}
+                {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
               </p>
             </div>
 
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">
-                Total Bookings
-              </p>
+              <p className="text-xs text-slate-500">Total Bookings</p>
 
-              <p className="mt-1 text-lg font-bold text-slate-900">
-                {helper.totalBookings}
-              </p>
+              <p className="mt-1 text-lg font-bold text-slate-900">{helper.totalBookings}</p>
             </div>
 
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">
-                Total Earnings
-              </p>
+              <p className="text-xs text-slate-500">Total Earnings</p>
 
               <p className="mt-1 text-lg font-bold text-slate-900">
                 {helper.totalEarnings > 0
@@ -1194,7 +1113,6 @@ function DetailModal({
                   : '—'}
               </p>
             </div>
-
           </div>
 
           {/* Categories */}
@@ -1219,35 +1137,23 @@ function DetailModal({
           {/* KYC */}
 
           <div className="flex items-center gap-2">
-
             <ShieldCheck
-              className={`h-4 w-4 ${
-                helper.kycVerified
-                  ? 'text-emerald-600'
-                  : 'text-slate-400'
-              }`}
+              className={`h-4 w-4 ${helper.kycVerified ? 'text-emerald-600' : 'text-slate-400'}`}
             />
 
             <span
               className={`text-sm font-medium ${
-                helper.kycVerified
-                  ? 'text-emerald-700'
-                  : 'text-slate-500'
+                helper.kycVerified ? 'text-emerald-700' : 'text-slate-500'
               }`}
             >
-              {helper.kycVerified
-                ? 'KYC Verified'
-                : 'KYC Not Verified'}
+              {helper.kycVerified ? 'KYC Verified' : 'KYC Not Verified'}
             </span>
-
           </div>
-
         </div>
 
         {/* Footer Actions */}
 
         <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
-
           {helper.approvalStatus === 'APPROVED' && (
             <button
               onClick={() => {
@@ -1299,9 +1205,7 @@ function DetailModal({
               </button>
             </>
           )}
-
         </div>
-
       </div>
     </div>
   )
@@ -1312,13 +1216,10 @@ function DetailModal({
 export default function HelperManagement() {
   const [helpers, setHelpers] = useState<Helper[]>([])
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] =
-    useState<HelperStatusFilter>('ALL')
+  const [statusFilter, setStatusFilter] = useState<HelperStatusFilter>('ALL')
   const [categoryFilter, setCategoryFilter] = useState('ALL')
 
-  const [sortBy, setSortBy] = useState<
-    'name' | 'rating' | 'bookings' | 'earnings'
-  >('name')
+  const [sortBy, setSortBy] = useState<'name' | 'rating' | 'bookings' | 'earnings'>('name')
 
   const [viewHelper, setViewHelper] = useState<Helper | null>(null)
 
@@ -1346,41 +1247,25 @@ export default function HelperManagement() {
       })
     })
 
-    return cats.sort((a, b) =>
-      a.name.localeCompare(b.name)
-    )
+    return cats.sort((a, b) => a.name.localeCompare(b.name))
   }, [helpers])
 
   // Stats
 
   const stats = useMemo(() => {
-    const active = helpers.filter(
-      (h) => h.approvalStatus === 'APPROVED'
-    ).length
+    const active = helpers.filter((h) => h.approvalStatus === 'APPROVED').length
 
-    const pending = helpers.filter(
-      (h) => h.approvalStatus === 'PENDING'
-    ).length
+    const pending = helpers.filter((h) => h.approvalStatus === 'PENDING').length
 
-    const kycVerified = helpers.filter(
-      (h) => h.kycVerified
-    ).length
+    const kycVerified = helpers.filter((h) => h.kycVerified).length
 
-    const totalBookings = helpers.reduce(
-      (sum, h) => sum + h.totalBookings,
-      0
-    )
+    const totalBookings = helpers.reduce((sum, h) => sum + h.totalBookings, 0)
 
-    const ratedHelpers = helpers.filter(
-      (h) => h.ratingCount > 0
-    )
+    const ratedHelpers = helpers.filter((h) => h.ratingCount > 0)
 
     const avgRating =
       ratedHelpers.length > 0
-        ? ratedHelpers.reduce(
-            (sum, h) => sum + h.rating,
-            0
-          ) / ratedHelpers.length
+        ? ratedHelpers.reduce((sum, h) => sum + h.rating, 0) / ratedHelpers.length
         : 0
 
     return {
@@ -1408,24 +1293,16 @@ export default function HelperManagement() {
           h.phone.includes(q) ||
           h.city.toLowerCase().includes(q) ||
           h.id.toLowerCase().includes(q) ||
-          h.categories.some((c) =>
-            c.name.toLowerCase().includes(q)
-          )
+          h.categories.some((c) => c.name.toLowerCase().includes(q)),
       )
     }
 
     if (statusFilter !== 'ALL') {
-      list = list.filter(
-        (h) => h.approvalStatus === statusFilter
-      )
+      list = list.filter((h) => h.approvalStatus === statusFilter)
     }
 
     if (categoryFilter !== 'ALL') {
-      list = list.filter((h) =>
-        h.categories.some(
-          (c) => c.id === categoryFilter
-        )
-      )
+      list = list.filter((h) => h.categories.some((c) => c.id === categoryFilter))
     }
 
     list.sort((a, b) => {
@@ -1445,20 +1322,11 @@ export default function HelperManagement() {
     })
 
     return list
-  }, [
-    helpers,
-    search,
-    statusFilter,
-    categoryFilter,
-    sortBy,
-  ])
+  }, [helpers, search, statusFilter, categoryFilter, sortBy])
 
   // Apply Helper Action
 
-  function applyAction(
-    helper: Helper,
-    action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT'
-  ) {
+  function applyAction(helper: Helper, action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT') {
     const newStatus: HelperApprovalStatus =
       action === 'SUSPEND'
         ? 'SUSPENDED'
@@ -1469,9 +1337,7 @@ export default function HelperManagement() {
             : 'REJECTED'
 
     const updated = helpers.map((h) =>
-      h.id === helper.id
-        ? { ...h, approvalStatus: newStatus }
-        : h
+      h.id === helper.id ? { ...h, approvalStatus: newStatus } : h,
     )
 
     setHelpers(updated)
@@ -1483,10 +1349,7 @@ export default function HelperManagement() {
   function handleConfirmAction() {
     if (!confirmAction) return
 
-    applyAction(
-      confirmAction.helper,
-      confirmAction.action
-    )
+    applyAction(confirmAction.helper, confirmAction.action)
 
     setConfirmAction(null)
   }
@@ -1495,7 +1358,6 @@ export default function HelperManagement() {
 
   return (
     <div className="space-y-6">
-
       {/* Hide all scrollbars but keep scrolling enabled */}
 
       <style>{`
@@ -1517,36 +1379,28 @@ export default function HelperManagement() {
       {/* Header */}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-
         <div className="flex items-start gap-4">
-
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
             <Users className="h-6 w-6 text-blue-600" />
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Helper Management
-            </h1>
+            <h1 className="text-2xl font-bold text-slate-900">Helper Management</h1>
 
             <p className="text-sm text-slate-500">
               Manage, monitor, and moderate all registered service helpers.
             </p>
           </div>
-
         </div>
       </div>
 
       {/* Stats Cards */}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
         {/* Total Helpers */}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-
           <div className="flex items-center justify-between">
-
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Helpers
             </p>
@@ -1554,33 +1408,23 @@ export default function HelperManagement() {
             <div className="rounded-xl bg-blue-50 p-2">
               <Users className="h-4 w-4 text-blue-600" />
             </div>
-
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {stats.total}
-          </p>
+          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.total}</p>
 
           <p className="mt-1 text-xs text-slate-500">
-            <span className="font-medium text-emerald-600">
-              {stats.active} active
-            </span>
+            <span className="font-medium text-emerald-600">{stats.active} active</span>
 
             {' · '}
 
-            <span className="font-medium text-amber-600">
-              {stats.pending} pending
-            </span>
+            <span className="font-medium text-amber-600">{stats.pending} pending</span>
           </p>
-
         </div>
 
         {/* Average Rating */}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-
           <div className="flex items-center justify-between">
-
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Avg. Rating
             </p>
@@ -1588,25 +1432,17 @@ export default function HelperManagement() {
             <div className="rounded-xl bg-amber-50 p-2">
               <Star className="h-4 w-4 text-amber-500" />
             </div>
-
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {stats.avgRating.toFixed(1)}
-          </p>
+          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.avgRating.toFixed(1)}</p>
 
-          <p className="mt-1 text-xs text-slate-500">
-            across rated helpers
-          </p>
-
+          <p className="mt-1 text-xs text-slate-500">across rated helpers</p>
         </div>
 
         {/* KYC Verified */}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-
           <div className="flex items-center justify-between">
-
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               KYC Verified
             </p>
@@ -1614,25 +1450,17 @@ export default function HelperManagement() {
             <div className="rounded-xl bg-emerald-50 p-2">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
             </div>
-
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {stats.kycVerified}
-          </p>
+          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.kycVerified}</p>
 
-          <p className="mt-1 text-xs text-slate-500">
-            of {stats.total} helpers verified
-          </p>
-
+          <p className="mt-1 text-xs text-slate-500">of {stats.total} helpers verified</p>
         </div>
 
         {/* Total Bookings */}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-
           <div className="flex items-center justify-between">
-
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Bookings
             </p>
@@ -1640,31 +1468,21 @@ export default function HelperManagement() {
             <div className="rounded-xl bg-violet-50 p-2">
               <TrendingUp className="h-4 w-4 text-violet-600" />
             </div>
-
           </div>
 
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {stats.totalBookings}
-          </p>
+          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.totalBookings}</p>
 
-          <p className="mt-1 text-xs text-slate-500">
-            fulfilled by all helpers
-          </p>
-
+          <p className="mt-1 text-xs text-slate-500">fulfilled by all helpers</p>
         </div>
-
       </div>
 
       {/* Filters */}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-
           {/* Search */}
 
           <div className="relative max-w-sm flex-1">
-
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
             <input
@@ -1674,49 +1492,37 @@ export default function HelperManagement() {
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
             />
-
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-
             {/* Category Filter */}
 
             <div className="relative">
-
               <Filter className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
 
               <select
                 value={categoryFilter}
-                onChange={(e) =>
-                  setCategoryFilter(e.target.value)
-                }
+                onChange={(e) => setCategoryFilter(e.target.value)}
                 className="appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-7 pr-7 text-sm text-slate-700 focus:border-blue-400 focus:outline-none"
               >
-                <option value="ALL">
-                  All Categories
-                </option>
+                <option value="ALL">All Categories</option>
 
                 {allCategories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-
               </select>
 
               <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-
             </div>
 
             {/* Sort */}
 
             <div className="relative">
-
               <select
                 value={sortBy}
-                onChange={(e) =>
-                  setSortBy(e.target.value as typeof sortBy)
-                }
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                 className="appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-7 text-sm text-slate-700 focus:border-blue-400 focus:outline-none"
               >
                 <option value="name">Sort: Name</option>
@@ -1726,25 +1532,18 @@ export default function HelperManagement() {
               </select>
 
               <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-
             </div>
-
           </div>
-
         </div>
 
         {/* Status Tabs */}
 
         <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
-
           {STATUS_TABS.map((tab) => {
-
             const count =
               tab.key === 'ALL'
                 ? helpers.length
-                : helpers.filter(
-                    (h) => h.approvalStatus === tab.key
-                  ).length
+                : helpers.filter((h) => h.approvalStatus === tab.key).length
 
             const isActive = statusFilter === tab.key
 
@@ -1753,44 +1552,31 @@ export default function HelperManagement() {
                 key={tab.key}
                 onClick={() => setStatusFilter(tab.key)}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                  isActive ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-
                 {tab.label}
 
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                    isActive
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-slate-100 text-slate-500'
+                    isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'
                   }`}
                 >
                   {count}
                 </span>
-
               </button>
             )
           })}
-
         </div>
-
       </div>
 
       {/* Table */}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-
         <div className="overflow-x-auto">
-
           <table className="min-w-full">
-
             <thead>
-
               <tr className="border-b border-slate-200 bg-slate-50">
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Helper
                 </th>
@@ -1822,28 +1608,18 @@ export default function HelperManagement() {
                 <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Actions
                 </th>
-
               </tr>
-
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-
               {filtered.length === 0 ? (
-
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="py-16 text-center text-sm text-slate-400"
-                  >
+                  <td colSpan={8} className="py-16 text-center text-sm text-slate-400">
                     No helpers match the current filters.
                   </td>
                 </tr>
-
               ) : (
-
                 filtered.map((helper) => {
-
                   const cfg = statusConfig[helper.approvalStatus]
 
                   return (
@@ -1852,17 +1628,11 @@ export default function HelperManagement() {
                       className="cursor-pointer transition-colors hover:bg-slate-50/60"
                       onClick={() => setViewHelper(helper)}
                     >
-
                       {/* Helper */}
 
                       <td className="px-5 py-4">
-
                         <div className="flex items-center gap-3">
-
-                          <AvatarInitials
-                            name={helper.fullName}
-                            color={helper.avatarColor}
-                          />
+                          <AvatarInitials name={helper.fullName} color={helper.avatarColor} />
 
                           <div>
                             <p className="text-sm font-semibold text-slate-900">
@@ -1873,31 +1643,23 @@ export default function HelperManagement() {
                               {helper.id} · {helper.city}
                             </p>
                           </div>
-
                         </div>
-
                       </td>
 
                       {/* Contact */}
 
                       <td className="px-5 py-4">
-
-                        <p className="text-sm text-slate-700">
-                          {helper.phone}
-                        </p>
+                        <p className="text-sm text-slate-700">{helper.phone}</p>
 
                         <p className="max-w-[180px] truncate text-xs text-slate-400">
                           {helper.email}
                         </p>
-
                       </td>
 
                       {/* Categories */}
 
                       <td className="px-5 py-4">
-
                         <div className="flex flex-wrap gap-1">
-
                           {helper.categories.slice(0, 2).map((c) => (
                             <span
                               key={c.id}
@@ -1912,51 +1674,38 @@ export default function HelperManagement() {
                               +{helper.categories.length - 2}
                             </span>
                           )}
-
                         </div>
-
                       </td>
 
                       {/* Rating */}
 
                       <td className="px-5 py-4">
-
                         <StarRating rating={helper.rating} />
 
                         {helper.ratingCount > 0 && (
-                          <p className="text-xs text-slate-400">
-                            {helper.ratingCount} reviews
-                          </p>
+                          <p className="text-xs text-slate-400">{helper.ratingCount} reviews</p>
                         )}
-
                       </td>
 
                       {/* Acceptance */}
 
                       <td className="px-5 py-4">
-
                         <span className="text-sm font-medium text-slate-700">
-                          {helper.acceptanceRate > 0
-                            ? `${helper.acceptanceRate}%`
-                            : '—'}
+                          {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
                         </span>
-
                       </td>
 
                       {/* Bookings */}
 
                       <td className="px-5 py-4">
-
                         <span className="text-sm font-semibold text-slate-900">
                           {helper.totalBookings}
                         </span>
-
                       </td>
 
                       {/* Status */}
 
                       <td className="px-5 py-4">
-
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${cfg.bg} ${cfg.text} ${cfg.ring}`}
                         >
@@ -1966,18 +1715,12 @@ export default function HelperManagement() {
                         {helper.kycVerified && (
                           <ShieldCheck className="ml-1.5 inline h-3 w-3 text-emerald-500" />
                         )}
-
                       </td>
 
                       {/* Actions */}
 
-                      <td
-                        className="px-5 py-4 text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-
+                      <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
-
                           <button
                             onClick={() => setViewHelper(helper)}
                             title="View Profile"
@@ -2030,48 +1773,28 @@ export default function HelperManagement() {
                               <CheckCircle2 className="h-4 w-4" />
                             </button>
                           )}
-
                         </div>
-
                       </td>
-
                     </tr>
                   )
                 })
-
               )}
-
             </tbody>
-
           </table>
-
         </div>
 
         {/* Footer Count */}
 
         {filtered.length > 0 && (
           <div className="border-t border-slate-100 px-5 py-3">
-
             <p className="text-xs text-slate-400">
-
-              Showing{' '}
-              <span className="font-medium text-slate-600">
-                {filtered.length}
-              </span>
-
+              Showing <span className="font-medium text-slate-600">{filtered.length}</span>
               {' of '}
-
-              <span className="font-medium text-slate-600">
-                {helpers.length}
-              </span>
-
+              <span className="font-medium text-slate-600">{helpers.length}</span>
               {' helpers'}
-
             </p>
-
           </div>
         )}
-
       </div>
 
       {/* Modals */}
@@ -2080,9 +1803,7 @@ export default function HelperManagement() {
         <DetailModal
           helper={viewHelper}
           onClose={() => setViewHelper(null)}
-          onAction={(h, action) =>
-            setConfirmAction({ helper: h, action })
-          }
+          onAction={(h, action) => setConfirmAction({ helper: h, action })}
         />
       )}
 
@@ -2094,7 +1815,6 @@ export default function HelperManagement() {
           onClose={() => setConfirmAction(null)}
         />
       )}
-
     </div>
   )
 }

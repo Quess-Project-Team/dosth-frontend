@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import {
   ClipboardList,
@@ -35,9 +34,7 @@ function loadAuditLogs(): AuditLogItem[] {
     if (!raw) return initialAuditLogs
 
     const parsed = JSON.parse(raw) as AuditLogItem[]
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : initialAuditLogs
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialAuditLogs
   } catch {
     return initialAuditLogs
   }
@@ -146,10 +143,7 @@ export default function AuditLogs() {
       l.ipAddress,
     ])
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map((r) => r.join(',')),
-    ].join('\n')
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
 
     const blob = new Blob([csvContent], {
       type: 'text/csv;charset=utf-8;',
@@ -169,9 +163,7 @@ export default function AuditLogs() {
     if (!selectedLog) return
 
     try {
-      await navigator.clipboard.writeText(
-        JSON.stringify(selectedLog, null, 2)
-      )
+      await navigator.clipboard.writeText(JSON.stringify(selectedLog, null, 2))
 
       setCopiedJson(true)
       setTimeout(() => setCopiedJson(false), 2000)
@@ -214,7 +206,6 @@ export default function AuditLogs() {
       `}</style>
 
       <div className="audit-logs-page space-y-6">
-
         {/* Header Banner */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -223,12 +214,11 @@ export default function AuditLogs() {
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Audit Logs
-              </h1>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">Audit Logs</h1>
 
               <p className="text-sm text-slate-500">
-                Immutable historical record of administrative actions, role updates, and system events.
+                Immutable historical record of administrative actions, role updates, and system
+                events.
               </p>
             </div>
           </div>
@@ -244,7 +234,6 @@ export default function AuditLogs() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -256,12 +245,8 @@ export default function AuditLogs() {
             </div>
 
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">
-                {totalEvents}
-              </span>
-              <span className="text-xs text-slate-500 font-medium">
-                events in audit ledger
-              </span>
+              <span className="text-2xl font-bold text-slate-900">{totalEvents}</span>
+              <span className="text-xs text-slate-500 font-medium">events in audit ledger</span>
             </div>
           </div>
 
@@ -276,12 +261,8 @@ export default function AuditLogs() {
             </div>
 
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">
-                {securityEvents}
-              </span>
-              <span className="text-xs text-slate-500">
-                sign-ins & 2FA checks
-              </span>
+              <span className="text-2xl font-bold text-slate-900">{securityEvents}</span>
+              <span className="text-xs text-slate-500">sign-ins & 2FA checks</span>
             </div>
           </div>
 
@@ -296,9 +277,7 @@ export default function AuditLogs() {
             </div>
 
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">
-                {criticalEvents}
-              </span>
+              <span className="text-2xl font-bold text-slate-900">{criticalEvents}</span>
               <span className="text-xs text-rose-600 font-medium">
                 suspensions & policy changes
               </span>
@@ -316,21 +295,15 @@ export default function AuditLogs() {
             </div>
 
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">
-                {uniqueActors}
-              </span>
-              <span className="text-xs text-slate-500">
-                administrators active
-              </span>
+              <span className="text-2xl font-bold text-slate-900">{uniqueActors}</span>
+              <span className="text-xs text-slate-500">administrators active</span>
             </div>
           </div>
         </div>
 
         {/* Search and Filters */}
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-
             {/* Search */}
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -370,19 +343,14 @@ export default function AuditLogs() {
 
           {/* Secondary Filters */}
           <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
-
             <div className="flex items-center gap-1.5">
               <Filter className="h-3.5 w-3.5 text-slate-400" />
 
-              <span className="font-semibold text-slate-500">
-                Entity:
-              </span>
+              <span className="font-semibold text-slate-500">Entity:</span>
 
               <select
                 value={entityFilter}
-                onChange={(e) =>
-                  setEntityFilter(e.target.value as typeof entityFilter)
-                }
+                onChange={(e) => setEntityFilter(e.target.value as typeof entityFilter)}
                 className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="ALL">All Entities</option>
@@ -397,15 +365,11 @@ export default function AuditLogs() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-slate-500">
-                Severity:
-              </span>
+              <span className="font-semibold text-slate-500">Severity:</span>
 
               <select
                 value={severityFilter}
-                onChange={(e) =>
-                  setSeverityFilter(e.target.value as typeof severityFilter)
-                }
+                onChange={(e) => setSeverityFilter(e.target.value as typeof severityFilter)}
                 className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="ALL">All Levels</option>
@@ -416,11 +380,8 @@ export default function AuditLogs() {
             </div>
 
             <span className="ml-auto text-slate-400">
-              Showing{' '}
-              <strong className="text-slate-700">
-                {filteredLogs.length}
-              </strong>{' '}
-              matching entries
+              Showing <strong className="text-slate-700">{filteredLogs.length}</strong> matching
+              entries
             </span>
           </div>
         </div>
@@ -429,7 +390,6 @@ export default function AuditLogs() {
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
                   <th className="px-5 py-3.5">Timestamp</th>
@@ -445,10 +405,7 @@ export default function AuditLogs() {
               <tbody className="divide-y divide-slate-100">
                 {filteredLogs.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="px-6 py-12 text-center text-slate-500"
-                    >
+                    <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
                       No audit records match the selected filters.
                     </td>
                   </tr>
@@ -500,9 +457,7 @@ export default function AuditLogs() {
                                 {log.actor.name}
                               </div>
 
-                              <div className="text-[11px] text-slate-500">
-                                {log.actor.role}
-                              </div>
+                              <div className="text-[11px] text-slate-500">{log.actor.role}</div>
                             </div>
                           </div>
                         </td>
@@ -512,15 +467,11 @@ export default function AuditLogs() {
                             {log.actionLabel}
                           </span>
 
-                          <span className="text-[11px] text-slate-500 font-mono">
-                            {log.action}
-                          </span>
+                          <span className="text-[11px] text-slate-500 font-mono">{log.action}</span>
                         </td>
 
                         <td className="px-4 py-3.5">
-                          <div className="text-xs font-medium text-slate-800">
-                            {log.entityName}
-                          </div>
+                          <div className="text-xs font-medium text-slate-800">{log.entityName}</div>
 
                           <div className="text-[11px] text-slate-400 font-mono">
                             {log.entityType} • {log.entityId}
@@ -565,12 +516,9 @@ export default function AuditLogs() {
         {/* Log Detail Inspector Modal */}
         {selectedLog && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-
             <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-
               {/* Modal Header */}
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 font-mono font-bold text-xs">
                     LOG
@@ -592,8 +540,7 @@ export default function AuditLogs() {
                     </div>
 
                     <p className="font-mono text-xs text-slate-400">
-                      Event ID: {selectedLog.id} •{' '}
-                      {new Date(selectedLog.timestamp).toUTCString()}
+                      Event ID: {selectedLog.id} • {new Date(selectedLog.timestamp).toUTCString()}
                     </p>
                   </div>
                 </div>
@@ -608,10 +555,8 @@ export default function AuditLogs() {
 
               {/* Modal Body */}
               <div className="mt-5 space-y-5 text-sm">
-
                 {/* Actor and Entity Information */}
                 <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-
                   <div>
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Administrator Actor
@@ -696,9 +641,7 @@ export default function AuditLogs() {
                         <tbody className="divide-y divide-slate-100 bg-white">
                           {selectedLog.diff.map((d) => (
                             <tr key={d.field}>
-                              <td className="px-3.5 py-2 font-medium text-slate-800">
-                                {d.label}
-                              </td>
+                              <td className="px-3.5 py-2 font-medium text-slate-800">{d.label}</td>
 
                               <td className="px-3.5 py-2 font-mono text-rose-700 bg-rose-50/40">
                                 {String(d.oldValue)}
