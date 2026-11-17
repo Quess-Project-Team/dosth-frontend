@@ -1,9 +1,12 @@
+
 import { useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+
 import axiosClient from '../../api/axiosClient'
 import { ENDPOINTS } from '../../api/endpoints'
 import { useAuthContext } from '../../context/AuthContext'
+
 import type {
   AdminLoginChallenge,
   AdminLoginRequest,
@@ -16,7 +19,12 @@ import type {
   AdminTotpVerifyRequest,
 } from '../../types/auth.types'
 
-type LoginStep = 'credentials' | 'enrollment' | 'recovery-codes' | 'totp' | 'recovery'
+type LoginStep =
+  | 'credentials'
+  | 'enrollment'
+  | 'recovery-codes'
+  | 'totp'
+  | 'recovery'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -27,7 +35,10 @@ function isLoginChallenge(value: unknown): value is AdminLoginChallenge {
     isRecord(value) &&
     typeof value.challenge === 'string' &&
     value.challenge.trim() !== '' &&
-    (value.nextStep === 'TOTP_ENROLLMENT' || value.nextStep === 'TOTP_VERIFICATION')
+    (
+      value.nextStep === 'TOTP_ENROLLMENT' ||
+      value.nextStep === 'TOTP_VERIFICATION'
+    )
   )
 }
 
@@ -42,13 +53,17 @@ function isTotpEnrollment(value: unknown): value is AdminTotpEnrollment {
   )
 }
 
-function isEnrollmentVerified(value: unknown): value is AdminTotpEnrollmentVerifyResponse {
+function isEnrollmentVerified(
+  value: unknown,
+): value is AdminTotpEnrollmentVerifyResponse {
   return (
     isRecord(value) &&
     typeof value.message === 'string' &&
     Array.isArray(value.recoveryCodes) &&
     value.recoveryCodes.length === 10 &&
-    value.recoveryCodes.every((code) => typeof code === 'string' && code.trim() !== '')
+    value.recoveryCodes.every(
+      (code) => typeof code === 'string' && code.trim() !== '',
+    )
   )
 }
 
@@ -67,19 +82,30 @@ function isTokenResponse(value: unknown): value is AdminTokenResponse {
   )
 }
 
-function getRedirectPath(state: unknown) {
-  if (!isRecord(state) || !isRecord(state.from)) return '/'
-
-  const { pathname, search, hash } = state.from
-  if (typeof pathname !== 'string' || !pathname.startsWith('/') || pathname.startsWith('//')) {
-    return '/'
+function getRedirectPath(state: unknown): string {
+  if (!isRecord(state) || !isRecord(state.from)) {
+    return '/users'
   }
 
-  return `${pathname}${typeof search === 'string' ? search : ''}${typeof hash === 'string' ? hash : ''}`
+  const { pathname, search, hash } = state.from
+
+  if (
+    typeof pathname !== 'string' ||
+    !pathname.startsWith('/') ||
+    pathname.startsWith('//')
+  ) {
+    return '/users'
+  }
+
+  return (
+    pathname +
+    (typeof search === 'string' ? search : '') +
+    (typeof hash === 'string' ? hash : '')
+  )
 }
 
-function getErrorMessage(error: unknown, fallback: string) {
-  if (!axios.isAxiosError<{ message?: string; error?: string; detail?: string }>(error)) {
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (!axios.isAxiosError(error)) {
     return error instanceof Error ? error.message : fallback
   }
 
@@ -87,28 +113,37 @@ function getErrorMessage(error: unknown, fallback: string) {
     return 'Cannot reach the API server. Check that the backend is running and VITE_API_BASE_URL is correct.'
   }
 
-  if (error.response.status === 429) {
-    const retryAfter = Number(error.response.headers['retry-after'])
-    return retryAfter > 0
-      ? `Too many sign-in attempts. Try again in ${Math.ceil(retryAfter)} seconds.`
-      : 'Too many sign-in attempts. Please wait before trying again.'
+  const status = error.response.status
+
+  if (status === 429) {
+    return 'Too many sign-in attempts. Please wait before trying again.'
   }
+
+  const responseData = error.response.data as
+    | { message?: string; error?: string; detail?: string }
+    | undefined
 
   const message =
-    error.response.data?.message ?? error.response.data?.error ?? error.response.data?.detail
+    responseData?.message ??
+    responseData?.error ??
+    responseData?.detail
+
   if (message) return message
 
-  if (error.response.status === 401) {
-    return 'Those details could not be verified. Check your information and try again.'
+  if (status === 401) {
+    return 'Your login details could not be verified.'
   }
-  if (error.response.status === 403) {
+
+  if (status === 403) {
     return 'This administrator account is not permitted to sign in.'
   }
-  if (error.response.status === 404) {
-    return 'The admin sign-in endpoint was not found. Check VITE_API_BASE_URL.'
+
+  if (status === 404) {
+    return 'Admin login endpoint not found. Check your API endpoint configuration.'
   }
-  if (error.response.status >= 500) {
-    return 'The server encountered an error. Please try again later.'
+
+  if (status >= 500) {
+    return 'Server error. Please try again later.'
   }
 
   return fallback
@@ -123,20 +158,31 @@ const buttonClassName =
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
+
   const { isAdminAuthenticated, setAdminSession } = useAuthContext()
+
   const [step, setStep] = useState<LoginStep>('credentials')
+
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [challenge, setChallenge] = useState('')
-  const [enrollment, setEnrollment] = useState<AdminTotpEnrollment | null>(null)
+
+  const [enrollment, setEnrollment] =
+    useState<AdminTotpEnrollment | null>(null)
+
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
+
   const [code, setCode] = useState('')
   const [recoveryCode, setRecoveryCode] = useState('')
+
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
-  async function submitCredentials(event: FormEvent<HTMLFormElement>) {
+  // STEP 1: Admin username and password verification
+  async function submitCredentials(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
     setErrorMessage('')
 
@@ -146,56 +192,82 @@ export default function Login() {
     }
 
     setIsSubmitting(true)
+
     try {
-      const request: AdminLoginRequest = { username: username.trim(), password }
-      const { data } = await axiosClient.post<unknown>(ENDPOINTS.auth.adminLogin, request)
+      const request: AdminLoginRequest = {
+        username: username.trim(),
+        password,
+      }
+
+      const { data } = await axiosClient.post<unknown>(
+        ENDPOINTS.auth.adminLogin,
+        request,
+      )
+
       if (!isLoginChallenge(data)) {
-        setErrorMessage('The server returned an invalid sign-in response. Please try again.')
+        setErrorMessage('Invalid sign-in response from server.')
         return
       }
 
+      setChallenge(data.challenge)
+
       if (data.nextStep === 'TOTP_ENROLLMENT') {
-        const enrollmentRequest: AdminTotpEnrollmentRequest = { challenge: data.challenge }
+        const enrollmentRequest: AdminTotpEnrollmentRequest = {
+          challenge: data.challenge,
+        }
+
         const response = await axiosClient.post<unknown>(
           ENDPOINTS.auth.enrollAdminTotp,
           enrollmentRequest,
         )
+
         if (!isTotpEnrollment(response.data)) {
-          setErrorMessage('The server returned invalid authenticator setup details.')
+          setErrorMessage('Invalid authenticator setup response.')
           return
         }
+
         setEnrollment(response.data)
         setStep('enrollment')
       } else {
         setStep('totp')
       }
 
-      setChallenge(data.challenge)
       setPassword('')
       setCode('')
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not sign in. Please try again.'))
+      setErrorMessage(
+        getErrorMessage(error, 'Could not sign in. Please try again.'),
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  async function verifyEnrollment(event: FormEvent<HTMLFormElement>) {
+  // STEP 2: Verify authenticator enrollment
+  async function verifyEnrollment(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
     setErrorMessage('')
 
     if (!/^\d{6}$/.test(code)) {
-      setErrorMessage('Enter the 6-digit code from your authenticator app.')
+      setErrorMessage('Enter a valid 6-digit authenticator code.')
       return
     }
 
     setIsSubmitting(true)
+
     try {
-      const request: AdminTotpEnrollmentVerifyRequest = { challenge, code }
+      const request: AdminTotpEnrollmentVerifyRequest = {
+        challenge,
+        code,
+      }
+
       const { data } = await axiosClient.post<unknown>(
         ENDPOINTS.auth.verifyAdminTotpEnrollment,
         request,
       )
+
       if (!isEnrollmentVerified(data)) {
         setErrorMessage(
           'The server did not return all 10 recovery codes. Contact your administrator.',
@@ -207,47 +279,81 @@ export default function Login() {
       setCode('')
       setStep('recovery-codes')
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Authenticator setup could not be verified.'))
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          'Authenticator setup could not be verified.',
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
+  // STEP 3: Complete sign-in and save tokens
   async function completeSignIn(
     request: AdminTotpVerifyRequest | AdminRecoveryVerifyRequest,
     endpoint: string,
   ) {
     setErrorMessage('')
     setIsSubmitting(true)
+
     try {
-      const { data } = await axiosClient.post<unknown>(endpoint, request)
+      const { data } = await axiosClient.post<unknown>(
+        endpoint,
+        request,
+      )
+
       if (!isTokenResponse(data)) {
-        setErrorMessage('The server returned an invalid sign-in response. Please try again.')
+        setErrorMessage('Invalid token response from server.')
         return
       }
 
       setAdminSession(data.accessToken, data.refreshToken)
-      navigate(getRedirectPath(location.state), { replace: true })
+
+      navigate(getRedirectPath(location.state), {
+        replace: true,
+      })
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not verify your sign-in. Please try again.'))
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          'Could not verify your sign-in. Please try again.',
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  async function verifyTotp(event: FormEvent<HTMLFormElement>) {
+  // STEP 4: Verify TOTP code
+  async function verifyTotp(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
+
     if (!/^\d{6}$/.test(code)) {
-      setErrorMessage('Enter the 6-digit code from your authenticator app.')
+      setErrorMessage('Enter a valid 6-digit authenticator code.')
       return
     }
 
-    const request: AdminTotpVerifyRequest = { challenge, code }
-    await completeSignIn(request, ENDPOINTS.auth.verifyAdminTotp)
+    const request: AdminTotpVerifyRequest = {
+      challenge,
+      code,
+    }
+
+    await completeSignIn(
+      request,
+      ENDPOINTS.auth.verifyAdminTotp,
+    )
   }
 
-  async function verifyRecoveryCode(event: FormEvent<HTMLFormElement>) {
+  // STEP 5: Verify recovery code
+  async function verifyRecoveryCode(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
+
     if (!recoveryCode.trim()) {
       setErrorMessage('Enter one of your unused recovery codes.')
       return
@@ -257,9 +363,14 @@ export default function Login() {
       challenge,
       recoveryCode: recoveryCode.trim(),
     }
-    await completeSignIn(request, ENDPOINTS.auth.verifyAdminRecovery)
+
+    await completeSignIn(
+      request,
+      ENDPOINTS.auth.verifyAdminRecovery,
+    )
   }
 
+  // Restart login process
   function restartLogin() {
     setStep('credentials')
     setChallenge('')
@@ -271,14 +382,19 @@ export default function Login() {
     setErrorMessage('')
   }
 
-  function switchVerificationMethod(nextStep: 'totp' | 'recovery') {
+  // Switch between TOTP and recovery code
+  function switchVerificationMethod(
+    nextStep: 'totp' | 'recovery',
+  ) {
     setStep(nextStep)
     setCode('')
     setRecoveryCode('')
     setErrorMessage('')
   }
 
-  if (isAdminAuthenticated) return <Navigate to="/" replace />
+  if (isAdminAuthenticated) {
+    return <Navigate to="/users" replace />
+  }
 
   const headings: Record<LoginStep, string> = {
     credentials: 'Welcome back',
@@ -290,8 +406,10 @@ export default function Login() {
 
   const descriptions: Record<LoginStep, string> = {
     credentials: 'Sign in to your Dosth administrator account.',
-    enrollment: 'Add an authenticator app, then enter its current 6-digit code.',
-    'recovery-codes': 'These single-use codes are shown once. Save them somewhere secure.',
+    enrollment:
+      'Add an authenticator app, then enter its current 6-digit code.',
+    'recovery-codes':
+      'These single-use codes are shown once. Save them somewhere secure.',
     totp: 'Enter the current 6-digit code from your authenticator app.',
     recovery: 'Enter one unused recovery code to finish signing in.',
   }
@@ -299,30 +417,38 @@ export default function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-8 text-slate-900">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-black/30 md:grid-cols-2">
-        <section className="relative hidden min-h-161.5 flex-col justify-between overflow-hidden bg-linear-to-br from-blue-700 via-blue-700 to-blue-600 p-10 text-white md:flex">
+
+        {/* LEFT SIDE */}
+        <section className="relative hidden min-h-145 flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-700 via-blue-700 to-blue-600 p-10 text-white md:flex">
+
           <div
             aria-hidden="true"
-            className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-40 border-white/10"
+            className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-[40px] border-white/10"
           />
+
           <div
             aria-hidden="true"
             className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-2xl"
           />
+
           <div className="relative">
             <img
               alt="Dosth"
               className="h-16 w-16 rounded-xl bg-white object-contain"
-              height={64}
               src="/dosth-logo.png"
               width={64}
+              height={64}
             />
+
             <p className="mt-8 text-sm font-semibold uppercase tracking-[0.24em] text-blue-100">
               Dosth Admin
             </p>
+
             <h2 className="mt-4 max-w-sm text-4xl font-semibold leading-tight">
               A clearer view of your operations.
             </h2>
           </div>
+
           <div className="relative rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
             <p className="text-sm leading-6 text-blue-50">
               Manage bookings and customers with secure, two-step administrator sign-in.
@@ -330,15 +456,18 @@ export default function Login() {
           </div>
         </section>
 
+        {/* RIGHT SIDE */}
         <section className="flex min-h-145 flex-col justify-center px-6 py-10 sm:px-10 md:px-12 lg:px-14">
+
           <div className="mb-8 md:hidden">
             <img
               alt="Dosth"
               className="h-14 w-14 rounded-xl bg-white object-contain"
-              height={56}
               src="/dosth-logo.png"
               width={56}
+              height={56}
             />
+
             <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
               Dosth Admin
             </p>
@@ -348,14 +477,20 @@ export default function Login() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">
               Secure administrator access
             </p>
+
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
               {headings[step]}
             </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-500">{descriptions[step]}</p>
+
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              {descriptions[step]}
+            </p>
           </header>
 
+          {/* RECOVERY CODES */}
           {step === 'recovery-codes' ? (
             <div className="space-y-5">
+
               <ul
                 aria-label="One-time recovery codes"
                 className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4"
@@ -369,9 +504,11 @@ export default function Login() {
                   </li>
                 ))}
               </ul>
+
               <p className="text-sm leading-5 text-amber-800">
                 Keep these codes private. Each code works once, and they cannot be viewed again.
               </p>
+
               <button
                 className={buttonClassName}
                 onClick={() => {
@@ -382,8 +519,11 @@ export default function Login() {
               >
                 Continue to sign in
               </button>
+
             </div>
           ) : (
+
+            /* LOGIN FORM */
             <form
               className="space-y-5"
               noValidate
@@ -397,10 +537,16 @@ export default function Login() {
                       : verifyRecoveryCode
               }
             >
+
+              {/* USERNAME AND PASSWORD */}
               {step === 'credentials' && (
                 <>
-                  <label className="block text-sm font-medium text-slate-700" htmlFor="username">
+                  <label
+                    className="block text-sm font-medium text-slate-700"
+                    htmlFor="username"
+                  >
                     Admin username
+
                     <input
                       autoComplete="username"
                       autoFocus
@@ -408,65 +554,88 @@ export default function Login() {
                       disabled={isSubmitting}
                       id="username"
                       name="username"
-                      onChange={(event) => setUsername(event.target.value)}
+                      onChange={(event) =>
+                        setUsername(event.target.value)
+                      }
                       placeholder="Enter your username"
                       required
                       value={username}
                     />
                   </label>
 
-                  <label className="block text-sm font-medium text-slate-700" htmlFor="password">
+                  <label
+                    className="block text-sm font-medium text-slate-700"
+                    htmlFor="password"
+                  >
                     Password
+
                     <span className="mt-2 flex rounded-xl border border-slate-300 focus-within:border-blue-600 focus-within:ring-4 focus-within:ring-blue-100">
+
                       <input
                         autoComplete="current-password"
-                        className="min-w-0 flex-1 rounded-l-xl bg-transparent px-4 py-3.5 text-base text-slate-950 outline-none placeholder:text-slate-400 disabled:bg-slate-100"
+                        className="min-w-0 flex-1 rounded-l-xl bg-transparent px-4 py-3.5 text-base text-slate-950 outline-none placeholder:text-slate-400"
                         disabled={isSubmitting}
                         id="password"
                         name="password"
-                        onChange={(event) => setPassword(event.target.value)}
+                        onChange={(event) =>
+                          setPassword(event.target.value)
+                        }
                         placeholder="Enter your password"
                         required
                         type={showPassword ? 'text' : 'password'}
                         value={password}
                       />
+
                       <button
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="rounded-r-xl px-3 text-xs font-medium text-slate-600 hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-600 disabled:opacity-50"
+                        aria-label={
+                          showPassword ? 'Hide password' : 'Show password'
+                        }
+                        className="rounded-r-xl px-3 text-xs font-medium text-slate-600 hover:text-slate-950"
                         disabled={isSubmitting}
-                        onClick={() => setShowPassword((visible) => !visible)}
+                        onClick={() =>
+                          setShowPassword((visible) => !visible)
+                        }
                         type="button"
                       >
                         {showPassword ? 'Hide' : 'Show'}
                       </button>
+
                     </span>
                   </label>
                 </>
               )}
 
+              {/* AUTHENTICATOR ENROLLMENT */}
               {step === 'enrollment' && enrollment && (
                 <>
                   <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-4">
+
                     <p className="text-xs font-semibold uppercase tracking-wide text-blue-900">
                       Manual setup key
                     </p>
+
                     <code className="block break-all rounded-lg bg-white px-3 py-2 font-mono text-sm text-slate-900">
                       {enrollment.secret}
                     </code>
+
                     <details>
                       <summary className="cursor-pointer text-xs font-medium text-blue-800">
                         Show setup URI
                       </summary>
+
                       <code className="mt-2 block break-all text-xs text-slate-600">
                         {enrollment.otpAuthUri}
                       </code>
                     </details>
+
                   </div>
+
                   <label
                     className="block text-sm font-medium text-slate-700"
                     htmlFor="enrollment-code"
                   >
                     Authenticator code
+
                     <input
                       autoComplete="one-time-code"
                       autoFocus
@@ -475,7 +644,9 @@ export default function Login() {
                       id="enrollment-code"
                       inputMode="numeric"
                       maxLength={6}
-                      onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                      onChange={(event) =>
+                        setCode(event.target.value.replace(/\D/g, ''))
+                      }
                       placeholder="000000"
                       required
                       value={code}
@@ -484,9 +655,14 @@ export default function Login() {
                 </>
               )}
 
+              {/* TOTP VERIFICATION */}
               {step === 'totp' && (
-                <label className="block text-sm font-medium text-slate-700" htmlFor="totp-code">
+                <label
+                  className="block text-sm font-medium text-slate-700"
+                  htmlFor="totp-code"
+                >
                   Authenticator code
+
                   <input
                     autoComplete="one-time-code"
                     autoFocus
@@ -495,7 +671,9 @@ export default function Login() {
                     id="totp-code"
                     inputMode="numeric"
                     maxLength={6}
-                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                    onChange={(event) =>
+                      setCode(event.target.value.replace(/\D/g, ''))
+                    }
                     placeholder="000000"
                     required
                     value={code}
@@ -503,16 +681,23 @@ export default function Login() {
                 </label>
               )}
 
+              {/* RECOVERY VERIFICATION */}
               {step === 'recovery' && (
-                <label className="block text-sm font-medium text-slate-700" htmlFor="recovery-code">
+                <label
+                  className="block text-sm font-medium text-slate-700"
+                  htmlFor="recovery-code"
+                >
                   Recovery code
+
                   <input
                     autoComplete="one-time-code"
                     autoFocus
                     className={fieldClassName}
                     disabled={isSubmitting}
                     id="recovery-code"
-                    onChange={(event) => setRecoveryCode(event.target.value)}
+                    onChange={(event) =>
+                      setRecoveryCode(event.target.value)
+                    }
                     placeholder="Enter an unused recovery code"
                     required
                     value={recoveryCode}
@@ -520,11 +705,14 @@ export default function Login() {
                 </label>
               )}
 
+              {/* SWITCH AUTHENTICATION METHOD */}
               {step === 'totp' && (
                 <button
                   className="text-sm font-medium text-blue-700 hover:text-blue-800"
                   disabled={isSubmitting}
-                  onClick={() => switchVerificationMethod('recovery')}
+                  onClick={() =>
+                    switchVerificationMethod('recovery')
+                  }
                   type="button"
                 >
                   Use a recovery code instead
@@ -535,13 +723,16 @@ export default function Login() {
                 <button
                   className="text-sm font-medium text-blue-700 hover:text-blue-800"
                   disabled={isSubmitting}
-                  onClick={() => switchVerificationMethod('totp')}
+                  onClick={() =>
+                    switchVerificationMethod('totp')
+                  }
                   type="button"
                 >
                   Use authenticator code instead
                 </button>
               )}
 
+              {/* ERROR MESSAGE */}
               {errorMessage && (
                 <p
                   aria-live="polite"
@@ -552,9 +743,14 @@ export default function Login() {
                 </p>
               )}
 
-              <button className={buttonClassName} disabled={isSubmitting} type="submit">
+              {/* SUBMIT BUTTON */}
+              <button
+                className={buttonClassName}
+                disabled={isSubmitting}
+                type="submit"
+              >
                 {isSubmitting
-                  ? 'Please wait…'
+                  ? 'Please wait...'
                   : step === 'credentials'
                     ? 'Continue to authenticator'
                     : step === 'enrollment'
@@ -564,9 +760,10 @@ export default function Login() {
                         : 'Verify recovery code'}
               </button>
 
+              {/* BACK BUTTON */}
               {step !== 'credentials' && (
                 <button
-                  className="block w-full text-center text-sm text-slate-500 hover:text-slate-800 disabled:opacity-50"
+                  className="block w-full text-center text-sm text-slate-500 hover:text-slate-800"
                   disabled={isSubmitting}
                   onClick={restartLogin}
                   type="button"
@@ -574,12 +771,14 @@ export default function Login() {
                   Back to username and password
                 </button>
               )}
+
             </form>
           )}
 
           <p className="mt-8 text-center text-xs leading-5 text-slate-400">
             Access is limited to authorized administrator accounts.
           </p>
+
         </section>
       </div>
     </main>
