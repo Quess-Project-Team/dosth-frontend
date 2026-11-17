@@ -1,7 +1,5 @@
-
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-
 import {
   LayoutDashboard,
   Users,
@@ -41,7 +39,7 @@ export default function Sidebar() {
   return (
     <aside
       className={`
-        flex h-screen shrink-0 flex-col
+        sticky top-0 flex h-screen shrink-0 flex-col
         border-r border-gray-200 bg-white
         transition-[width] duration-300 ease-in-out
         ${collapsed ? 'w-20' : 'w-[284px]'}
@@ -71,14 +69,7 @@ export default function Sidebar() {
       {/* Navigation Menu */}
       <nav
         aria-label="Admin navigation"
-        className="
-          min-h-0 flex-1 space-y-1
-          overflow-x-hidden overflow-y-auto
-          px-2 py-4
-          [scrollbar-width:none]
-          [-ms-overflow-style:none]
-          [&::-webkit-scrollbar]:hidden
-        "
+        className="scrollbar-hidden min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-2 py-4"
       >
         {menuItems.map((item) => {
           const Icon = item.icon
@@ -108,19 +99,11 @@ export default function Sidebar() {
                     strokeWidth={1.9}
                     className={`
                       shrink-0 transition-colors
-                      ${
-                        isActive
-                          ? 'text-blue-600'
-                          : 'text-gray-700 group-hover:text-blue-700'
-                      }
+                      ${isActive ? 'text-blue-600' : 'text-gray-700 group-hover:text-blue-700'}
                     `}
                   />
 
-                  {!collapsed && (
-                    <span className="whitespace-nowrap">
-                      {item.name}
-                    </span>
-                  )}
+                  {!collapsed && <span className="whitespace-nowrap">{item.name}</span>}
                 </>
               )}
             </NavLink>

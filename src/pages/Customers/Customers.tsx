@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Customer } from '../../types/customer.types'
@@ -83,15 +82,13 @@ export default function Customers() {
 
   const [search, setSearch] = useState('')
 
-  const [statusFilter, setStatusFilter] =
-    useState<CustomerStatusFilter>('ALL')
+  const [statusFilter, setStatusFilter] = useState<CustomerStatusFilter>('ALL')
 
   const [notice, setNotice] = useState('')
 
   const [showAddModal, setShowAddModal] = useState(false)
 
-  const [selectedCustomer, setSelectedCustomer] =
-    useState<Customer | null>(null)
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
 
   const [newCustomer, setNewCustomer] = useState({
     fullName: '',
@@ -102,10 +99,7 @@ export default function Customers() {
   // Save customers whenever the list changes
   useEffect(() => {
     try {
-      localStorage.setItem(
-        CUSTOMER_STORAGE_KEY,
-        JSON.stringify(customers),
-      )
+      localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customers))
     } catch (error) {
       console.error('Error saving customers:', error)
       setNotice('Unable to save customer data.')
@@ -123,22 +117,16 @@ export default function Customers() {
         customer.email.toLowerCase().includes(query) ||
         customer.phone.toLowerCase().includes(query)
 
-      const matchesStatus =
-        statusFilter === 'ALL' ||
-        customer.status === statusFilter
+      const matchesStatus = statusFilter === 'ALL' || customer.status === statusFilter
 
       return matchesSearch && matchesStatus
     })
   }, [customers, search, statusFilter])
 
   // Dynamic customer statistics
-  const activeCount = customers.filter(
-    (customer) => customer.status === 'ACTIVE',
-  ).length
+  const activeCount = customers.filter((customer) => customer.status === 'ACTIVE').length
 
-  const blockedCount = customers.filter(
-    (customer) => customer.status === 'BLOCKED',
-  ).length
+  const blockedCount = customers.filter((customer) => customer.status === 'BLOCKED').length
 
   // Add new customer
   function handleAddCustomer(event: FormEvent<HTMLFormElement>) {
@@ -168,9 +156,7 @@ export default function Customers() {
     }
 
     // Check duplicate email
-    const emailExists = customers.some(
-      (customer) => customer.email.toLowerCase() === email,
-    )
+    const emailExists = customers.some((customer) => customer.email.toLowerCase() === email)
 
     if (emailExists) {
       setNotice('This email address already exists.')
@@ -178,9 +164,7 @@ export default function Customers() {
     }
 
     // Check duplicate phone
-    const phoneExists = customers.some(
-      (customer) => customer.phone === phone,
-    )
+    const phoneExists = customers.some((customer) => customer.phone === phone)
 
     if (phoneExists) {
       setNotice('This phone number already exists.')
@@ -188,11 +172,7 @@ export default function Customers() {
     }
 
     // Generate customer ID
-    const nextId =
-      Math.max(
-        1000,
-        ...customers.map((customer) => Number(customer.id)),
-      ) + 1
+    const nextId = Math.max(1000, ...customers.map((customer) => Number(customer.id))) + 1
 
     const customer: Customer = {
       id: nextId,
@@ -204,10 +184,7 @@ export default function Customers() {
     }
 
     // Update customer list
-    setCustomers((previousCustomers) => [
-      ...previousCustomers,
-      customer,
-    ])
+    setCustomers((previousCustomers) => [...previousCustomers, customer])
 
     // Reset form
     setNewCustomer({
@@ -228,15 +205,11 @@ export default function Customers() {
 
   // Block and unblock customer
   function toggleCustomerStatus(customer: Customer) {
-    const nextStatus =
-      customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
+    const nextStatus = customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
 
-    const action =
-      nextStatus === 'BLOCKED' ? 'block' : 'unblock'
+    const action = nextStatus === 'BLOCKED' ? 'block' : 'unblock'
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} ${customer.fullName}?`,
-    )
+    const confirmed = window.confirm(`Are you sure you want to ${action} ${customer.fullName}?`)
 
     if (!confirmed) return
 
@@ -250,9 +223,7 @@ export default function Customers() {
 
     // Update selected customer details if modal is open
     setSelectedCustomer((current) =>
-      current?.id === customer.id
-        ? { ...current, status: nextStatus }
-        : current,
+      current?.id === customer.id ? { ...current, status: nextStatus } : current,
     )
 
     setNotice(
@@ -264,7 +235,6 @@ export default function Customers() {
 
   return (
     <section className="space-y-5">
-
       {/* Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -313,9 +283,7 @@ export default function Customers() {
             className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
             key={metric.label}
           >
-            <p className="text-sm text-slate-500">
-              {metric.label}
-            </p>
+            <p className="text-sm text-slate-500">{metric.label}</p>
 
             <p className={`mt-2 text-2xl font-semibold tracking-tight ${metric.tone}`}>
               {metric.value}
@@ -332,9 +300,7 @@ export default function Customers() {
         {/* Table Header and Search */}
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-900">
-              Customers
-            </h2>
+            <h2 className="font-semibold text-slate-900">Customers</h2>
 
             <p className="mt-1 text-xs text-slate-500">
               Showing {filteredCustomers.length} of {customers.length} customers
@@ -362,11 +328,7 @@ export default function Customers() {
             <select
               className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="customer-status"
-              onChange={(event) =>
-                setStatusFilter(
-                  event.target.value as CustomerStatusFilter,
-                )
-              }
+              onChange={(event) => setStatusFilter(event.target.value as CustomerStatusFilter)}
               value={statusFilter}
             >
               <option value="ALL">All statuses</option>
@@ -399,31 +361,19 @@ export default function Customers() {
           <table className="w-full table-fixed text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th
-                  className="w-1/2 px-3 py-3 sm:px-4 md:w-[32%] lg:w-[28%]"
-                  scope="col"
-                >
+                <th className="w-1/2 px-3 py-3 sm:px-4 md:w-[32%] lg:w-[28%]" scope="col">
                   Customer
                 </th>
 
-                <th
-                  className="hidden px-4 py-3 md:table-cell md:w-[28%] lg:w-[25%]"
-                  scope="col"
-                >
+                <th className="hidden px-4 py-3 md:table-cell md:w-[28%] lg:w-[25%]" scope="col">
                   Contact
                 </th>
 
-                <th
-                  className="hidden px-4 py-3 lg:table-cell lg:w-[18%]"
-                  scope="col"
-                >
+                <th className="hidden px-4 py-3 lg:table-cell lg:w-[18%]" scope="col">
                   Registered
                 </th>
 
-                <th
-                  className="w-1/4 px-2 py-3 sm:px-4 md:w-[18%] lg:w-[12%]"
-                  scope="col"
-                >
+                <th className="w-1/4 px-2 py-3 sm:px-4 md:w-[18%] lg:w-[12%]" scope="col">
                   Status
                 </th>
 
@@ -439,19 +389,13 @@ export default function Customers() {
             <tbody className="divide-y divide-slate-100">
               {filteredCustomers.length === 0 ? (
                 <tr>
-                  <td
-                    className="px-4 py-12 text-center text-slate-500"
-                    colSpan={5}
-                  >
+                  <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
                     No customers match your search or filter.
                   </td>
                 </tr>
               ) : (
                 filteredCustomers.map((customer) => (
-                  <tr
-                    className="hover:bg-slate-50/70"
-                    key={customer.id}
-                  >
+                  <tr className="hover:bg-slate-50/70" key={customer.id}>
                     <td className="min-w-0 px-3 py-3.5 sm:px-4">
                       <button
                         type="button"
@@ -467,28 +411,20 @@ export default function Customers() {
                     </td>
 
                     <td className="hidden px-4 py-3.5 md:table-cell">
-                      <div className="break-all text-slate-700">
-                        {customer.email}
-                      </div>
+                      <div className="break-all text-slate-700">{customer.email}</div>
 
-                      <div className="mt-0.5 text-xs text-slate-500">
-                        {customer.phone}
-                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">{customer.phone}</div>
                     </td>
 
                     <td className="hidden px-4 py-3.5 text-slate-600 lg:table-cell">
-                      {new Date(
-                        customer.registrationDate,
-                      ).toLocaleDateString()}
+                      {new Date(customer.registrationDate).toLocaleDateString()}
                     </td>
 
                     <td className="px-2 py-3.5 sm:px-4">
                       <span
                         className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ring-1 ring-inset sm:text-xs ${statusClassNames[customer.status]}`}
                       >
-                        {customer.status === 'ACTIVE'
-                          ? 'Active'
-                          : 'Blocked'}
+                        {customer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                       </span>
                     </td>
 
@@ -499,14 +435,10 @@ export default function Customers() {
                             ? 'text-rose-700 focus:ring-rose-100'
                             : 'text-emerald-700 focus:ring-emerald-100'
                         }`}
-                        onClick={() =>
-                          toggleCustomerStatus(customer)
-                        }
+                        onClick={() => toggleCustomerStatus(customer)}
                         type="button"
                       >
-                        {customer.status === 'ACTIVE'
-                          ? 'Block'
-                          : 'Unblock'}
+                        {customer.status === 'ACTIVE' ? 'Block' : 'Unblock'}
                       </button>
                     </td>
                   </tr>
@@ -527,10 +459,7 @@ export default function Customers() {
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2
-                id="add-customer-title"
-                className="text-lg font-semibold text-slate-900"
-              >
+              <h2 id="add-customer-title" className="text-lg font-semibold text-slate-900">
                 Add New Customer
               </h2>
 
@@ -544,10 +473,7 @@ export default function Customers() {
               </button>
             </div>
 
-            <form
-              onSubmit={handleAddCustomer}
-              className="mt-5 space-y-4"
-            >
+            <form onSubmit={handleAddCustomer} className="mt-5 space-y-4">
               <div>
                 <label
                   htmlFor="new-customer-name"
@@ -655,10 +581,7 @@ export default function Customers() {
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2
-                id="customer-details-title"
-                className="text-lg font-semibold text-slate-900"
-              >
+              <h2 id="customer-details-title" className="text-lg font-semibold text-slate-900">
                 Customer Details
               </h2>
 
@@ -675,38 +598,28 @@ export default function Customers() {
             <div className="mt-5 space-y-4">
               <div>
                 <p className="text-xs text-slate-500">Customer ID</p>
-                <p className="font-medium text-slate-900">
-                  {selectedCustomer.id}
-                </p>
+                <p className="font-medium text-slate-900">{selectedCustomer.id}</p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Full Name</p>
-                <p className="font-medium text-slate-900">
-                  {selectedCustomer.fullName}
-                </p>
+                <p className="font-medium text-slate-900">{selectedCustomer.fullName}</p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Email Address</p>
-                <p className="break-all font-medium text-slate-900">
-                  {selectedCustomer.email}
-                </p>
+                <p className="break-all font-medium text-slate-900">{selectedCustomer.email}</p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Phone Number</p>
-                <p className="font-medium text-slate-900">
-                  {selectedCustomer.phone}
-                </p>
+                <p className="font-medium text-slate-900">{selectedCustomer.phone}</p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Registration Date</p>
                 <p className="font-medium text-slate-900">
-                  {new Date(
-                    selectedCustomer.registrationDate,
-                  ).toLocaleString()}
+                  {new Date(selectedCustomer.registrationDate).toLocaleString()}
                 </p>
               </div>
 
@@ -716,9 +629,7 @@ export default function Customers() {
                 <span
                   className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${statusClassNames[selectedCustomer.status]}`}
                 >
-                  {selectedCustomer.status === 'ACTIVE'
-                    ? 'Active'
-                    : 'Blocked'}
+                  {selectedCustomer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                 </span>
               </div>
             </div>
@@ -741,9 +652,7 @@ export default function Customers() {
                     : 'bg-emerald-600 hover:bg-emerald-700'
                 }`}
               >
-                {selectedCustomer.status === 'ACTIVE'
-                  ? 'Block Customer'
-                  : 'Unblock Customer'}
+                {selectedCustomer.status === 'ACTIVE' ? 'Block Customer' : 'Unblock Customer'}
               </button>
             </div>
           </div>
