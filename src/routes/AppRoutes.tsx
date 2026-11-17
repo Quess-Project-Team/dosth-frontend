@@ -84,6 +84,10 @@ import Customers from '../pages/Customers/Customers'
 import KycVerification from '../pages/Helpers/KycVerification'
 import HelperManagement from '../pages/Helpers/Helper'
 import Users from '../pages/Users/Users'
+
+import Payments from '../pages/Payments/Payments'
+import Settings from '../pages/Settings/Settings'
+
 import Bookings from '../pages/Bookings/Bookings'
 import BookingDetails from '../pages/Bookings/BookingDetails'
 import Categories from '../pages/Categories/Categories'
@@ -150,6 +154,24 @@ export default function AppRoutes() {
         <Route path={ROUTE_PATHS.auditLogs} element={appPage(<AuditLogs />)} />
 
         <Route path="/audit" element={<Navigate to={ROUTE_PATHS.auditLogs} replace />} />
+
+        <Route
+          path="/payments"
+          element={
+            <DashboardLayout>
+              <Payments />
+            </DashboardLayout>
+          }
+        />
+
+        <Route
+          path="/settings"
+          element={
+            <DashboardLayout>
+              <Settings />
+            </DashboardLayout>
+          }
+        />
 
         {/* Not Found */}
         <Route path="*" element={<NotFound />} />
