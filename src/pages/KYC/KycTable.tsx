@@ -51,7 +51,7 @@ export default function KycTable({ applications, onView }: Props) {
                   key={item.id}
                   className="border-t border-gray-100 hover:bg-blue-50/30 transition-colors"
                 >
-                  <td className="px-5 py-4 font-medium text-gray-700">{item.id}</td>
+                  <td className="px-5 py-4 font-medium text-gray-700">{item.helperId}</td>
 
                   <td className="px-5 py-4 font-medium text-gray-800">{item.helperName}</td>
 
