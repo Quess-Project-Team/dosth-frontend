@@ -1,1 +1,1 @@
-export { default } from './axiosClient';
+export { default } from './axiosClient'
