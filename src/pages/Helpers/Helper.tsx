@@ -1,771 +1,16 @@
-// import { useEffect, useMemo, useState } from 'react'
-// import {
-//   Users,
-//   Search,
-//   Star,
-//   ShieldCheck,
-//   TrendingUp,
-//   X,
-//   Eye,
-//   Ban,
-//   CheckCircle2,
-//   ChevronDown,
-//   Phone,
-//   Mail,
-//   MapPin,
-//   Briefcase,
-//   Calendar,
-//   Clock,
-//   Filter,
-// } from 'lucide-react'
-// import { initialHelpers } from '../../data/helperData'
-// import type { Helper, HelperApprovalStatus, HelperStatusFilter } from '../../types/helper.types'
-
-// const HELPER_STORAGE_KEY = 'dosth_admin_helpers'
-
-// function loadHelpers(): Helper[] {
-//   if (typeof window === 'undefined') return initialHelpers
-//   try {
-//     const raw = localStorage.getItem(HELPER_STORAGE_KEY)
-//     if (!raw) return initialHelpers
-//     const parsed = JSON.parse(raw) as Helper[]
-//     return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialHelpers
-//   } catch {
-//     return initialHelpers
-//   }
-// }
-
-// function saveHelpers(helpers: Helper[]): void {
-//   try {
-//     localStorage.setItem(HELPER_STORAGE_KEY, JSON.stringify(helpers))
-//   } catch {
-//     // ignore
-//   }
-// }
-
-// const statusConfig: Record<
-//   HelperApprovalStatus,
-//   { label: string; bg: string; text: string; ring: string }
-// > = {
-//   APPROVED: {
-//     label: 'Active',
-//     bg: 'bg-emerald-50',
-//     text: 'text-emerald-700',
-//     ring: 'ring-emerald-600/20',
-//   },
-//   PENDING: {
-//     label: 'Pending KYC',
-//     bg: 'bg-amber-50',
-//     text: 'text-amber-700',
-//     ring: 'ring-amber-600/20',
-//   },
-//   SUSPENDED: {
-//     label: 'Suspended',
-//     bg: 'bg-rose-50',
-//     text: 'text-rose-700',
-//     ring: 'ring-rose-600/20',
-//   },
-//   REJECTED: {
-//     label: 'Rejected',
-//     bg: 'bg-slate-100',
-//     text: 'text-slate-600',
-//     ring: 'ring-slate-500/20',
-//   },
-// }
-
-// const STATUS_TABS: { key: HelperStatusFilter; label: string }[] = [
-//   { key: 'ALL', label: 'All' },
-//   { key: 'APPROVED', label: 'Active' },
-//   { key: 'PENDING', label: 'Pending KYC' },
-//   { key: 'SUSPENDED', label: 'Suspended' },
-//   { key: 'REJECTED', label: 'Rejected' },
-// ]
-
-// function StarRating({ rating }: { rating: number }) {
-//   if (rating === 0) return <span className="text-xs text-slate-400">No ratings yet</span>
-//   return (
-//     <span className="flex items-center gap-1">
-//       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-//       <span className="text-sm font-semibold text-slate-700">{rating.toFixed(1)}</span>
-//     </span>
-//   )
-// }
-
-// function AvatarInitials({
-//   name,
-//   color,
-//   size = 'md',
-// }: {
-//   name: string
-//   color: string
-//   size?: 'md' | 'lg'
-// }) {
-//   const initials = name
-//     .split(' ')
-//     .map((n) => n[0])
-//     .join('')
-//     .toUpperCase()
-//     .slice(0, 2)
-//   const sizeClass = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-9 w-9 text-sm'
-//   return (
-//     <div
-//       className={`${color} ${sizeClass} flex shrink-0 items-center justify-center rounded-full font-bold text-white`}
-//     >
-//       {initials}
-//     </div>
-//   )
-// }
-
-// // ─── Confirm Modal ────────────────────────────────────────────────────────────
-// interface ConfirmModalProps {
-//   helper: Helper
-//   action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT'
-//   onConfirm: () => void
-//   onClose: () => void
-// }
-
-// function ConfirmModal({ helper, action, onConfirm, onClose }: ConfirmModalProps) {
-//   const isDestructive = action === 'SUSPEND' || action === 'REJECT'
-//   const labels = {
-//     SUSPEND: { title: 'Suspend Helper', desc: 'This will prevent the helper from accepting new bookings.', btn: 'Suspend' },
-//     ACTIVATE: { title: 'Activate Helper', desc: 'This will allow the helper to receive and accept bookings again.', btn: 'Activate' },
-//     APPROVE: { title: 'Approve Helper', desc: 'This will approve the helper and allow them to start accepting bookings.', btn: 'Approve' },
-//     REJECT: { title: 'Reject Helper', desc: 'This will reject the helper application and they will be notified.', btn: 'Reject' },
-//   }
-//   const { title, desc, btn } = labels[action]
-
-//   return (
-//     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-//       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-//         <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-//         <p className="mt-1 text-sm text-slate-500">
-//           <span className="font-medium text-slate-700">{helper.fullName}</span> — {desc}
-//         </p>
-//         <div className="mt-5 flex justify-end gap-3">
-//           <button
-//             onClick={onClose}
-//             className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-//           >
-//             Cancel
-//           </button>
-//           <button
-//             onClick={onConfirm}
-//             className={`rounded-xl px-4 py-2 text-sm font-semibold text-white ${
-//               isDestructive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'
-//             }`}
-//           >
-//             {btn}
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   )
-// }
-
-// // ─── Detail Modal ─────────────────────────────────────────────────────────────
-// interface DetailModalProps {
-//   helper: Helper
-//   onClose: () => void
-//   onAction: (helper: Helper, action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT') => void
-// }
-
-// function DetailModal({ helper, onClose, onAction }: DetailModalProps) {
-//   const cfg = statusConfig[helper.approvalStatus]
-//   return (
-//     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-//       <div className="scrollbar-hidden w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl" style={{ maxHeight: '90vh' }}>
-//         {/* Header */}
-//         <div className="flex items-start justify-between border-b border-slate-100 p-6">
-//           <div className="flex items-center gap-4">
-//             <AvatarInitials name={helper.fullName} color={helper.avatarColor} size="lg" />
-//             <div>
-//               <h2 className="text-lg font-bold text-slate-900">{helper.fullName}</h2>
-//               <p className="text-sm text-slate-500">{helper.id}</p>
-//               <span
-//                 className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${cfg.bg} ${cfg.text} ${cfg.ring}`}
-//               >
-//                 {cfg.label}
-//               </span>
-//             </div>
-//           </div>
-//           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
-//             <X className="h-4 w-4" />
-//           </button>
-//         </div>
-
-//         {/* Body */}
-//         <div className="space-y-5 p-6">
-//           {/* Contact */}
-//           <div className="grid grid-cols-2 gap-3">
-//             <div className="flex items-center gap-2 text-sm text-slate-600">
-//               <Mail className="h-4 w-4 shrink-0 text-slate-400" />
-//               <span className="truncate">{helper.email}</span>
-//             </div>
-//             <div className="flex items-center gap-2 text-sm text-slate-600">
-//               <Phone className="h-4 w-4 shrink-0 text-slate-400" />
-//               <span>{helper.phone}</span>
-//             </div>
-//             <div className="flex items-center gap-2 text-sm text-slate-600">
-//               <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-//               <span>{helper.city}</span>
-//             </div>
-//             <div className="flex items-center gap-2 text-sm text-slate-600">
-//               <Briefcase className="h-4 w-4 shrink-0 text-slate-400" />
-//               <span>{helper.experience} experience</span>
-//             </div>
-//             <div className="flex items-center gap-2 text-sm text-slate-600">
-//               <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-//               <span>Joined {new Date(helper.joinedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-//             </div>
-//             <div className="flex items-center gap-2 text-sm text-slate-600">
-//               <Clock className="h-4 w-4 shrink-0 text-slate-400" />
-//               <span>Active {new Date(helper.lastActive).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-//             </div>
-//           </div>
-
-//           {/* Bio */}
-//           <div>
-//             <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">About</p>
-//             <p className="text-sm text-slate-600">{helper.bio}</p>
-//           </div>
-
-//           {/* Stats */}
-//           <div className="grid grid-cols-2 gap-3">
-//             <div className="rounded-xl bg-slate-50 p-3">
-//               <p className="text-xs text-slate-500">Rating</p>
-//               <div className="mt-1">
-//                 <StarRating rating={helper.rating} />
-//               </div>
-//               {helper.ratingCount > 0 && (
-//                 <p className="text-xs text-slate-400">{helper.ratingCount} reviews</p>
-//               )}
-//             </div>
-//             <div className="rounded-xl bg-slate-50 p-3">
-//               <p className="text-xs text-slate-500">Acceptance Rate</p>
-//               <p className="mt-1 text-lg font-bold text-slate-900">
-//                 {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
-//               </p>
-//             </div>
-//             <div className="rounded-xl bg-slate-50 p-3">
-//               <p className="text-xs text-slate-500">Total Bookings</p>
-//               <p className="mt-1 text-lg font-bold text-slate-900">{helper.totalBookings}</p>
-//             </div>
-//             <div className="rounded-xl bg-slate-50 p-3">
-//               <p className="text-xs text-slate-500">Total Earnings</p>
-//               <p className="mt-1 text-lg font-bold text-slate-900">
-//                 {helper.totalEarnings > 0 ? `₹${helper.totalEarnings.toLocaleString('en-IN')}` : '—'}
-//               </p>
-//             </div>
-//           </div>
-
-//           {/* Categories */}
-//           <div>
-//             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Service Categories</p>
-//             <div className="flex flex-wrap gap-2">
-//               {helper.categories.map((cat) => (
-//                 <span
-//                   key={cat.id}
-//                   className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
-//                 >
-//                   {cat.name}
-//                 </span>
-//               ))}
-//             </div>
-//           </div>
-
-//           {/* KYC */}
-//           <div className="flex items-center gap-2">
-//             <ShieldCheck
-//               className={`h-4 w-4 ${helper.kycVerified ? 'text-emerald-600' : 'text-slate-400'}`}
-//             />
-//             <span className={`text-sm font-medium ${helper.kycVerified ? 'text-emerald-700' : 'text-slate-500'}`}>
-//               {helper.kycVerified ? 'KYC Verified' : 'KYC Not Verified'}
-//             </span>
-//           </div>
-//         </div>
-
-//         {/* Footer actions */}
-//         <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
-//           {helper.approvalStatus === 'APPROVED' && (
-//             <button
-//               onClick={() => { onAction(helper, 'SUSPEND'); onClose() }}
-//               className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-//             >
-//               <Ban className="h-3.5 w-3.5" /> Suspend
-//             </button>
-//           )}
-//           {helper.approvalStatus === 'SUSPENDED' && (
-//             <button
-//               onClick={() => { onAction(helper, 'ACTIVATE'); onClose() }}
-//               className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-//             >
-//               <CheckCircle2 className="h-3.5 w-3.5" /> Activate
-//             </button>
-//           )}
-//           {helper.approvalStatus === 'PENDING' && (
-//             <>
-//               <button
-//                 onClick={() => { onAction(helper, 'REJECT'); onClose() }}
-//                 className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-//               >
-//                 <Ban className="h-3.5 w-3.5" /> Reject
-//               </button>
-//               <button
-//                 onClick={() => { onAction(helper, 'APPROVE'); onClose() }}
-//                 className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-//               >
-//                 <CheckCircle2 className="h-3.5 w-3.5" /> Approve
-//               </button>
-//             </>
-//           )}
-//         </div>
-//       </div>
-//     </div>
-//   )
-// }
-
-// // ─── Main Page ────────────────────────────────────────────────────────────────
-// export default function HelperManagement() {
-//   const [helpers, setHelpers] = useState<Helper[]>([])
-//   const [search, setSearch] = useState('')
-//   const [statusFilter, setStatusFilter] = useState<HelperStatusFilter>('ALL')
-//   const [categoryFilter, setCategoryFilter] = useState('ALL')
-//   const [sortBy, setSortBy] = useState<'name' | 'rating' | 'bookings' | 'earnings'>('name')
-//   const [viewHelper, setViewHelper] = useState<Helper | null>(null)
-//   const [confirmAction, setConfirmAction] = useState<{
-//     helper: Helper
-//     action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT'
-//   } | null>(null)
-
-//   useEffect(() => {
-//     setHelpers(loadHelpers())
-//   }, [])
-
-//   // All unique categories
-//   const allCategories = useMemo(() => {
-//     const seen = new Set<string>()
-//     const cats: { id: string; name: string }[] = []
-//     helpers.forEach((h) => {
-//       h.categories.forEach((c) => {
-//         if (!seen.has(c.id)) {
-//           seen.add(c.id)
-//           cats.push(c)
-//         }
-//       })
-//     })
-//     return cats.sort((a, b) => a.name.localeCompare(b.name))
-//   }, [helpers])
-
-//   // Stats
-//   const stats = useMemo(() => {
-//     const active = helpers.filter((h) => h.approvalStatus === 'APPROVED').length
-//     const pending = helpers.filter((h) => h.approvalStatus === 'PENDING').length
-//     const kycVerified = helpers.filter((h) => h.kycVerified).length
-//     const totalBookings = helpers.reduce((sum, h) => sum + h.totalBookings, 0)
-//     const ratedHelpers = helpers.filter((h) => h.ratingCount > 0)
-//     const avgRating =
-//       ratedHelpers.length > 0
-//         ? ratedHelpers.reduce((sum, h) => sum + h.rating, 0) / ratedHelpers.length
-//         : 0
-//     return { total: helpers.length, active, pending, kycVerified, totalBookings, avgRating }
-//   }, [helpers])
-
-//   // Filtered + sorted list
-//   const filtered = useMemo(() => {
-//     let list = [...helpers]
-//     if (search.trim()) {
-//       const q = search.toLowerCase()
-//       list = list.filter(
-//         (h) =>
-//           h.fullName.toLowerCase().includes(q) ||
-//           h.email.toLowerCase().includes(q) ||
-//           h.phone.includes(q) ||
-//           h.city.toLowerCase().includes(q) ||
-//           h.id.toLowerCase().includes(q) ||
-//           h.categories.some((c) => c.name.toLowerCase().includes(q)),
-//       )
-//     }
-//     if (statusFilter !== 'ALL') {
-//       list = list.filter((h) => h.approvalStatus === statusFilter)
-//     }
-//     if (categoryFilter !== 'ALL') {
-//       list = list.filter((h) => h.categories.some((c) => c.id === categoryFilter))
-//     }
-//     list.sort((a, b) => {
-//       switch (sortBy) {
-//         case 'rating': return b.rating - a.rating
-//         case 'bookings': return b.totalBookings - a.totalBookings
-//         case 'earnings': return b.totalEarnings - a.totalEarnings
-//         default: return a.fullName.localeCompare(b.fullName)
-//       }
-//     })
-//     return list
-//   }, [helpers, search, statusFilter, categoryFilter, sortBy])
-
-//   function applyAction(helper: Helper, action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT') {
-//     const newStatus: HelperApprovalStatus =
-//       action === 'SUSPEND' ? 'SUSPENDED' :
-//       action === 'ACTIVATE' ? 'APPROVED' :
-//       action === 'APPROVE' ? 'APPROVED' : 'REJECTED'
-
-//     const updated = helpers.map((h) =>
-//       h.id === helper.id ? { ...h, approvalStatus: newStatus } : h,
-//     )
-//     setHelpers(updated)
-//     saveHelpers(updated)
-//   }
-
-//   function handleConfirmAction() {
-//     if (!confirmAction) return
-//     applyAction(confirmAction.helper, confirmAction.action)
-//     setConfirmAction(null)
-//   }
-
-//   return (
-//     <div className="space-y-6">
-//       {/* ── Header ── */}
-//       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-//         <div className="flex items-start gap-4">
-//           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
-//             <Users className="h-6 w-6 text-blue-600" />
-//           </div>
-//           <div>
-//             <h1 className="text-2xl font-bold text-slate-900">Helper Management</h1>
-//             <p className="text-sm text-slate-500">
-//               Manage, monitor, and moderate all registered service helpers.
-//             </p>
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* ── Stats Cards ── */}
-//       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-//         {/* Total */}
-//         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-//           <div className="flex items-center justify-between">
-//             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Helpers</p>
-//             <div className="rounded-xl bg-blue-50 p-2">
-//               <Users className="h-4 w-4 text-blue-600" />
-//             </div>
-//           </div>
-//           <p className="mt-3 text-3xl font-bold text-slate-900">{stats.total}</p>
-//           <p className="mt-1 text-xs text-slate-500">
-//             <span className="font-medium text-emerald-600">{stats.active} active</span>
-//             {' · '}
-//             <span className="font-medium text-amber-600">{stats.pending} pending</span>
-//           </p>
-//         </div>
-
-//         {/* Avg Rating */}
-//         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-//           <div className="flex items-center justify-between">
-//             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg. Rating</p>
-//             <div className="rounded-xl bg-amber-50 p-2">
-//               <Star className="h-4 w-4 text-amber-500" />
-//             </div>
-//           </div>
-//           <p className="mt-3 text-3xl font-bold text-slate-900">{stats.avgRating.toFixed(1)}</p>
-//           <p className="mt-1 text-xs text-slate-500">across rated helpers</p>
-//         </div>
-
-//         {/* KYC Verified */}
-//         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-//           <div className="flex items-center justify-between">
-//             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">KYC Verified</p>
-//             <div className="rounded-xl bg-emerald-50 p-2">
-//               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-//             </div>
-//           </div>
-//           <p className="mt-3 text-3xl font-bold text-slate-900">{stats.kycVerified}</p>
-//           <p className="mt-1 text-xs text-slate-500">of {stats.total} helpers verified</p>
-//         </div>
-
-//         {/* Bookings */}
-//         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-//           <div className="flex items-center justify-between">
-//             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Bookings</p>
-//             <div className="rounded-xl bg-violet-50 p-2">
-//               <TrendingUp className="h-4 w-4 text-violet-600" />
-//             </div>
-//           </div>
-//           <p className="mt-3 text-3xl font-bold text-slate-900">{stats.totalBookings}</p>
-//           <p className="mt-1 text-xs text-slate-500">fulfilled by all helpers</p>
-//         </div>
-//       </div>
-
-//       {/* ── Filters ── */}
-//       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-//         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-//           {/* Search */}
-//           <div className="relative max-w-sm flex-1">
-//             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-//             <input
-//               type="text"
-//               placeholder="Search by name, ID, city, category…"
-//               value={search}
-//               onChange={(e) => setSearch(e.target.value)}
-//               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
-//             />
-//           </div>
-
-//           <div className="flex flex-wrap items-center gap-2">
-//             {/* Category filter */}
-//             <div className="relative">
-//               <Filter className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-//               <select
-//                 value={categoryFilter}
-//                 onChange={(e) => setCategoryFilter(e.target.value)}
-//                 className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-7 pr-7 text-sm text-slate-700 focus:border-blue-400 focus:outline-none appearance-none"
-//               >
-//                 <option value="ALL">All Categories</option>
-//                 {allCategories.map((c) => (
-//                   <option key={c.id} value={c.id}>{c.name}</option>
-//                 ))}
-//               </select>
-//               <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-//             </div>
-
-//             {/* Sort */}
-//             <div className="relative">
-//               <select
-//                 value={sortBy}
-//                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-//                 className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-7 text-sm text-slate-700 focus:border-blue-400 focus:outline-none appearance-none"
-//               >
-//                 <option value="name">Sort: Name</option>
-//                 <option value="rating">Sort: Rating</option>
-//                 <option value="bookings">Sort: Bookings</option>
-//                 <option value="earnings">Sort: Earnings</option>
-//               </select>
-//               <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Status tabs */}
-//         <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
-//           {STATUS_TABS.map((tab) => {
-//             const count =
-//               tab.key === 'ALL'
-//                 ? helpers.length
-//                 : helpers.filter((h) => h.approvalStatus === tab.key).length
-//             const isActive = statusFilter === tab.key
-//             return (
-//               <button
-//                 key={tab.key}
-//                 onClick={() => setStatusFilter(tab.key)}
-//                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-//                   isActive
-//                     ? 'bg-blue-600 text-white'
-//                     : 'text-slate-600 hover:bg-slate-100'
-//                 }`}
-//               >
-//                 {tab.label}
-//                 <span
-//                   className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-//                     isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'
-//                   }`}
-//                 >
-//                   {count}
-//                 </span>
-//               </button>
-//             )
-//           })}
-//         </div>
-//       </div>
-
-//       {/* ── Table ── */}
-//       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-//         <div className="overflow-x-auto">
-//           <table className="min-w-full">
-//             <thead>
-//               <tr className="border-b border-slate-200 bg-slate-50">
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Helper</th>
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Contact</th>
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Categories</th>
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Rating</th>
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Acceptance</th>
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Bookings</th>
-//                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
-//                 <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
-//               </tr>
-//             </thead>
-//             <tbody className="divide-y divide-slate-100">
-//               {filtered.length === 0 ? (
-//                 <tr>
-//                   <td colSpan={8} className="py-16 text-center text-sm text-slate-400">
-//                     No helpers match the current filters.
-//                   </td>
-//                 </tr>
-//               ) : (
-//                 filtered.map((helper) => {
-//                   const cfg = statusConfig[helper.approvalStatus]
-//                   return (
-//                     <tr
-//                       key={helper.id}
-//                       className="transition-colors hover:bg-slate-50/60 cursor-pointer"
-//                       onClick={() => setViewHelper(helper)}
-//                     >
-//                       {/* Helper */}
-//                       <td className="px-5 py-4">
-//                         <div className="flex items-center gap-3">
-//                           <AvatarInitials name={helper.fullName} color={helper.avatarColor} />
-//                           <div>
-//                             <p className="text-sm font-semibold text-slate-900">{helper.fullName}</p>
-//                             <p className="text-xs text-slate-400">{helper.id} · {helper.city}</p>
-//                           </div>
-//                         </div>
-//                       </td>
-
-//                       {/* Contact */}
-//                       <td className="px-5 py-4">
-//                         <p className="text-sm text-slate-700">{helper.phone}</p>
-//                         <p className="text-xs text-slate-400 truncate max-w-[180px]">{helper.email}</p>
-//                       </td>
-
-//                       {/* Categories */}
-//                       <td className="px-5 py-4">
-//                         <div className="flex flex-wrap gap-1">
-//                           {helper.categories.slice(0, 2).map((c) => (
-//                             <span
-//                               key={c.id}
-//                               className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
-//                             >
-//                               {c.name}
-//                             </span>
-//                           ))}
-//                           {helper.categories.length > 2 && (
-//                             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
-//                               +{helper.categories.length - 2}
-//                             </span>
-//                           )}
-//                         </div>
-//                       </td>
-
-//                       {/* Rating */}
-//                       <td className="px-5 py-4">
-//                         <StarRating rating={helper.rating} />
-//                         {helper.ratingCount > 0 && (
-//                           <p className="text-xs text-slate-400">{helper.ratingCount} reviews</p>
-//                         )}
-//                       </td>
-
-//                       {/* Acceptance */}
-//                       <td className="px-5 py-4">
-//                         <span className="text-sm font-medium text-slate-700">
-//                           {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
-//                         </span>
-//                       </td>
-
-//                       {/* Bookings */}
-//                       <td className="px-5 py-4">
-//                         <span className="text-sm font-semibold text-slate-900">{helper.totalBookings}</span>
-//                       </td>
-
-//                       {/* Status */}
-//                       <td className="px-5 py-4">
-//                         <span
-//                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${cfg.bg} ${cfg.text} ${cfg.ring}`}
-//                         >
-//                           {cfg.label}
-//                         </span>
-//                         {helper.kycVerified && (
-//                           <ShieldCheck className="ml-1.5 inline h-3 w-3 text-emerald-500" />
-//                         )}
-//                       </td>
-
-//                       {/* Actions */}
-//                       <td
-//                         className="px-5 py-4 text-right"
-//                         onClick={(e) => e.stopPropagation()}
-//                       >
-//                         <div className="flex items-center justify-end gap-2">
-//                           <button
-//                             onClick={() => setViewHelper(helper)}
-//                             title="View Profile"
-//                             className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
-//                           >
-//                             <Eye className="h-4 w-4" />
-//                           </button>
-//                           {helper.approvalStatus === 'APPROVED' && (
-//                             <button
-//                               onClick={() => setConfirmAction({ helper, action: 'SUSPEND' })}
-//                               title="Suspend"
-//                               className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-//                             >
-//                               <Ban className="h-4 w-4" />
-//                             </button>
-//                           )}
-//                           {helper.approvalStatus === 'SUSPENDED' && (
-//                             <button
-//                               onClick={() => setConfirmAction({ helper, action: 'ACTIVATE' })}
-//                               title="Activate"
-//                               className="rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-//                             >
-//                               <CheckCircle2 className="h-4 w-4" />
-//                             </button>
-//                           )}
-//                           {helper.approvalStatus === 'PENDING' && (
-//                             <button
-//                               onClick={() => setConfirmAction({ helper, action: 'APPROVE' })}
-//                               title="Approve"
-//                               className="rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-//                             >
-//                               <CheckCircle2 className="h-4 w-4" />
-//                             </button>
-//                           )}
-//                         </div>
-//                       </td>
-//                     </tr>
-//                   )
-//                 })
-//               )}
-//             </tbody>
-//           </table>
-//         </div>
-
-//         {/* Footer count */}
-//         {filtered.length > 0 && (
-//           <div className="border-t border-slate-100 px-5 py-3">
-//             <p className="text-xs text-slate-400">
-//               Showing <span className="font-medium text-slate-600">{filtered.length}</span> of{' '}
-//               <span className="font-medium text-slate-600">{helpers.length}</span> helpers
-//             </p>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* ── Modals ── */}
-//       {viewHelper && (
-//         <DetailModal
-//           helper={viewHelper}
-//           onClose={() => setViewHelper(null)}
-//           onAction={(h, action) => setConfirmAction({ helper: h, action })}
-//         />
-//       )}
-
-//       {confirmAction && (
-//         <ConfirmModal
-//           helper={confirmAction.helper}
-//           action={confirmAction.action}
-//           onConfirm={handleConfirmAction}
-//           onClose={() => setConfirmAction(null)}
-//         />
-//       )}
-//     </div>
-//   )
-// }
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import {
   Users,
   Search,
   Star,
   ShieldCheck,
-  TrendingUp,
-  X,
   Eye,
-  Ban,
-  CheckCircle2,
+  UserX,
+  Edit3,
+  AlertCircle,
+  RefreshCw,
+  X,
   ChevronDown,
   Phone,
   Mail,
@@ -773,438 +18,607 @@ import {
   Briefcase,
   Calendar,
   Clock,
-  Filter,
+  Image as ImageIcon,
+  Loader2,
 } from 'lucide-react'
-
-import { initialHelpers } from '../../data/helperData'
-import type { Helper, HelperApprovalStatus, HelperStatusFilter } from '../../types/helper.types'
-
-const HELPER_STORAGE_KEY = 'dosth_admin_helpers'
-
-// ─── Local Storage ────────────────────────────────────────────────────────────
-
-function loadHelpers(): Helper[] {
-  if (typeof window === 'undefined') return initialHelpers
-
-  try {
-    const raw = localStorage.getItem(HELPER_STORAGE_KEY)
-
-    if (!raw) return initialHelpers
-
-    const parsed = JSON.parse(raw) as Helper[]
-
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialHelpers
-  } catch {
-    return initialHelpers
-  }
-}
-
-function saveHelpers(helpers: Helper[]): void {
-  try {
-    localStorage.setItem(HELPER_STORAGE_KEY, JSON.stringify(helpers))
-  } catch {
-    // ignore
-  }
-}
-
-// ─── Status Configuration ────────────────────────────────────────────────────
-
-const statusConfig: Record<
+import type {
+  AdminHelper,
   HelperApprovalStatus,
-  { label: string; bg: string; text: string; ring: string }
-> = {
-  APPROVED: {
-    label: 'Active',
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-700',
-    ring: 'ring-emerald-600/20',
-  },
-  PENDING: {
-    label: 'Pending KYC',
-    bg: 'bg-amber-50',
-    text: 'text-amber-700',
-    ring: 'ring-amber-600/20',
-  },
-  SUSPENDED: {
-    label: 'Suspended',
-    bg: 'bg-rose-50',
-    text: 'text-rose-700',
-    ring: 'ring-rose-600/20',
-  },
-  REJECTED: {
-    label: 'Rejected',
-    bg: 'bg-slate-100',
-    text: 'text-slate-600',
-    ring: 'ring-slate-500/20',
-  },
-}
+  HelperStatusFilter,
+  UpdateHelperPayload,
+} from '../../types/helper.types'
+import {
+  deactivateHelper,
+  fetchHelper,
+  fetchHelpers,
+  getHelperErrorMessage,
+  updateHelper,
+} from '../../services/helperService'
 
-const STATUS_TABS: {
-  key: HelperStatusFilter
-  label: string
-}[] = [
-  { key: 'ALL', label: 'All' },
-  { key: 'APPROVED', label: 'Active' },
-  { key: 'PENDING', label: 'Pending KYC' },
-  { key: 'SUSPENDED', label: 'Suspended' },
-  { key: 'REJECTED', label: 'Rejected' },
+const AVATAR_COLORS = [
+  'bg-blue-500',
+  'bg-violet-500',
+  'bg-emerald-500',
+  'bg-amber-500',
+  'bg-rose-500',
+  'bg-cyan-500',
+  'bg-indigo-500',
+  'bg-teal-500',
 ]
 
-// ─── Star Rating ─────────────────────────────────────────────────────────────
-
-function StarRating({ rating }: { rating: number }) {
-  if (rating === 0) {
-    return <span className="text-xs text-slate-400">No ratings yet</span>
+function getAvatarColor(idOrName: string): string {
+  let hash = 0
+  for (let i = 0; i < idOrName.length; i++) {
+    hash = (hash << 5) - hash + idOrName.charCodeAt(i)
+    hash |= 0
   }
+  const index = Math.abs(hash) % AVATAR_COLORS.length
+  return AVATAR_COLORS[index]
+}
 
+function getInitials(name: string): string {
+  if (!name.trim()) return 'H'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+function isImageUri(keyOrUrl?: string): boolean {
+  if (!keyOrUrl) return false
   return (
-    <span className="flex items-center gap-1">
-      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-
-      <span className="text-sm font-semibold text-slate-700">{rating.toFixed(1)}</span>
-    </span>
+    keyOrUrl.startsWith('http://') ||
+    keyOrUrl.startsWith('https://') ||
+    keyOrUrl.startsWith('data:image/')
   )
 }
 
-// ─── Avatar Initials ─────────────────────────────────────────────────────────
-
-function AvatarInitials({
-  name,
-  color,
+function HelperAvatar({
+  helper,
   size = 'md',
 }: {
-  name: string
-  color: string
+  helper: { fullName: string; id: string; photoObjectKey?: string }
   size?: 'md' | 'lg'
 }) {
-  const initials = name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2)
+  const [imgError, setImgError] = useState(false)
+  const sizeClasses = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-9 w-9 text-xs'
 
-  const sizeClass = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-9 w-9 text-sm'
+  if (helper.photoObjectKey && isImageUri(helper.photoObjectKey) && !imgError) {
+    return (
+      <img
+        src={helper.photoObjectKey}
+        alt={helper.fullName}
+        onError={() => setImgError(true)}
+        className={`${sizeClasses} shrink-0 rounded-full object-cover ring-1 ring-slate-200`}
+      />
+    )
+  }
+
+  const color = getAvatarColor(helper.id || helper.fullName)
+  const initials = getInitials(helper.fullName)
 
   return (
     <div
-      className={`${color} ${sizeClass} flex shrink-0 items-center justify-center rounded-full font-bold text-white`}
+      className={`${sizeClasses} ${color} flex shrink-0 items-center justify-center rounded-full font-bold text-white shadow-xs`}
     >
       {initials}
     </div>
   )
 }
 
-// ─── Confirm Modal ────────────────────────────────────────────────────────────
+function ApprovalStatusBadge({ status }: { status: HelperApprovalStatus }) {
+  const normalized = status.toUpperCase()
+  let bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
+  let label = status
 
-interface ConfirmModalProps {
-  helper: Helper
-  action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT'
-  onConfirm: () => void
-  onClose: () => void
-}
-
-function ConfirmModal({ helper, action, onConfirm, onClose }: ConfirmModalProps) {
-  const isDestructive = action === 'SUSPEND' || action === 'REJECT'
-
-  const labels = {
-    SUSPEND: {
-      title: 'Suspend Helper',
-      desc: 'This will prevent the helper from accepting new bookings.',
-      btn: 'Suspend',
-    },
-    ACTIVATE: {
-      title: 'Activate Helper',
-      desc: 'This will allow the helper to receive and accept bookings again.',
-      btn: 'Activate',
-    },
-    APPROVE: {
-      title: 'Approve Helper',
-      desc: 'This will approve the helper and allow them to start accepting bookings.',
-      btn: 'Approve',
-    },
-    REJECT: {
-      title: 'Reject Helper',
-      desc: 'This will reject the helper application and they will be notified.',
-      btn: 'Reject',
-    },
+  if (normalized === 'APPROVED') {
+    bg = 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+    label = 'Approved'
+  } else if (normalized === 'PENDING') {
+    bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
+    label = 'Pending'
+  } else if (normalized === 'REJECTED') {
+    bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
+    label = 'Rejected'
+  } else if (normalized === 'SUSPENDED') {
+    bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
+    label = 'Suspended'
+  } else if (normalized === 'DEACTIVATED') {
+    bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
+    label = 'Deactivated'
   }
 
-  const { title, desc, btn } = labels[action]
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${bg}`}
+    >
+      {label}
+    </span>
+  )
+}
+
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return '—'
+  try {
+    const d = new Date(dateStr)
+    if (isNaN(d.getTime())) return dateStr
+    return d.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+// ─── Detail Modal (calls API 2: GET /api/v1/admin/helpers/{id}) ───────────────
+interface DetailModalProps {
+  helperId: string
+  initialData?: AdminHelper
+  onClose: () => void
+  onEdit: (helper: AdminHelper) => void
+  onDeactivate: (helper: AdminHelper) => void
+}
+
+function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: DetailModalProps) {
+  const [helper, setHelper] = useState<AdminHelper | null>(initialData || null)
+  const [loading, setLoading] = useState<boolean>(!initialData)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadDetail = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await fetchHelper(helperId)
+      setHelper(data)
+    } catch (err) {
+      setError(getHelperErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }, [helperId])
+
+  useEffect(() => {
+    void loadDetail()
+  }, [loadDetail])
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-
-        <p className="mt-1 text-sm text-slate-500">
-          <span className="font-medium text-slate-700">{helper.fullName}</span>
-          {' — '}
-          {desc}
-        </p>
-
-        <div className="mt-5 flex justify-end gap-3">
+      <div
+        className="scrollbar-hidden w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-xl"
+        style={{ maxHeight: '90vh' }}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between border-b border-slate-100 p-6">
+          {helper ? (
+            <div className="flex items-center gap-4">
+              <HelperAvatar helper={helper} size="lg" />
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">{helper.fullName || '—'}</h2>
+                <p className="text-sm text-slate-500">ID: {helper.id || '—'}</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <ApprovalStatusBadge status={helper.approvalStatus} />
+                  {helper.isDeactivated && (
+                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-500/20">
+                      Deactivated
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Helper Details</h2>
+              <p className="text-sm text-slate-500">ID: {helperId}</p>
+            </div>
+          )}
           <button
             onClick={onClose}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
-            Cancel
-          </button>
-
-          <button
-            onClick={onConfirm}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white ${
-              isDestructive
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-emerald-600 hover:bg-emerald-700'
-            }`}
-          >
-            {btn}
+            <X className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Content */}
+        <div className="p-6">
+          {loading && !helper && (
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              <p className="mt-2 text-sm text-slate-500">Loading helper details…</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-rose-800">{error}</p>
+                  <button
+                    onClick={() => void loadDetail()}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" /> Try again
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {helper && (
+            <div className="space-y-6">
+              {/* Contact & Meta */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-center gap-2.5 text-sm text-slate-600">
+                  <Phone className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span>{helper.phone || '—'}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-sm text-slate-600">
+                  <Mail className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span className="truncate">{helper.email || '—'}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-sm text-slate-600">
+                  <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span>{helper.city || '—'}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-sm text-slate-600">
+                  <Briefcase className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span>{helper.experience || '—'}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-sm text-slate-600">
+                  <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span>Joined: {formatDate(helper.createdAt)}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-sm text-slate-600">
+                  <Clock className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span>Last Active: {formatDate(helper.lastActive)}</span>
+                </div>
+              </div>
+
+              {/* Photo Key */}
+              <div className="rounded-xl bg-slate-50 p-3.5 text-xs text-slate-600">
+                <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                  <ImageIcon className="h-3.5 w-3.5 text-slate-500" /> Photo Object Key
+                </div>
+                <p className="mt-1 font-mono text-slate-600 break-all">
+                  {helper.photoObjectKey || '—'}
+                </p>
+              </div>
+
+              {/* Metrics Grid */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                  <p className="text-xs text-slate-500">Rating</p>
+                  <div className="mt-1 flex items-center gap-1">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    <span className="text-base font-bold text-slate-900">
+                      {helper.ratingAverage > 0 ? helper.ratingAverage.toFixed(1) : '—'}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {helper.ratingCount > 0 ? `${helper.ratingCount} reviews` : '0 reviews'}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                  <p className="text-xs text-slate-500">Acceptance</p>
+                  <p className="mt-1 text-base font-bold text-slate-900">
+                    {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">job offers</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                  <p className="text-xs text-slate-500">Bookings</p>
+                  <p className="mt-1 text-base font-bold text-slate-900">
+                    {helper.totalBookings !== undefined ? helper.totalBookings : '—'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">fulfilled</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                  <p className="text-xs text-slate-500">Account</p>
+                  <p className="mt-1 text-base font-bold text-slate-900">
+                    {helper.isDeactivated ? 'Inactive' : 'Active'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">standing</p>
+                </div>
+              </div>
+
+              {/* Categories */}
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Service Categories
+                </p>
+                {helper.categories.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {helper.categories.map((cat, i) => (
+                      <span
+                        key={i}
+                        className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
+                      >
+                        {cat}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500">—</p>
+                )}
+              </div>
+
+              {/* Bio */}
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  About
+                </p>
+                <p className="text-sm text-slate-600">{helper.bio || '—'}</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        {helper && (
+          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-4">
+            <div>
+              {!helper.isDeactivated && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose()
+                    onDeactivate(helper)
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-600 shadow-2xs hover:bg-rose-50"
+                >
+                  <UserX className="h-4 w-4" /> Deactivate
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onEdit(helper)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-blue-700"
+              >
+                <Edit3 className="h-4 w-4" /> Edit Profile
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
-// ─── Detail Modal ─────────────────────────────────────────────────────────────
-
-interface DetailModalProps {
-  helper: Helper
+// ─── Edit Modal (calls API 3: PATCH /api/v1/admin/helpers/{id}) ────────────────
+interface EditModalProps {
+  helper: AdminHelper
   onClose: () => void
-  onAction: (helper: Helper, action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT') => void
+  onSuccess: (updated: AdminHelper) => void
 }
 
-function DetailModal({ helper, onClose, onAction }: DetailModalProps) {
-  const cfg = statusConfig[helper.approvalStatus]
+function EditModal({ helper, onClose, onSuccess }: EditModalProps) {
+  const [fullName, setFullName] = useState(helper.fullName)
+  const [photoObjectKey, setPhotoObjectKey] = useState(helper.photoObjectKey || '')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+
+    const trimmedName = fullName.trim()
+    const trimmedPhoto = photoObjectKey.trim()
+
+    if (!trimmedName) {
+      setError('Full name is required.')
+      return
+    }
+
+    const payload: UpdateHelperPayload = {}
+    let hasChanges = false
+
+    if (trimmedName !== helper.fullName.trim()) {
+      payload.full_name = trimmedName
+      hasChanges = true
+    }
+
+    const originalPhoto = (helper.photoObjectKey || '').trim()
+    if (trimmedPhoto !== originalPhoto) {
+      payload.photo_object_key = trimmedPhoto
+      hasChanges = true
+    }
+
+    if (!hasChanges) {
+      setError('No changes were made to full name or photo key.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const updated = await updateHelper(helper.id, payload)
+      onSuccess(updated)
+    } catch (err) {
+      setError(getHelperErrorMessage(err))
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-      <div
-        className="scrollbar-hidden w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl"
-        style={{
-          maxHeight: '90vh',
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-        }}
-      >
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-xl">
         {/* Header */}
-
-        <div className="flex items-start justify-between border-b border-slate-100 p-6">
-          <div className="flex items-center gap-4">
-            <AvatarInitials name={helper.fullName} color={helper.avatarColor} size="lg" />
-
+        <div className="flex items-center justify-between border-b border-slate-100 p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <Edit3 className="h-5 w-5" />
+            </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">{helper.fullName}</h2>
-
-              <p className="text-sm text-slate-500">{helper.id}</p>
-
-              <span
-                className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${cfg.bg} ${cfg.text} ${cfg.ring}`}
-              >
-                {cfg.label}
-              </span>
+              <h3 className="text-base font-semibold text-slate-900">Edit Helper Profile</h3>
+              <p className="text-xs text-slate-500">ID: {helper.id}</p>
             </div>
           </div>
-
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Body */}
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-6">
+          {error && (
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <div className="space-y-5 p-6">
-          {/* Contact */}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <Mail className="h-4 w-4 shrink-0 text-slate-400" />
-              <span className="truncate">{helper.email}</span>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Full Name <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter helper full name"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                disabled={submitting}
+              />
+              <p className="mt-1 text-xs text-slate-400">Permitted field for admin moderation.</p>
             </div>
 
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <Phone className="h-4 w-4 shrink-0 text-slate-400" />
-              <span>{helper.phone}</span>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-              <span>{helper.city}</span>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <Briefcase className="h-4 w-4 shrink-0 text-slate-400" />
-              <span>{helper.experience} experience</span>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-
-              <span>
-                Joined{' '}
-                {new Date(helper.joinedAt).toLocaleDateString('en-IN', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <Clock className="h-4 w-4 shrink-0 text-slate-400" />
-
-              <span>
-                Active{' '}
-                {new Date(helper.lastActive).toLocaleDateString('en-IN', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </span>
-            </div>
-          </div>
-
-          {/* Bio */}
-
-          <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              About
-            </p>
-
-            <p className="text-sm text-slate-600">{helper.bio}</p>
-          </div>
-
-          {/* Stats */}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">Rating</p>
-
-              <div className="mt-1">
-                <StarRating rating={helper.rating} />
-              </div>
-
-              {helper.ratingCount > 0 && (
-                <p className="text-xs text-slate-400">{helper.ratingCount} reviews</p>
-              )}
-            </div>
-
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">Acceptance Rate</p>
-
-              <p className="mt-1 text-lg font-bold text-slate-900">
-                {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">Total Bookings</p>
-
-              <p className="mt-1 text-lg font-bold text-slate-900">{helper.totalBookings}</p>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-slate-500">Total Earnings</p>
-
-              <p className="mt-1 text-lg font-bold text-slate-900">
-                {helper.totalEarnings > 0
-                  ? `₹${helper.totalEarnings.toLocaleString('en-IN')}`
-                  : '—'}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Photo Object Key
+              </label>
+              <input
+                type="text"
+                value={photoObjectKey}
+                onChange={(e) => setPhotoObjectKey(e.target.value)}
+                placeholder="e.g. helpers/avatars/hlp-001.jpg or image URL"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                disabled={submitting}
+              />
+              <p className="mt-1 text-xs text-slate-400">
+                Storage key or public URL for profile photo.
               </p>
             </div>
           </div>
 
-          {/* Categories */}
-
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Service Categories
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {helper.categories.map((cat) => (
-                <span
-                  key={cat.id}
-                  className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
-                >
-                  {cat.name}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* KYC */}
-
-          <div className="flex items-center gap-2">
-            <ShieldCheck
-              className={`h-4 w-4 ${helper.kycVerified ? 'text-emerald-600' : 'text-slate-400'}`}
-            />
-
-            <span
-              className={`text-sm font-medium ${
-                helper.kycVerified ? 'text-emerald-700' : 'text-slate-500'
-              }`}
+          <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
-              {helper.kycVerified ? 'KYC Verified' : 'KYC Not Verified'}
-            </span>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-blue-700 disabled:opacity-50"
+            >
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ─── Deactivate Modal (calls API 4: DELETE /api/v1/admin/helpers/{id}) ────────
+interface DeactivateModalProps {
+  helper: AdminHelper
+  onClose: () => void
+  onSuccess: () => void
+}
+
+function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleDeactivate = async () => {
+    setError(null)
+    setSubmitting(true)
+    try {
+      await deactivateHelper(helper.id)
+      onSuccess()
+    } catch (err) {
+      setError(getHelperErrorMessage(err))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+            <UserX className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <h3 className="text-base font-semibold text-slate-900">Deactivate Helper Account</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Are you sure you want to deactivate{' '}
+              <span className="font-semibold text-slate-900">{helper.fullName}</span> (ID:{' '}
+              {helper.id})?
+            </p>
+            <p className="mt-2 text-xs text-slate-500">
+              This action will soft-deactivate the account, preventing future bookings while
+              preserving all historical bookings, ratings, and KYC records.
+            </p>
           </div>
         </div>
 
-        {/* Footer Actions */}
+        {error && (
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <p className="text-xs font-medium text-rose-800">{error}</p>
+            </div>
+          </div>
+        )}
 
-        <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
-          {helper.approvalStatus === 'APPROVED' && (
-            <button
-              onClick={() => {
-                onAction(helper, 'SUSPEND')
-                onClose()
-              }}
-              className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-            >
-              <Ban className="h-3.5 w-3.5" />
-              Suspend
-            </button>
-          )}
-
-          {helper.approvalStatus === 'SUSPENDED' && (
-            <button
-              onClick={() => {
-                onAction(helper, 'ACTIVATE')
-                onClose()
-              }}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Activate
-            </button>
-          )}
-
-          {helper.approvalStatus === 'PENDING' && (
-            <>
-              <button
-                onClick={() => {
-                  onAction(helper, 'REJECT')
-                  onClose()
-                }}
-                className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-              >
-                <Ban className="h-3.5 w-3.5" />
-                Reject
-              </button>
-
-              <button
-                onClick={() => {
-                  onAction(helper, 'APPROVE')
-                  onClose()
-                }}
-                className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Approve
-              </button>
-            </>
-          )}
+        <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleDeactivate()}
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50"
+          >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            Deactivate
+          </button>
         </div>
       </div>
     </div>
@@ -1212,353 +626,275 @@ function DetailModal({ helper, onClose, onAction }: DetailModalProps) {
 }
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
-
 export default function HelperManagement() {
-  const [helpers, setHelpers] = useState<Helper[]>([])
+  const [helpers, setHelpers] = useState<AdminHelper[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Filters & Search
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<HelperStatusFilter>('ALL')
-  const [categoryFilter, setCategoryFilter] = useState('ALL')
+  const [sortBy, setSortBy] = useState<'name' | 'rating'>('name')
 
-  const [sortBy, setSortBy] = useState<'name' | 'rating' | 'bookings' | 'earnings'>('name')
+  // Modals state
+  const [detailHelperId, setDetailHelperId] = useState<string | null>(null)
+  const [detailHelperInitial, setDetailHelperInitial] = useState<AdminHelper | undefined>()
+  const [editTarget, setEditTarget] = useState<AdminHelper | null>(null)
+  const [deactivateTarget, setDeactivateTarget] = useState<AdminHelper | null>(null)
 
-  const [viewHelper, setViewHelper] = useState<Helper | null>(null)
-
-  const [confirmAction, setConfirmAction] = useState<{
-    helper: Helper
-    action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT'
-  } | null>(null)
-
-  useEffect(() => {
-    setHelpers(loadHelpers())
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await fetchHelpers()
+      setHelpers(data)
+    } catch (err) {
+      setError(getHelperErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  // All unique categories
+  useEffect(() => {
+    void loadData()
+  }, [loadData])
 
-  const allCategories = useMemo(() => {
-    const seen = new Set<string>()
-    const cats: { id: string; name: string }[] = []
-
-    helpers.forEach((h) => {
-      h.categories.forEach((c) => {
-        if (!seen.has(c.id)) {
-          seen.add(c.id)
-          cats.push(c)
-        }
-      })
-    })
-
-    return cats.sort((a, b) => a.name.localeCompare(b.name))
-  }, [helpers])
-
-  // Stats
-
+  // Stats calculation
   const stats = useMemo(() => {
-    const active = helpers.filter((h) => h.approvalStatus === 'APPROVED').length
+    const total = helpers.length
+    const approved = helpers.filter(
+      (h) => h.approvalStatus === 'APPROVED' && !h.isDeactivated,
+    ).length
+    const deactivated = helpers.filter(
+      (h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED',
+    ).length
 
-    const pending = helpers.filter((h) => h.approvalStatus === 'PENDING').length
-
-    const kycVerified = helpers.filter((h) => h.kycVerified).length
-
-    const totalBookings = helpers.reduce((sum, h) => sum + h.totalBookings, 0)
-
-    const ratedHelpers = helpers.filter((h) => h.ratingCount > 0)
-
+    const rated = helpers.filter((h) => h.ratingAverage > 0 || h.ratingCount > 0)
     const avgRating =
-      ratedHelpers.length > 0
-        ? ratedHelpers.reduce((sum, h) => sum + h.rating, 0) / ratedHelpers.length
-        : 0
+      rated.length > 0 ? rated.reduce((sum, h) => sum + h.ratingAverage, 0) / rated.length : 0
 
-    return {
-      total: helpers.length,
-      active,
-      pending,
-      kycVerified,
-      totalBookings,
-      avgRating,
-    }
+    return { total, approved, deactivated, avgRating }
   }, [helpers])
 
-  // Filtered + Sorted List
-
+  // Filtered & Sorted
   const filtered = useMemo(() => {
     let list = [...helpers]
 
     if (search.trim()) {
-      const q = search.toLowerCase()
-
-      list = list.filter(
-        (h) =>
-          h.fullName.toLowerCase().includes(q) ||
-          h.email.toLowerCase().includes(q) ||
-          h.phone.includes(q) ||
-          h.city.toLowerCase().includes(q) ||
-          h.id.toLowerCase().includes(q) ||
-          h.categories.some((c) => c.name.toLowerCase().includes(q)),
-      )
+      const q = search.toLowerCase().trim()
+      list = list.filter((h) => {
+        const nameMatch = h.fullName.toLowerCase().includes(q)
+        const idMatch = h.id.toLowerCase().includes(q)
+        const phoneMatch = h.phone ? h.phone.includes(q) : false
+        const emailMatch = h.email ? h.email.toLowerCase().includes(q) : false
+        return nameMatch || idMatch || phoneMatch || emailMatch
+      })
     }
 
     if (statusFilter !== 'ALL') {
-      list = list.filter((h) => h.approvalStatus === statusFilter)
-    }
-
-    if (categoryFilter !== 'ALL') {
-      list = list.filter((h) => h.categories.some((c) => c.id === categoryFilter))
+      if (statusFilter === 'DEACTIVATED') {
+        list = list.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
+      } else if (statusFilter === 'APPROVED') {
+        list = list.filter((h) => h.approvalStatus === 'APPROVED' && !h.isDeactivated)
+      } else {
+        list = list.filter((h) => h.approvalStatus === statusFilter && !h.isDeactivated)
+      }
     }
 
     list.sort((a, b) => {
-      switch (sortBy) {
-        case 'rating':
-          return b.rating - a.rating
-
-        case 'bookings':
-          return b.totalBookings - a.totalBookings
-
-        case 'earnings':
-          return b.totalEarnings - a.totalEarnings
-
-        default:
-          return a.fullName.localeCompare(b.fullName)
+      if (sortBy === 'rating') {
+        return b.ratingAverage - a.ratingAverage
       }
+      return a.fullName.localeCompare(b.fullName)
     })
 
     return list
-  }, [helpers, search, statusFilter, categoryFilter, sortBy])
+  }, [helpers, search, statusFilter, sortBy])
 
-  // Apply Helper Action
+  // Status Tab Counts
+  const statusCounts = useMemo(() => {
+    return {
+      ALL: helpers.length,
+      APPROVED: helpers.filter((h) => h.approvalStatus === 'APPROVED' && !h.isDeactivated).length,
+      PENDING: helpers.filter((h) => h.approvalStatus === 'PENDING' && !h.isDeactivated).length,
+      DEACTIVATED: helpers.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
+        .length,
+    }
+  }, [helpers])
 
-  function applyAction(helper: Helper, action: 'SUSPEND' | 'ACTIVATE' | 'APPROVE' | 'REJECT') {
-    const newStatus: HelperApprovalStatus =
-      action === 'SUSPEND'
-        ? 'SUSPENDED'
-        : action === 'ACTIVATE'
-          ? 'APPROVED'
-          : action === 'APPROVE'
-            ? 'APPROVED'
-            : 'REJECTED'
-
-    const updated = helpers.map((h) =>
-      h.id === helper.id ? { ...h, approvalStatus: newStatus } : h,
-    )
-
-    setHelpers(updated)
-    saveHelpers(updated)
+  const openDetail = (helper: AdminHelper) => {
+    setDetailHelperInitial(helper)
+    setDetailHelperId(helper.id)
   }
 
-  // Confirm Action
-
-  function handleConfirmAction() {
-    if (!confirmAction) return
-
-    applyAction(confirmAction.helper, confirmAction.action)
-
-    setConfirmAction(null)
+  const handleEditSuccess = (updated: AdminHelper) => {
+    setHelpers((prev) => prev.map((h) => (h.id === updated.id ? updated : h)))
+    setEditTarget(null)
+    // Also refresh to stay synchronized with backend audit
+    void loadData()
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────────────
+  const handleDeactivateSuccess = () => {
+    setDeactivateTarget(null)
+    void loadData()
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Hide all scrollbars but keep scrolling enabled */}
-
+    <div className="helper-management-page space-y-6">
       <style>{`
-        html,
-        body,
-        #root,
-        * {
+        .helper-management-page,
+        .helper-management-page * {
           scrollbar-width: none !important;
           -ms-overflow-style: none !important;
         }
 
-        *::-webkit-scrollbar {
+        .helper-management-page::-webkit-scrollbar,
+        .helper-management-page *::-webkit-scrollbar {
           display: none !important;
           width: 0 !important;
           height: 0 !important;
         }
       `}</style>
 
-      {/* Header */}
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      {/* ── Header ── */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
             <Users className="h-6 w-6 text-blue-600" />
           </div>
-
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Helper Management</h1>
-
             <p className="text-sm text-slate-500">
               Manage, monitor, and moderate all registered service helpers.
             </p>
           </div>
         </div>
+        <button
+          onClick={() => void loadData()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
       </div>
 
-      {/* Stats Cards */}
-
+      {/* ── Stats Cards ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Total Helpers */}
-
+        {/* Total */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Helpers
             </p>
-
-            <div className="rounded-xl bg-blue-50 p-2">
-              <Users className="h-4 w-4 text-blue-600" />
+            <div className="rounded-xl bg-blue-50 p-2 text-blue-600">
+              <Users className="h-4 w-4" />
             </div>
           </div>
-
           <p className="mt-3 text-3xl font-bold text-slate-900">{stats.total}</p>
-
-          <p className="mt-1 text-xs text-slate-500">
-            <span className="font-medium text-emerald-600">{stats.active} active</span>
-
-            {' · '}
-
-            <span className="font-medium text-amber-600">{stats.pending} pending</span>
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Registered on platform</p>
         </div>
 
-        {/* Average Rating */}
+        {/* Approved */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Approved
+            </p>
+            <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
+              <ShieldCheck className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.approved}</p>
+          <p className="mt-1 text-xs text-slate-500">Active approved helpers</p>
+        </div>
 
+        {/* Avg Rating */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Avg. Rating
             </p>
-
-            <div className="rounded-xl bg-amber-50 p-2">
-              <Star className="h-4 w-4 text-amber-500" />
+            <div className="rounded-xl bg-amber-50 p-2 text-amber-500">
+              <Star className="h-4 w-4" />
             </div>
           </div>
-
-          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.avgRating.toFixed(1)}</p>
-
-          <p className="mt-1 text-xs text-slate-500">across rated helpers</p>
+          <p className="mt-3 text-3xl font-bold text-slate-900">
+            {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : '—'}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">Across rated helpers</p>
         </div>
 
-        {/* KYC Verified */}
-
+        {/* Deactivated */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              KYC Verified
+              Deactivated
             </p>
-
-            <div className="rounded-xl bg-emerald-50 p-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <div className="rounded-xl bg-slate-100 p-2 text-slate-600">
+              <UserX className="h-4 w-4" />
             </div>
           </div>
-
-          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.kycVerified}</p>
-
-          <p className="mt-1 text-xs text-slate-500">of {stats.total} helpers verified</p>
-        </div>
-
-        {/* Total Bookings */}
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Bookings
-            </p>
-
-            <div className="rounded-xl bg-violet-50 p-2">
-              <TrendingUp className="h-4 w-4 text-violet-600" />
-            </div>
-          </div>
-
-          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.totalBookings}</p>
-
-          <p className="mt-1 text-xs text-slate-500">fulfilled by all helpers</p>
+          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.deactivated}</p>
+          <p className="mt-1 text-xs text-slate-500">Soft-deactivated accounts</p>
         </div>
       </div>
 
-      {/* Filters */}
-
+      {/* ── Filters & Search ── */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Search */}
-
           <div className="relative max-w-sm flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-
             <input
               type="text"
-              placeholder="Search by name, ID, city, category…"
+              placeholder="Search by name, ID, phone, email…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Category Filter */}
-
-            <div className="relative">
-              <Filter className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                className="appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-7 pr-7 text-sm text-slate-700 focus:border-blue-400 focus:outline-none"
-              >
-                <option value="ALL">All Categories</option>
-
-                {allCategories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            </div>
-
-            {/* Sort */}
-
+          {/* Sort */}
+          <div className="flex items-center gap-2">
             <div className="relative">
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-7 text-sm text-slate-700 focus:border-blue-400 focus:outline-none"
+                onChange={(e) => setSortBy(e.target.value as 'name' | 'rating')}
+                className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-700 appearance-none focus:border-blue-400 focus:outline-none"
               >
-                <option value="name">Sort: Name</option>
-                <option value="rating">Sort: Rating</option>
-                <option value="bookings">Sort: Bookings</option>
-                <option value="earnings">Sort: Earnings</option>
+                <option value="name">Sort: Name (A-Z)</option>
+                <option value="rating">Sort: Rating (High to Low)</option>
               </select>
-
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             </div>
           </div>
         </div>
 
         {/* Status Tabs */}
-
-        <div className="mt-3 flex flex-wrap gap-1 border-t border-slate-100 pt-3">
-          {STATUS_TABS.map((tab) => {
-            const count =
-              tab.key === 'ALL'
-                ? helpers.length
-                : helpers.filter((h) => h.approvalStatus === tab.key).length
-
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
+          {(
+            [
+              { key: 'ALL', label: 'All' },
+              { key: 'APPROVED', label: 'Approved' },
+              { key: 'PENDING', label: 'Pending' },
+              { key: 'DEACTIVATED', label: 'Deactivated' },
+            ] as const
+          ).map((tab) => {
+            const count = statusCounts[tab.key]
             const isActive = statusFilter === tab.key
-
             return (
               <button
                 key={tab.key}
+                type="button"
                 onClick={() => setStatusFilter(tab.key)}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {tab.label}
-
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
+                  className={`rounded-full px-1.5 py-0.2 text-xs font-semibold ${
                     isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'
                   }`}
                 >
@@ -1570,249 +906,252 @@ export default function HelperManagement() {
         </div>
       </div>
 
-      {/* Table */}
+      {/* ── Error Banner ── */}
+      {error && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-rose-800">{error}</p>
+              <button
+                onClick={() => void loadData()}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Retry loading helpers
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
+      {/* ── Table ── */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto scrollbar-hidden">
           <table className="min-w-full">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Helper
                 </th>
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Contact
                 </th>
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Categories
                 </th>
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Rating
                 </th>
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Acceptance
                 </th>
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Bookings
                 </th>
-
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Status
                 </th>
-
                 <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Actions
                 </th>
               </tr>
             </thead>
-
             <tbody className="divide-y divide-slate-100">
-              {filtered.length === 0 ? (
+              {loading && helpers.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-16 text-center text-sm text-slate-400">
-                    No helpers match the current filters.
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                      <span>Loading helper directory…</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-16 text-center text-sm text-slate-400">
+                    No helpers found matching your criteria.
                   </td>
                 </tr>
               ) : (
-                filtered.map((helper) => {
-                  const cfg = statusConfig[helper.approvalStatus]
-
-                  return (
-                    <tr
-                      key={helper.id}
-                      className="cursor-pointer transition-colors hover:bg-slate-50/60"
-                      onClick={() => setViewHelper(helper)}
-                    >
-                      {/* Helper */}
-
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <AvatarInitials name={helper.fullName} color={helper.avatarColor} />
-
-                          <div>
-                            <p className="text-sm font-semibold text-slate-900">
-                              {helper.fullName}
-                            </p>
-
-                            <p className="text-xs text-slate-400">
-                              {helper.id} · {helper.city}
-                            </p>
-                          </div>
+                filtered.map((helper) => (
+                  <tr
+                    key={helper.id}
+                    onClick={() => openDetail(helper)}
+                    className="cursor-pointer transition-colors hover:bg-slate-50/70"
+                  >
+                    {/* Helper Name & Avatar */}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <HelperAvatar helper={helper} />
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">
+                            {helper.fullName || '—'}
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            ID: {helper.id || '—'}
+                            {helper.city ? ` · ${helper.city}` : ''}
+                          </p>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      {/* Contact */}
+                    {/* Contact */}
+                    <td className="px-5 py-4">
+                      <p className="text-sm text-slate-700">{helper.phone || '—'}</p>
+                      <p className="max-w-[180px] truncate text-xs text-slate-400">
+                        {helper.email || '—'}
+                      </p>
+                    </td>
 
-                      <td className="px-5 py-4">
-                        <p className="text-sm text-slate-700">{helper.phone}</p>
-
-                        <p className="max-w-[180px] truncate text-xs text-slate-400">
-                          {helper.email}
-                        </p>
-                      </td>
-
-                      {/* Categories */}
-
-                      <td className="px-5 py-4">
+                    {/* Categories */}
+                    <td className="px-5 py-4">
+                      {helper.categories.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
-                          {helper.categories.slice(0, 2).map((c) => (
+                          {helper.categories.slice(0, 2).map((c, i) => (
                             <span
-                              key={c.id}
+                              key={i}
                               className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
                             >
-                              {c.name}
+                              {c}
                             </span>
                           ))}
-
                           {helper.categories.length > 2 && (
                             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
                               +{helper.categories.length - 2}
                             </span>
                           )}
                         </div>
-                      </td>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td>
 
-                      {/* Rating */}
-
-                      <td className="px-5 py-4">
-                        <StarRating rating={helper.rating} />
-
-                        {helper.ratingCount > 0 && (
-                          <p className="text-xs text-slate-400">{helper.ratingCount} reviews</p>
-                        )}
-                      </td>
-
-                      {/* Acceptance */}
-
-                      <td className="px-5 py-4">
-                        <span className="text-sm font-medium text-slate-700">
-                          {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
-                        </span>
-                      </td>
-
-                      {/* Bookings */}
-
-                      <td className="px-5 py-4">
-                        <span className="text-sm font-semibold text-slate-900">
-                          {helper.totalBookings}
-                        </span>
-                      </td>
-
-                      {/* Status */}
-
-                      <td className="px-5 py-4">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${cfg.bg} ${cfg.text} ${cfg.ring}`}
-                        >
-                          {cfg.label}
-                        </span>
-
-                        {helper.kycVerified && (
-                          <ShieldCheck className="ml-1.5 inline h-3 w-3 text-emerald-500" />
-                        )}
-                      </td>
-
-                      {/* Actions */}
-
-                      <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => setViewHelper(helper)}
-                            title="View Profile"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </button>
-
-                          {helper.approvalStatus === 'APPROVED' && (
-                            <button
-                              onClick={() =>
-                                setConfirmAction({
-                                  helper,
-                                  action: 'SUSPEND',
-                                })
-                              }
-                              title="Suspend"
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                            >
-                              <Ban className="h-4 w-4" />
-                            </button>
-                          )}
-
-                          {helper.approvalStatus === 'SUSPENDED' && (
-                            <button
-                              onClick={() =>
-                                setConfirmAction({
-                                  helper,
-                                  action: 'ACTIVATE',
-                                })
-                              }
-                              title="Activate"
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-                            >
-                              <CheckCircle2 className="h-4 w-4" />
-                            </button>
-                          )}
-
-                          {helper.approvalStatus === 'PENDING' && (
-                            <button
-                              onClick={() =>
-                                setConfirmAction({
-                                  helper,
-                                  action: 'APPROVE',
-                                })
-                              }
-                              title="Approve"
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-                            >
-                              <CheckCircle2 className="h-4 w-4" />
-                            </button>
+                    {/* Rating */}
+                    <td className="px-5 py-4">
+                      {helper.ratingAverage > 0 ? (
+                        <div className="flex items-center gap-1">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <span className="text-sm font-semibold text-slate-800">
+                            {helper.ratingAverage.toFixed(1)}
+                          </span>
+                          {helper.ratingCount > 0 && (
+                            <span className="text-xs text-slate-400">({helper.ratingCount})</span>
                           )}
                         </div>
-                      </td>
-                    </tr>
-                  )
-                })
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td>
+
+                    {/* Acceptance */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm text-slate-700">
+                        {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
+                      </span>
+                    </td>
+
+                    {/* Bookings */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm font-semibold text-slate-900">
+                        {helper.totalBookings !== undefined ? helper.totalBookings : '—'}
+                      </span>
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-5 py-4">
+                      <div className="flex flex-col items-start gap-1">
+                        <ApprovalStatusBadge status={helper.approvalStatus} />
+                        {helper.isDeactivated && (
+                          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-500/20">
+                            Deactivated
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openDetail(helper)}
+                          title="View Details"
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditTarget(helper)}
+                          title="Edit Profile"
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          <Edit3 className="h-4 w-4" />
+                        </button>
+                        {!helper.isDeactivated ? (
+                          <button
+                            type="button"
+                            onClick={() => setDeactivateTarget(helper)}
+                            title="Deactivate Helper"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <UserX className="h-4 w-4" />
+                          </button>
+                        ) : (
+                          <span
+                            title="Account Deactivated"
+                            className="rounded-lg p-1.5 text-slate-300 cursor-not-allowed"
+                          >
+                            <UserX className="h-4 w-4" />
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
         </div>
 
-        {/* Footer Count */}
-
+        {/* Footer */}
         {filtered.length > 0 && (
           <div className="border-t border-slate-100 px-5 py-3">
             <p className="text-xs text-slate-400">
-              Showing <span className="font-medium text-slate-600">{filtered.length}</span>
-              {' of '}
-              <span className="font-medium text-slate-600">{helpers.length}</span>
-              {' helpers'}
+              Showing <span className="font-medium text-slate-600">{filtered.length}</span> of{' '}
+              <span className="font-medium text-slate-600">{helpers.length}</span> helpers
             </p>
           </div>
         )}
       </div>
 
-      {/* Modals */}
-
-      {viewHelper && (
+      {/* ── Modals ── */}
+      {detailHelperId && (
         <DetailModal
-          helper={viewHelper}
-          onClose={() => setViewHelper(null)}
-          onAction={(h, action) => setConfirmAction({ helper: h, action })}
+          helperId={detailHelperId}
+          initialData={detailHelperInitial}
+          onClose={() => {
+            setDetailHelperId(null)
+            setDetailHelperInitial(undefined)
+          }}
+          onEdit={(h) => setEditTarget(h)}
+          onDeactivate={(h) => setDeactivateTarget(h)}
         />
       )}
 
-      {confirmAction && (
-        <ConfirmModal
-          helper={confirmAction.helper}
-          action={confirmAction.action}
-          onConfirm={handleConfirmAction}
-          onClose={() => setConfirmAction(null)}
+      {editTarget && (
+        <EditModal
+          helper={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSuccess={handleEditSuccess}
+        />
+      )}
+
+      {deactivateTarget && (
+        <DeactivateModal
+          helper={deactivateTarget}
+          onClose={() => setDeactivateTarget(null)}
+          onSuccess={handleDeactivateSuccess}
         />
       )}
     </div>
