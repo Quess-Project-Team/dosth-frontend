@@ -1,165 +1,324 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-// KYC Components
 import KycStats from '../KYC/KycStats'
 import KycFilters from '../KYC/KycFilters'
 import KycTable from '../KYC/KycTable'
 import KycDocumentViewer from '../KYC/KycDocumentViewer'
+import type { KycApplication, KycFilterStatus, KycStatus } from '../KYC/kyc.types'
+import {
+  claimKycReview,
+  getKycApplications,
+  getKycDetails,
+  getKycHistory,
+  submitKycDecision,
+  type KycDecisionRequest,
+} from '../../services/kycService'
 
-// KYC Types
-import type { KycApplication, KycFilterStatus } from '../KYC/kyc.types'
+const PAGE_SIZE = 10
+type JsonRecord = Record<string, unknown>
 
-// Temporary demonstration data
+const asRecord = (value: unknown): JsonRecord | undefined =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : undefined
 
-const initialApplications: KycApplication[] = [
-  {
-    id: 'KYC001',
-    helperName: 'Rahul Kumar',
-    email: 'rahul@example.com',
-    phone: '9876543210',
-    documentType: 'Aadhaar Card',
-    submittedDate: '10 Nov 2026',
-    status: 'Pending',
-  },
-  {
-    id: 'KYC002',
-    helperName: 'Priya Sharma',
-    email: 'priya@example.com',
-    phone: '9876543211',
-    documentType: 'PAN Card',
-    submittedDate: '09 Nov 2026',
-    status: 'Approved',
-  },
-  {
-    id: 'KYC003',
-    helperName: 'Amit Das',
-    email: 'amit@example.com',
-    phone: '9876543212',
-    documentType: 'Aadhaar Card',
-    submittedDate: '08 Nov 2026',
-    status: 'Rejected',
-  },
-  {
-    id: 'KYC004',
-    helperName: 'Sneha Patnaik',
-    email: 'sneha@example.com',
-    phone: '9876543213',
-    documentType: 'PAN Card',
-    submittedDate: '10 Nov 2026',
-    status: 'Pending',
-  },
-]
+const firstText = (...values: unknown[]): string | undefined => {
+  const value = values.find(
+    (candidate) =>
+      (typeof candidate === 'string' && candidate.trim().length > 0) ||
+      (typeof candidate === 'number' && Number.isFinite(candidate)),
+  )
+
+  return value === undefined ? undefined : String(value)
+}
+
+const normalizeStatus = (value: unknown): KycStatus => {
+  switch (firstText(value)?.toUpperCase()) {
+    case 'APPROVED':
+      return 'Approved'
+    case 'REJECTED':
+      return 'Rejected'
+    default:
+      return 'Pending'
+  }
+}
+
+const normalizeApplication = (value: unknown): KycApplication => {
+  const record = asRecord(value)
+  const helper = asRecord(record?.helper)
+  const documents = Array.isArray(record?.documents) ? record.documents : []
+  const document = asRecord(documents[0])
+  const helperId = firstText(record?.helperId, helper?.id)
+  const id = firstText(record?.applicationId, record?.kycApplicationId, record?.id, helperId)
+
+  if (!id || !helperId) {
+    throw new Error('A KYC queue item is missing its application ID or helper ID.')
+  }
+
+  return {
+    id,
+    helperId,
+    helperName: firstText(record?.helperName, helper?.name, record?.name) ?? 'Not provided',
+    email: firstText(record?.email, helper?.email) ?? 'Not provided',
+    phone: firstText(record?.phone, helper?.phone) ?? 'Not provided',
+    documentType:
+      firstText(record?.documentType, document?.documentType, document?.type) ?? 'Not provided',
+    documentId: firstText(record?.documentId, document?.documentId, document?.id),
+    submittedDate:
+      firstText(record?.submittedDate, record?.submissionDate, record?.submittedAt) ??
+      'Not provided',
+    status: normalizeStatus(record?.status),
+  }
+}
+
+const parseApplicationPage = (payload: unknown) => {
+  const record = asRecord(payload)
+  const page = asRecord(record?.data) ?? record
+  const items = Array.isArray(payload)
+    ? payload
+    : Array.isArray(page?.content)
+      ? page.content
+      : Array.isArray(page?.applications)
+        ? page.applications
+        : Array.isArray(page?.data)
+          ? page.data
+          : undefined
+
+  if (!items) {
+    throw new Error('The KYC applications API returned an unsupported response.')
+  }
+
+  const totalElements = typeof page?.totalElements === 'number' ? page.totalElements : items.length
+  const totalPages =
+    typeof page?.totalPages === 'number' ? page.totalPages : Math.ceil(totalElements / PAGE_SIZE)
+
+  return {
+    applications: items.map(normalizeApplication),
+    totalElements,
+    totalPages,
+  }
+}
+
+const findDocumentId = (value: unknown): string | undefined => {
+  const record = asRecord(value)
+  const details = asRecord(record?.data) ?? asRecord(record?.kyc) ?? record
+  const documents = Array.isArray(details?.documents) ? details.documents : []
+  const document = asRecord(documents[0])
+
+  return firstText(details?.documentId, document?.documentId, document?.id)
+}
 
 export default function KycVerification() {
-  // Store all KYC applications
-
-  const [applications, setApplications] = useState<KycApplication[]>(initialApplications)
-
-  // Search state
-
+  const [applications, setApplications] = useState<KycApplication[]>([])
+  const [totalApplications, setTotalApplications] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
+  const [page, setPage] = useState(0)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
   const [search, setSearch] = useState('')
-
-  // Filter state
-
   const [status, setStatus] = useState<KycFilterStatus>('All')
-
-  // Selected application for viewing
-
   const [selectedApplication, setSelectedApplication] = useState<KycApplication | null>(null)
+  const [details, setDetails] = useState<unknown>(null)
+  const [history, setHistory] = useState<unknown>(null)
+  const [detailsLoading, setDetailsLoading] = useState(false)
+  const [detailsError, setDetailsError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Calculate statistics
+  useEffect(() => {
+    let active = true
 
-  const total = applications.length
+    const fetchApplications = async () => {
+      try {
+        setIsLoading(true)
+        setErrorMessage('')
+
+        const response = await getKycApplications({ page, size: PAGE_SIZE })
+        const result = parseApplicationPage(response.data)
+
+        if (active) {
+          setApplications(result.applications)
+          setTotalApplications(result.totalElements)
+          setTotalPages(result.totalPages)
+        }
+      } catch (error) {
+        console.error('KYC applications API error:', error)
+        if (active) {
+          setErrorMessage('Unable to load KYC applications. Please try again.')
+        }
+      } finally {
+        if (active) setIsLoading(false)
+      }
+    }
+
+    void fetchApplications()
+    return () => {
+      active = false
+    }
+  }, [page, refreshKey])
+
+  useEffect(() => {
+    if (!selectedApplication) return
+
+    let active = true
+    setDetails(null)
+    setHistory(null)
+    setDetailsError('')
+    setDetailsLoading(true)
+
+    const loadDetails = async () => {
+      const [detailsResult, historyResult] = await Promise.allSettled([
+        getKycDetails(selectedApplication.helperId),
+        getKycHistory(selectedApplication.helperId),
+      ])
+
+      if (!active) return
+
+      if (detailsResult.status === 'fulfilled') {
+        setDetails(detailsResult.value.data)
+      } else {
+        console.error('KYC details API error:', detailsResult.reason)
+        setDetailsError('Unable to load KYC details.')
+      }
+
+      if (historyResult.status === 'fulfilled') {
+        setHistory(historyResult.value.data)
+      } else {
+        console.error('KYC history API error:', historyResult.reason)
+        setDetailsError((current) =>
+          current ? `${current} Unable to load review history.` : 'Unable to load review history.',
+        )
+      }
+
+      setDetailsLoading(false)
+    }
+
+    void loadDetails()
+    return () => {
+      active = false
+    }
+  }, [selectedApplication])
 
   const pending = applications.filter((item) => item.status === 'Pending').length
-
   const approved = applications.filter((item) => item.status === 'Approved').length
-
   const rejected = applications.filter((item) => item.status === 'Rejected').length
-
-  // Search and filter applications
 
   const filteredApplications = applications.filter((item) => {
     const searchValue = search.toLowerCase()
-
     const matchesSearch =
       item.helperName.toLowerCase().includes(searchValue) ||
       item.email.toLowerCase().includes(searchValue) ||
-      item.id.toLowerCase().includes(searchValue)
+      item.id.toLowerCase().includes(searchValue) ||
+      item.helperId.toLowerCase().includes(searchValue)
 
-    const matchesStatus = status === 'All' || item.status === status
-
-    return matchesSearch && matchesStatus
+    return matchesSearch && (status === 'All' || item.status === status)
   })
 
-  // Open application details
+  const handleDecision = async (decision: KycDecisionRequest['decision'], reason: string) => {
+    if (!selectedApplication) return
 
-  const handleView = (application: KycApplication) => {
-    setSelectedApplication(application)
+    try {
+      setIsSubmitting(true)
+      setActionError('')
+      await claimKycReview(selectedApplication.helperId)
+      await submitKycDecision(selectedApplication.helperId, { decision, reason })
+      setSelectedApplication(null)
+      setRefreshKey((current) => current + 1)
+    } catch (error) {
+      console.error('KYC decision API error:', error)
+      setActionError('Unable to submit the KYC decision. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  // Approve application
-
-  const handleApprove = (id: string) => {
-    const confirmed = window.confirm('Are you sure you want to approve this application?')
-
-    if (!confirmed) return
-
-    setApplications((previous) =>
-      previous.map((item) => (item.id === id ? { ...item, status: 'Approved' } : item)),
-    )
-
+  const closeViewer = () => {
+    if (isSubmitting) return
     setSelectedApplication(null)
-  }
-
-  // Reject application
-
-  const handleReject = (id: string) => {
-    const confirmed = window.confirm('Are you sure you want to reject this application?')
-
-    if (!confirmed) return
-
-    setApplications((previous) =>
-      previous.map((item) => (item.id === id ? { ...item, status: 'Rejected' } : item)),
-    )
-
-    setSelectedApplication(null)
+    setActionError('')
   }
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-
       <div>
         <h1 className="text-2xl font-bold text-gray-800">KYC Verification</h1>
-
-        <p className="text-sm text-gray-500 mt-1">Manage and verify helper identity documents.</p>
+        <p className="mt-1 text-sm text-gray-500">Manage and verify helper identity documents.</p>
       </div>
 
-      {/* Statistics Cards */}
+      {isLoading && <p className="text-blue-600">Loading KYC applications...</p>}
 
-      <KycStats total={total} pending={pending} approved={approved} rejected={rejected} />
+      {!isLoading && errorMessage && (
+        <div className="text-red-600">
+          <p>{errorMessage}</p>
+          <button
+            onClick={() => setRefreshKey((current) => current + 1)}
+            className="mt-2 text-blue-600 underline"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
 
-      {/* Search and Filters */}
+      {!isLoading && !errorMessage && (
+        <>
+          <KycStats
+            total={totalApplications}
+            pending={pending}
+            approved={approved}
+            rejected={rejected}
+          />
 
-      <KycFilters
-        search={search}
-        onSearchChange={setSearch}
-        status={status}
-        onStatusChange={setStatus}
-      />
+          <KycFilters
+            search={search}
+            onSearchChange={setSearch}
+            status={status}
+            onStatusChange={setStatus}
+          />
 
-      {/* Applications Table */}
+          <KycTable applications={filteredApplications} onView={setSelectedApplication} />
 
-      <KycTable applications={filteredApplications} onView={handleView} />
-
-      {/* Document Viewer */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-gray-500">
+                Page {page + 1} of {totalPages} ({totalApplications} applications)
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={page === 0}
+                  onClick={() => setPage((current) => Math.max(0, current - 1))}
+                  className="rounded border px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={page + 1 >= totalPages}
+                  onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
+                  className="rounded border px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       <KycDocumentViewer
         application={selectedApplication}
-        onClose={() => setSelectedApplication(null)}
-        onApprove={handleApprove}
-        onReject={handleReject}
+        documentId={
+          selectedApplication?.documentId ?? (details ? findDocumentId(details) : undefined)
+        }
+        details={details}
+        history={history}
+        detailsLoading={detailsLoading}
+        detailsError={detailsError}
+        actionError={actionError}
+        isSubmitting={isSubmitting}
+        onClose={closeViewer}
+        onDecision={handleDecision}
       />
     </div>
   )
