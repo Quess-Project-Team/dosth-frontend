@@ -8,4 +8,8 @@ export const ENDPOINTS = {
     refresh: '/api/v1/admin/auth/refresh',
     logout: '/api/v1/admin/auth/logout',
   },
+  helpers: {
+    list: '/api/v1/admin/helpers',
+    detail: (id: string | number) => `/api/v1/admin/helpers/${id}`,
+  },
 }
