@@ -76,6 +76,8 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+import { useAuthContext } from '../context/useAuthContext'
+
 import DashboardLayout from '../components/layout/DashboardLayout'
 
 import Dashboard from '../pages/Dashboard/Dashboard'
@@ -97,15 +99,25 @@ import NotFound from '../pages/NotFound/NotFound'
 import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
 
+// Smart root redirect: unauthenticated → /login, authenticated → /dashboard
+function RootRedirect() {
+  const { isAdminAuthenticated } = useAuthContext()
+  return isAdminAuthenticated ? (
+    <Navigate to={ROUTE_PATHS.dashboard} replace />
+  ) : (
+    <Navigate to={ROUTE_PATHS.login} replace />
+  )
+}
+
 export default function AppRoutes() {
-  // Common page wrapper
-  const appPage = (page: ReactNode) => {
-    const pageWithLayout = <DashboardLayout>{page}</DashboardLayout>
+  // Common page wrapper — always requires auth (no DEV bypass)
+  const appPage = (page: ReactNode) => (
+    <ProtectedRoute>
+      <DashboardLayout>{page}</DashboardLayout>
+    </ProtectedRoute>
+  )
 
-    return import.meta.env.DEV ? pageWithLayout : <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
-  }
-
-  // Redirect to Users page
+  // Redirect to Users page (legacy)
   const usersRedirect = <Navigate to={ROUTE_PATHS.users} replace />
 
   return (
@@ -114,8 +126,8 @@ export default function AppRoutes() {
         {/* Authentication */}
         <Route path={ROUTE_PATHS.login} element={<Login />} />
 
-        {/* Default Redirect */}
-        <Route path="/" element={usersRedirect} />
+        {/* Default Redirect — auth-aware */}
+        <Route path="/" element={<RootRedirect />} />
 
         {/* Dashboard */}
         <Route path={ROUTE_PATHS.dashboard} element={appPage(<Dashboard />)} />
@@ -155,23 +167,9 @@ export default function AppRoutes() {
 
         <Route path="/audit" element={<Navigate to={ROUTE_PATHS.auditLogs} replace />} />
 
-        <Route
-          path="/payments"
-          element={
-            <DashboardLayout>
-              <Payments />
-            </DashboardLayout>
-          }
-        />
+        <Route path="/payments" element={appPage(<Payments />)} />
 
-        <Route
-          path="/settings"
-          element={
-            <DashboardLayout>
-              <Settings />
-            </DashboardLayout>
-          }
-        />
+        <Route path="/settings" element={appPage(<Settings />)} />
 
         {/* Not Found */}
         <Route path="*" element={<NotFound />} />
