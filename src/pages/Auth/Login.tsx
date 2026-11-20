@@ -374,7 +374,7 @@ export default function Login() {
           <div className="relative">
             <img
               alt="Dosth"
-              className="h-16 w-16 rounded-xl bg-white object-contain"
+              className="h-16 w-16 rounded-xl object-contain"
               height={64}
               src="/dosth-logo.png"
               width={64}
@@ -401,7 +401,7 @@ export default function Login() {
           <div className="mb-8 md:hidden">
             <img
               alt="Dosth"
-              className="h-14 w-14 rounded-xl bg-white object-contain"
+              className="h-14 w-14 rounded-xl object-contain"
               height={56}
               src="/dosth-logo.png"
               width={56}
