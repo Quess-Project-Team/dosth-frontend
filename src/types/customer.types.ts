@@ -1,10 +1,29 @@
+export type CustomerStatus = 'ACTIVE' | 'BLOCKED'
+
 export interface Customer {
-  id: number
+  id: number | string
   fullName: string
   email: string
   phone: string
   registrationDate: string
-  status: 'ACTIVE' | 'BLOCKED'
+  status: CustomerStatus
+}
+
+export interface CustomerSummary {
+  totalCustomers: number
+  activeCustomers: number
+  blockedCustomers: number
+}
+
+export interface UpdateCustomerPayload {
+  full_name?: string
+  fullName?: string
+  email?: string
+  phone?: string
+}
+
+export interface CustomerStatusPayload {
+  status: CustomerStatus
 }
 
 export interface Booking {
