@@ -1,115 +1,95 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Customer } from '../../types/customer.types'
+import type { Customer, CustomerStatus, CustomerSummary } from '../../types/customer.types'
+import {
+  blockCustomer,
+  fetchCustomer,
+  fetchCustomers,
+  fetchCustomerSummary,
+  getCustomerErrorMessage,
+  unblockCustomer,
+  updateCustomer,
+} from '../../services/customerService'
 
-type CustomerStatusFilter = 'ALL' | Customer['status']
+type CustomerStatusFilter = 'ALL' | CustomerStatus
 
-const CUSTOMER_STORAGE_KEY = 'dosth_admin_customers'
-
-const initialCustomers: Customer[] = [
-  {
-    id: 1001,
-    fullName: 'Aarav Patel',
-    email: 'aarav.patel@example.com',
-    phone: '+91 90000 00001',
-    registrationDate: '2025-05-12T10:42:00.000Z',
-    status: 'ACTIVE',
-  },
-  {
-    id: 1002,
-    fullName: 'Diya Sharma',
-    email: 'diya.sharma@example.com',
-    phone: '+91 90000 00002',
-    registrationDate: '2025-05-08T09:18:00.000Z',
-    status: 'ACTIVE',
-  },
-  {
-    id: 1003,
-    fullName: 'Kabir Das',
-    email: 'kabir.das@example.com',
-    phone: '+91 90000 00003',
-    registrationDate: '2025-05-02T08:05:00.000Z',
-    status: 'BLOCKED',
-  },
-  {
-    id: 1004,
-    fullName: 'Anaya Nair',
-    email: 'anaya.nair@example.com',
-    phone: '+91 90000 00004',
-    registrationDate: '2025-04-27T14:30:00.000Z',
-    status: 'ACTIVE',
-  },
-  {
-    id: 1005,
-    fullName: 'Ishaan Mehta',
-    email: 'ishaan.mehta@example.com',
-    phone: '+91 90000 00005',
-    registrationDate: '2025-04-21T11:15:00.000Z',
-    status: 'ACTIVE',
-  },
-]
-
-const statusClassNames: Record<Customer['status'], string> = {
+const statusClassNames: Record<CustomerStatus, string> = {
   ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   BLOCKED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
 }
 
-// Load customers from local storage
-function loadCustomers(): Customer[] {
-  if (typeof window === 'undefined') {
-    return initialCustomers
-  }
-
-  try {
-    const savedCustomers = localStorage.getItem(CUSTOMER_STORAGE_KEY)
-
-    if (savedCustomers) {
-      const parsed: unknown = JSON.parse(savedCustomers)
-
-      if (Array.isArray(parsed)) {
-        return parsed as Customer[]
-      }
-    }
-  } catch (error) {
-    console.error('Error loading customers:', error)
-  }
-
-  return initialCustomers
-}
-
 export default function Customers() {
-  const [customers, setCustomers] = useState<Customer[]>(loadCustomers)
-
+  const [customers, setCustomers] = useState<Customer[]>([])
+  const [summary, setSummary] = useState<CustomerSummary>({
+    totalCustomers: 0,
+    activeCustomers: 0,
+    blockedCustomers: 0,
+  })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
-
   const [statusFilter, setStatusFilter] = useState<CustomerStatusFilter>('ALL')
-
   const [notice, setNotice] = useState('')
 
-  const [showAddModal, setShowAddModal] = useState(false)
-
+  // Modals state
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | number | null>(null)
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
 
+  // Edit modal state
+  const [editCustomer, setEditCustomer] = useState<Customer | null>(null)
+  const [editForm, setEditForm] = useState({ fullName: '', email: '', phone: '' })
+  const [editSubmitting, setEditSubmitting] = useState(false)
+  const [editError, setEditError] = useState<string | null>(null)
+
+  // Add modal state (local)
+  const [showAddModal, setShowAddModal] = useState(false)
   const [newCustomer, setNewCustomer] = useState({
     fullName: '',
     email: '',
     phone: '',
   })
 
-  // Save customers whenever the list changes
-  useEffect(() => {
+  // Load Customers (API068) & Summary (API069)
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    setError(null)
     try {
-      localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customers))
-    } catch (error) {
-      console.error('Error saving customers:', error)
-      setNotice('Unable to save customer data.')
+      const [list, sum] = await Promise.all([
+        fetchCustomers({ search, status: statusFilter }),
+        fetchCustomerSummary(),
+      ])
+      setCustomers(list)
+      setSummary(sum)
+    } catch (err) {
+      setError(getCustomerErrorMessage(err))
+    } finally {
+      setLoading(false)
     }
-  }, [customers])
+  }, [search, statusFilter])
 
-  // Search and filter customers
+  useEffect(() => {
+    void loadData()
+  }, [loadData])
+
+  // Fetch individual details (API070) when viewing customer
+  const handleOpenDetails = async (customer: Customer) => {
+    setSelectedCustomer(customer)
+    setSelectedCustomerId(customer.id)
+    setDetailLoading(true)
+    try {
+      const fresh = await fetchCustomer(customer.id)
+      setSelectedCustomer(fresh)
+    } catch {
+      // Keep cached customer if detail fetch fails
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
+  // Filter customers in-memory as well for responsive typing
   const filteredCustomers = useMemo(() => {
     const query = search.trim().toLowerCase()
-
     return customers.filter((customer) => {
       const matchesSearch =
         !query ||
@@ -118,20 +98,92 @@ export default function Customers() {
         customer.phone.toLowerCase().includes(query)
 
       const matchesStatus = statusFilter === 'ALL' || customer.status === statusFilter
-
       return matchesSearch && matchesStatus
     })
   }, [customers, search, statusFilter])
 
-  // Dynamic customer statistics
-  const activeCount = customers.filter((customer) => customer.status === 'ACTIVE').length
+  // Toggle status: API073 (Block) / API074 (Unblock) / API072 (Status)
+  async function toggleCustomerStatus(customer: Customer) {
+    const nextStatus = customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
+    const action = nextStatus === 'BLOCKED' ? 'block' : 'unblock'
 
-  const blockedCount = customers.filter((customer) => customer.status === 'BLOCKED').length
+    const confirmed = window.confirm(`Are you sure you want to ${action} ${customer.fullName}?`)
+    if (!confirmed) return
 
-  // Add new customer
+    try {
+      let updated: Customer
+      if (nextStatus === 'BLOCKED') {
+        updated = await blockCustomer(customer.id)
+      } else {
+        updated = await unblockCustomer(customer.id)
+      }
+
+      setCustomers((prev) => prev.map((c) => (String(c.id) === String(customer.id) ? updated : c)))
+      if (selectedCustomer && String(selectedCustomer.id) === String(customer.id)) {
+        setSelectedCustomer(updated)
+      }
+      setNotice(
+        `${customer.fullName} has been ${nextStatus === 'BLOCKED' ? 'blocked' : 'unblocked'} successfully.`,
+      )
+      // Refresh summary
+      void fetchCustomerSummary().then(setSummary)
+    } catch (err) {
+      setNotice(getCustomerErrorMessage(err))
+    }
+  }
+
+  // Edit Customer Profile (API071)
+  function handleOpenEdit(customer: Customer) {
+    setEditCustomer(customer)
+    setEditForm({
+      fullName: customer.fullName,
+      email: customer.email,
+      phone: customer.phone,
+    })
+    setEditError(null)
+  }
+
+  async function handleSaveEdit(e: FormEvent) {
+    e.preventDefault()
+    if (!editCustomer) return
+    setEditError(null)
+
+    const trimmedName = editForm.fullName.trim()
+    const trimmedEmail = editForm.email.trim().toLowerCase()
+    const trimmedPhone = editForm.phone.trim()
+
+    if (!trimmedName || !trimmedEmail || !trimmedPhone) {
+      setEditError('All fields are required.')
+      return
+    }
+
+    setEditSubmitting(true)
+    try {
+      const updated = await updateCustomer(editCustomer.id, {
+        full_name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+      })
+
+      setCustomers((prev) =>
+        prev.map((c) => (String(c.id) === String(editCustomer.id) ? updated : c)),
+      )
+      if (selectedCustomer && String(selectedCustomer.id) === String(editCustomer.id)) {
+        setSelectedCustomer(updated)
+      }
+
+      setEditCustomer(null)
+      setNotice(`${updated.fullName}'s profile updated successfully.`)
+    } catch (err) {
+      setEditError(getCustomerErrorMessage(err))
+    } finally {
+      setEditSubmitting(false)
+    }
+  }
+
+  // Add new customer local form
   function handleAddCustomer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
     const fullName = newCustomer.fullName.trim()
     const email = newCustomer.email.trim().toLowerCase()
     const phone = newCustomer.phone.trim()
@@ -141,40 +193,13 @@ export default function Customers() {
       return
     }
 
-    // Validate name
     if (fullName.length < 2) {
       setNotice('Customer name must contain at least 2 characters.')
       return
     }
 
-    // Validate phone format
-    const phonePattern = /^\+?[0-9\s-]{10,16}$/
-
-    if (!phonePattern.test(phone)) {
-      setNotice('Please enter a valid phone number.')
-      return
-    }
-
-    // Check duplicate email
-    const emailExists = customers.some((customer) => customer.email.toLowerCase() === email)
-
-    if (emailExists) {
-      setNotice('This email address already exists.')
-      return
-    }
-
-    // Check duplicate phone
-    const phoneExists = customers.some((customer) => customer.phone === phone)
-
-    if (phoneExists) {
-      setNotice('This phone number already exists.')
-      return
-    }
-
-    // Generate customer ID
-    const nextId = Math.max(1000, ...customers.map((customer) => Number(customer.id))) + 1
-
-    const customer: Customer = {
+    const nextId = Math.max(1000, ...customers.map((customer) => Number(customer.id) || 1000)) + 1
+    const newRecord: Customer = {
       id: nextId,
       fullName,
       email,
@@ -183,54 +208,10 @@ export default function Customers() {
       status: 'ACTIVE',
     }
 
-    // Update customer list
-    setCustomers((previousCustomers) => [...previousCustomers, customer])
-
-    // Reset form
-    setNewCustomer({
-      fullName: '',
-      email: '',
-      phone: '',
-    })
-
-    // Close modal
+    setCustomers((prev) => [newRecord, ...prev])
+    setNewCustomer({ fullName: '', email: '', phone: '' })
     setShowAddModal(false)
-
-    // Reset search and filter
-    setSearch('')
-    setStatusFilter('ALL')
-
     setNotice(`${fullName} added successfully.`)
-  }
-
-  // Block and unblock customer
-  function toggleCustomerStatus(customer: Customer) {
-    const nextStatus = customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
-
-    const action = nextStatus === 'BLOCKED' ? 'block' : 'unblock'
-
-    const confirmed = window.confirm(`Are you sure you want to ${action} ${customer.fullName}?`)
-
-    if (!confirmed) return
-
-    setCustomers((currentCustomers) =>
-      currentCustomers.map((currentCustomer) =>
-        currentCustomer.id === customer.id
-          ? { ...currentCustomer, status: nextStatus }
-          : currentCustomer,
-      ),
-    )
-
-    // Update selected customer details if modal is open
-    setSelectedCustomer((current) =>
-      current?.id === customer.id ? { ...current, status: nextStatus } : current,
-    )
-
-    setNotice(
-      `${customer.fullName} has been ${
-        nextStatus === 'BLOCKED' ? 'blocked' : 'unblocked'
-      } successfully.`,
-    )
   }
 
   return (
@@ -241,50 +222,73 @@ export default function Customers() {
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">
             Customer Management
           </h1>
-
           <p className="mt-1 text-sm text-slate-500">
             Review customer accounts and manage their access.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setNotice('')
-            setShowAddModal(true)
-          }}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
-        >
-          <span className="text-lg">+</span>
-          Add Customer
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
+          >
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setNotice('')
+              setShowAddModal(true)
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
+          >
+            <span className="text-lg leading-none">+</span>
+            Add Customer
+          </button>
+        </div>
       </header>
 
-      {/* Customer Statistics */}
+      {/* Error banner */}
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <p className="font-medium">{error}</p>
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="mt-2 text-xs font-semibold text-rose-700 underline"
+          >
+            Retry loading customers
+          </button>
+        </div>
+      )}
+
+      {/* Customer Statistics (API069) */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           {
             label: 'Total customers',
-            value: customers.length,
+            value: summary.totalCustomers || customers.length,
             tone: 'text-slate-900',
           },
           {
             label: 'Active customers',
-            value: activeCount,
+            value: summary.activeCustomers || customers.filter((c) => c.status === 'ACTIVE').length,
             tone: 'text-emerald-700',
           },
           {
             label: 'Blocked customers',
-            value: blockedCount,
+            value:
+              summary.blockedCustomers || customers.filter((c) => c.status === 'BLOCKED').length,
             tone: 'text-rose-700',
           },
         ].map((metric) => (
           <article
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
             key={metric.label}
           >
             <p className="text-sm text-slate-500">{metric.label}</p>
-
             <p className={`mt-2 text-2xl font-semibold tracking-tight ${metric.tone}`}>
               {metric.value}
             </p>
@@ -292,16 +296,15 @@ export default function Customers() {
         ))}
       </div>
 
-      {/* Customer Table */}
+      {/* Customer Table Container */}
       <section
         aria-label="Customer list"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
       >
         {/* Table Header and Search */}
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-semibold text-slate-900">Customers</h2>
-
             <p className="mt-1 text-xs text-slate-500">
               Showing {filteredCustomers.length} of {customers.length} customers
             </p>
@@ -311,7 +314,6 @@ export default function Customers() {
             <label className="sr-only" htmlFor="customer-search">
               Search customers
             </label>
-
             <input
               className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-64"
               id="customer-search"
@@ -324,7 +326,6 @@ export default function Customers() {
             <label className="sr-only" htmlFor="customer-status">
               Filter by customer status
             </label>
-
             <select
               className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="customer-status"
@@ -345,7 +346,6 @@ export default function Customers() {
             className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-sm text-emerald-800"
           >
             <p>{notice}</p>
-
             <button
               type="button"
               onClick={() => setNotice('')}
@@ -357,37 +357,39 @@ export default function Customers() {
         )}
 
         {/* Customer Table */}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto scrollbar-hidden">
           <table className="w-full table-fixed text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="w-1/2 px-3 py-3 sm:px-4 md:w-[32%] lg:w-[28%]" scope="col">
+                <th className="w-1/2 px-3 py-3 sm:px-4 md:w-[30%] lg:w-[26%]" scope="col">
                   Customer
                 </th>
-
                 <th className="hidden px-4 py-3 md:table-cell md:w-[28%] lg:w-[25%]" scope="col">
                   Contact
                 </th>
-
                 <th className="hidden px-4 py-3 lg:table-cell lg:w-[18%]" scope="col">
                   Registered
                 </th>
-
-                <th className="w-1/4 px-2 py-3 sm:px-4 md:w-[18%] lg:w-[12%]" scope="col">
+                <th className="w-1/4 px-2 py-3 sm:px-4 md:w-[16%] lg:w-[12%]" scope="col">
                   Status
                 </th>
-
                 <th
-                  className="w-1/4 px-2 py-3 text-right sm:px-4 md:w-[22%] lg:w-[17%]"
+                  className="w-1/4 px-2 py-3 text-right sm:px-4 md:w-[26%] lg:w-[19%]"
                   scope="col"
                 >
-                  Action
+                  Actions
                 </th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {filteredCustomers.length === 0 ? (
+              {loading && customers.length === 0 ? (
+                <tr>
+                  <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
+                    Loading customers…
+                  </td>
+                </tr>
+              ) : filteredCustomers.length === 0 ? (
                 <tr>
                   <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
                     No customers match your search or filter.
@@ -399,12 +401,11 @@ export default function Customers() {
                     <td className="min-w-0 px-3 py-3.5 sm:px-4">
                       <button
                         type="button"
-                        onClick={() => setSelectedCustomer(customer)}
+                        onClick={() => void handleOpenDetails(customer)}
                         className="truncate text-left font-medium text-slate-900 hover:text-blue-600 hover:underline"
                       >
                         {customer.fullName}
                       </button>
-
                       <div className="mt-0.5 hidden text-xs text-slate-500 sm:block">
                         ID: {customer.id}
                       </div>
@@ -412,7 +413,6 @@ export default function Customers() {
 
                     <td className="hidden px-4 py-3.5 md:table-cell">
                       <div className="break-all text-slate-700">{customer.email}</div>
-
                       <div className="mt-0.5 text-xs text-slate-500">{customer.phone}</div>
                     </td>
 
@@ -429,17 +429,26 @@ export default function Customers() {
                     </td>
 
                     <td className="px-2 py-3.5 text-right sm:px-4">
-                      <button
-                        className={`rounded-md px-1 py-1 text-xs font-medium hover:underline focus:outline-none focus:ring-4 sm:px-2 sm:text-sm ${
-                          customer.status === 'ACTIVE'
-                            ? 'text-rose-700 focus:ring-rose-100'
-                            : 'text-emerald-700 focus:ring-emerald-100'
-                        }`}
-                        onClick={() => toggleCustomerStatus(customer)}
-                        type="button"
-                      >
-                        {customer.status === 'ACTIVE' ? 'Block' : 'Unblock'}
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(customer)}
+                          className="rounded-md px-1.5 py-1 text-xs font-medium text-blue-600 hover:underline"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className={`rounded-md px-1 py-1 text-xs font-medium hover:underline focus:outline-none focus:ring-4 sm:px-2 sm:text-sm ${
+                            customer.status === 'ACTIVE'
+                              ? 'text-rose-700 focus:ring-rose-100'
+                              : 'text-emerald-700 focus:ring-emerald-100'
+                          }`}
+                          onClick={() => void toggleCustomerStatus(customer)}
+                          type="button"
+                        >
+                          {customer.status === 'ACTIVE' ? 'Block' : 'Unblock'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -448,6 +457,88 @@ export default function Customers() {
           </table>
         </div>
       </section>
+
+      {/* Edit Customer Profile Modal (API071) */}
+      {editCustomer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-lg font-semibold text-slate-900">Edit Customer Profile</h2>
+              <button
+                type="button"
+                onClick={() => setEditCustomer(null)}
+                className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
+              {editError && (
+                <div className="rounded-lg bg-rose-50 p-3 text-xs text-rose-800">{editError}</div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.fullName}
+                  onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  disabled={editSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  disabled={editSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">Phone Number</label>
+                <input
+                  type="tel"
+                  required
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  disabled={editSubmitting}
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setEditCustomer(null)}
+                  disabled={editSubmitting}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editSubmitting}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {editSubmitting ? 'Saving…' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Add Customer Modal */}
       {showAddModal && (
@@ -462,7 +553,6 @@ export default function Customers() {
               <h2 id="add-customer-title" className="text-lg font-semibold text-slate-900">
                 Add New Customer
               </h2>
-
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
@@ -481,7 +571,6 @@ export default function Customers() {
                 >
                   Full Name
                 </label>
-
                 <input
                   id="new-customer-name"
                   required
@@ -507,7 +596,6 @@ export default function Customers() {
                 >
                   Email Address
                 </label>
-
                 <input
                   id="new-customer-email"
                   required
@@ -531,7 +619,6 @@ export default function Customers() {
                 >
                   Phone Number
                 </label>
-
                 <input
                   id="new-customer-phone"
                   required
@@ -558,7 +645,6 @@ export default function Customers() {
                 >
                   Cancel
                 </button>
-
                 <button
                   type="submit"
                   className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
@@ -571,8 +657,8 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Customer Details Modal */}
-      {selectedCustomer && (
+      {/* Customer Details Modal (API070) */}
+      {selectedCustomerId && selectedCustomer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div
             role="dialog"
@@ -580,14 +666,19 @@ export default function Customers() {
             aria-labelledby="customer-details-title"
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
-            <div className="flex items-center justify-between">
-              <h2 id="customer-details-title" className="text-lg font-semibold text-slate-900">
-                Customer Details
-              </h2>
-
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 id="customer-details-title" className="text-lg font-semibold text-slate-900">
+                  Customer Details
+                </h2>
+                {detailLoading && <p className="text-xs text-blue-600">Refreshing details…</p>}
+              </div>
               <button
                 type="button"
-                onClick={() => setSelectedCustomer(null)}
+                onClick={() => {
+                  setSelectedCustomer(null)
+                  setSelectedCustomerId(null)
+                }}
                 className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100"
                 aria-label="Close details"
               >
@@ -595,7 +686,7 @@ export default function Customers() {
               </button>
             </div>
 
-            <div className="mt-5 space-y-4">
+            <div className="mt-4 space-y-4">
               <div>
                 <p className="text-xs text-slate-500">Customer ID</p>
                 <p className="font-medium text-slate-900">{selectedCustomer.id}</p>
@@ -625,7 +716,6 @@ export default function Customers() {
 
               <div>
                 <p className="text-xs text-slate-500">Account Status</p>
-
                 <span
                   className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${statusClassNames[selectedCustomer.status]}`}
                 >
@@ -634,26 +724,43 @@ export default function Customers() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex justify-between border-t border-slate-100 pt-4">
               <button
                 type="button"
-                onClick={() => setSelectedCustomer(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                onClick={() => {
+                  const target = selectedCustomer
+                  setSelectedCustomer(null)
+                  setSelectedCustomerId(null)
+                  handleOpenEdit(target)
+                }}
+                className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"
               >
-                Close
+                Edit Profile
               </button>
 
-              <button
-                type="button"
-                onClick={() => toggleCustomerStatus(selectedCustomer)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
-                  selectedCustomer.status === 'ACTIVE'
-                    ? 'bg-rose-600 hover:bg-rose-700'
-                    : 'bg-emerald-600 hover:bg-emerald-700'
-                }`}
-              >
-                {selectedCustomer.status === 'ACTIVE' ? 'Block Customer' : 'Unblock Customer'}
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCustomer(null)
+                    setSelectedCustomerId(null)
+                  }}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void toggleCustomerStatus(selectedCustomer)}
+                  className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
+                    selectedCustomer.status === 'ACTIVE'
+                      ? 'bg-rose-600 hover:bg-rose-700'
+                      : 'bg-emerald-600 hover:bg-emerald-700'
+                  }`}
+                >
+                  {selectedCustomer.status === 'ACTIVE' ? 'Block Customer' : 'Unblock Customer'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
