@@ -527,13 +527,17 @@ export default function Customers() {
 
             <div className="mt-4 space-y-3 text-sm text-slate-600">
               <p>
-                Customer accounts are registered via the <strong>DOSTH Customer Mobile Application</strong> using phone number OTP authentication.
+                Customer accounts are registered via the{' '}
+                <strong>DOSTH Customer Mobile Application</strong> using phone number OTP
+                authentication.
               </p>
               <p>
-                Direct manual creation from the Admin portal is disabled to protect mobile authentication security and guarantee verified phone numbers.
+                Direct manual creation from the Admin portal is disabled to protect mobile
+                authentication security and guarantee verified phone numbers.
               </p>
               <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-700">
-                You can manage registered customers below: view details, update profiles, or toggle active/blocked account status.
+                You can manage registered customers below: view details, update profiles, or toggle
+                active/blocked account status.
               </p>
             </div>
 

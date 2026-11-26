@@ -506,10 +506,7 @@ const Settings = () => {
               <SystemInformation />
             </div>
 
-            <RecentActivity
-              activities={activities}
-              onViewAll={() => navigate('/audit-logs')}
-            />
+            <RecentActivity activities={activities} onViewAll={() => navigate('/audit-logs')} />
           </div>
         </div>
       )}
@@ -660,7 +657,9 @@ const Settings = () => {
           {loadingActivities ? (
             <p className="py-6 text-center text-sm text-slate-500">Loading audit records...</p>
           ) : activities.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-500">No recent system activity recorded.</p>
+            <p className="py-6 text-center text-sm text-slate-500">
+              No recent system activity recorded.
+            </p>
           ) : (
             <div className="divide-y divide-slate-100">
               {activities.map((activity) => (
