@@ -1,4 +1,4 @@
-import { Eye, Check, X } from 'lucide-react'
+import { Eye } from 'lucide-react'
 
 import type { Booking } from '../../types/booking.types'
 import BookingStatusBadge from './BookingStatusBadge'
@@ -6,11 +6,11 @@ import BookingStatusBadge from './BookingStatusBadge'
 interface Props {
   bookings: Booking[]
   onView: (booking: Booking) => void
-  onApprove: (booking: Booking) => void
-  onReject: (booking: Booking) => void
+  onApprove?: (booking: Booking) => void
+  onReject?: (booking: Booking) => void
 }
 
-const BookingTable = ({ bookings, onView, onApprove, onReject }: Props) => {
+const BookingTable = ({ bookings, onView }: Props) => {
   if (bookings.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-[#eeeafa] p-10 text-center">
@@ -77,35 +77,14 @@ const BookingTable = ({ bookings, onView, onApprove, onReject }: Props) => {
                 </td>
 
                 <td className="px-4 py-4">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => onView(booking)}
-                      title="View booking"
-                      className="border border-purple-200 text-purple-600 hover:bg-purple-50 p-2 rounded-lg"
-                    >
-                      <Eye size={17} />
-                    </button>
-
-                    {booking.status === 'Pending' && (
-                      <>
-                        <button
-                          onClick={() => onApprove(booking)}
-                          title="Approve booking"
-                          className="bg-green-100 text-green-700 hover:bg-green-200 p-2 rounded-lg"
-                        >
-                          <Check size={17} />
-                        </button>
-
-                        <button
-                          onClick={() => onReject(booking)}
-                          title="Reject booking"
-                          className="bg-red-100 text-red-600 hover:bg-red-200 p-2 rounded-lg"
-                        >
-                          <X size={17} />
-                        </button>
-                      </>
-                    )}
-                  </div>
+                  <button
+                    onClick={() => onView(booking)}
+                    title="View booking details"
+                    className="flex items-center gap-1.5 border border-purple-200 text-purple-600 hover:bg-purple-50 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                  >
+                    <Eye size={15} />
+                    <span>View Details</span>
+                  </button>
                 </td>
               </tr>
             ))}

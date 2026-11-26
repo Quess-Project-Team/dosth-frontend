@@ -13,75 +13,6 @@ import {
   mapCustomerSummaryResponse,
 } from './customerMapper'
 
-const CUSTOMER_STORAGE_KEY = 'dosth_admin_customers'
-
-const defaultSeedCustomers: Customer[] = [
-  {
-    id: 1001,
-    fullName: 'Aarav Patel',
-    email: 'aarav.patel@example.com',
-    phone: '+91 90000 00001',
-    registrationDate: '2025-05-12T10:42:00.000Z',
-    status: 'ACTIVE',
-  },
-  {
-    id: 1002,
-    fullName: 'Diya Sharma',
-    email: 'diya.sharma@example.com',
-    phone: '+91 90000 00002',
-    registrationDate: '2025-05-08T09:18:00.000Z',
-    status: 'ACTIVE',
-  },
-  {
-    id: 1003,
-    fullName: 'Kabir Das',
-    email: 'kabir.das@example.com',
-    phone: '+91 90000 00003',
-    registrationDate: '2025-05-02T08:05:00.000Z',
-    status: 'BLOCKED',
-  },
-  {
-    id: 1004,
-    fullName: 'Anaya Nair',
-    email: 'anaya.nair@example.com',
-    phone: '+91 90000 00004',
-    registrationDate: '2025-04-27T14:30:00.000Z',
-    status: 'ACTIVE',
-  },
-  {
-    id: 1005,
-    fullName: 'Ishaan Mehta',
-    email: 'ishaan.mehta@example.com',
-    phone: '+91 90000 00005',
-    registrationDate: '2025-04-21T11:15:00.000Z',
-    status: 'ACTIVE',
-  },
-]
-
-function getLocalCustomers(): Customer[] {
-  if (typeof window === 'undefined') return defaultSeedCustomers
-  try {
-    const raw = localStorage.getItem(CUSTOMER_STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as unknown
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed as Customer[]
-      }
-    }
-  } catch {
-    // fallback
-  }
-  return defaultSeedCustomers
-}
-
-function saveLocalCustomers(list: Customer[]): void {
-  try {
-    localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(list))
-  } catch {
-    // ignore
-  }
-}
-
 export function getCustomerErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
@@ -98,96 +29,66 @@ export function getCustomerErrorMessage(error: unknown): string {
     }
 
     if (status === 400) {
-      return serverMessage || 'Invalid request. Please check the customer details.'
+      return serverMessage || 'Invalid customer data provided.'
     }
-
+    if (status === 401) {
+      return 'Session expired. Please sign in again.'
+    }
     if (status === 403) {
-      return 'You do not have permission to manage customers. Admin access required.'
+      return 'You do not have permission to manage customers.'
     }
-
     if (status === 404) {
-      return 'Customer not found.'
+      return serverMessage || 'Customer record not found.'
     }
-
     if (status === 409) {
-      return serverMessage || 'A conflict occurred with this customer record.'
+      return serverMessage || 'Conflict updating customer. Email or phone may already exist.'
     }
-
-    if (status === 500) {
-      return serverMessage || 'Server error. Please try again later.'
+    if (status && status >= 500) {
+      return 'Server error processing customer request. Please try again later.'
     }
-
-    if (!error.response && error.request) {
-      return 'Network error. Could not connect to API server.'
-    }
-
-    if (serverMessage) return serverMessage
-    if (error.message) return error.message
+    return serverMessage || 'Unable to complete customer action.'
   }
 
-  if (error instanceof Error) return error.message
-  return 'An unexpected error occurred.'
+  return error instanceof Error ? error.message : 'An unexpected error occurred.'
+}
+
+export interface FetchCustomersParams {
+  page?: number
+  size?: number
+  search?: string
+  status?: string
+  registeredFrom?: string
+  registeredTo?: string
+  sortBy?: string
+  direction?: 'ASC' | 'DESC'
 }
 
 // ─── API068: GET /api/v1/admin/customers ──────────────────────────────────────
-export async function fetchCustomers(params?: {
-  search?: string
-  status?: string
-  page?: number
-  size?: number
-}): Promise<Customer[]> {
-  try {
-    const response = await axiosClient.get(ENDPOINTS.customers.list, { params })
-    const list = mapCustomersResponse(response.data)
-    if (list.length > 0) {
-      saveLocalCustomers(list)
-      return list
-    }
-    return getLocalCustomers()
-  } catch (error) {
-    console.warn('API068 fetchCustomers failed, falling back to local data:', error)
-    const local = getLocalCustomers()
-    let filtered = [...local]
-    if (params?.search) {
-      const q = params.search.toLowerCase().trim()
-      filtered = filtered.filter(
-        (c) =>
-          c.fullName.toLowerCase().includes(q) ||
-          c.email.toLowerCase().includes(q) ||
-          c.phone.includes(q),
-      )
-    }
-    if (params?.status && params.status !== 'ALL') {
-      filtered = filtered.filter((c) => c.status === params.status)
-    }
-    return filtered
-  }
+export async function fetchCustomers(params?: FetchCustomersParams): Promise<Customer[]> {
+  const queryParams: Record<string, unknown> = {}
+  if (params?.page !== undefined) queryParams.page = params.page
+  if (params?.size !== undefined) queryParams.size = params.size
+  if (params?.search && params.search.trim()) queryParams.search = params.search.trim()
+  if (params?.status && params.status !== 'ALL') queryParams.status = params.status
+  if (params?.registeredFrom) queryParams.registeredFrom = params.registeredFrom
+  if (params?.registeredTo) queryParams.registeredTo = params.registeredTo
+  if (params?.sortBy) queryParams.sortBy = params.sortBy
+  if (params?.direction) queryParams.direction = params.direction
+
+  const response = await axiosClient.get(ENDPOINTS.customers.list, { params: queryParams })
+  return mapCustomersResponse(response.data)
 }
 
 // ─── API069: GET /api/v1/admin/customers/summary ──────────────────────────────
 export async function fetchCustomerSummary(): Promise<CustomerSummary> {
-  const localList = getLocalCustomers()
-  try {
-    const response = await axiosClient.get(ENDPOINTS.customers.summary)
-    return mapCustomerSummaryResponse(response.data, localList)
-  } catch (error) {
-    console.warn('API069 fetchCustomerSummary failed, calculating from local list:', error)
-    return mapCustomerSummaryResponse(null, localList)
-  }
+  const response = await axiosClient.get(ENDPOINTS.customers.summary)
+  return mapCustomerSummaryResponse(response.data)
 }
 
 // ─── API070: GET /api/v1/admin/customers/{id} ─────────────────────────────────
 export async function fetchCustomer(id: string | number): Promise<Customer> {
-  try {
-    const response = await axiosClient.get(ENDPOINTS.customers.detail(id))
-    return mapCustomerResponse(response.data)
-  } catch (error) {
-    console.warn('API070 fetchCustomer failed, falling back to local search:', error)
-    const local = getLocalCustomers()
-    const found = local.find((c) => String(c.id) === String(id))
-    if (found) return found
-    throw error
-  }
+  const response = await axiosClient.get(ENDPOINTS.customers.detail(id))
+  return mapCustomerResponse(response.data)
 }
 
 // ─── API071: PATCH /api/v1/admin/customers/{id} ───────────────────────────────
@@ -195,46 +96,11 @@ export async function updateCustomer(
   id: string | number,
   payload: UpdateCustomerPayload,
 ): Promise<Customer> {
-  try {
-    const body: Record<string, string> = {}
-    if (payload.full_name !== undefined || payload.fullName !== undefined) {
-      body.full_name = (payload.full_name ?? payload.fullName ?? '').trim()
-    }
-    if (payload.email !== undefined) {
-      body.email = payload.email.trim()
-    }
-    if (payload.phone !== undefined) {
-      body.phone = payload.phone.trim()
-    }
+  const nameVal = (payload.fullName ?? payload.full_name ?? '').trim()
+  const body = { fullName: nameVal }
 
-    const response = await axiosClient.patch(ENDPOINTS.customers.update(id), body)
-    const updated = mapCustomerResponse(response.data)
-
-    // Update local cache
-    const local = getLocalCustomers()
-    const next = local.map((c) => (String(c.id) === String(id) ? { ...c, ...updated } : c))
-    saveLocalCustomers(next)
-
-    return updated
-  } catch (error) {
-    console.warn('API071 updateCustomer failed, applying locally:', error)
-    const local = getLocalCustomers()
-    const updatedList = local.map((c) => {
-      if (String(c.id) === String(id)) {
-        return {
-          ...c,
-          fullName: (payload.full_name ?? payload.fullName ?? c.fullName).trim(),
-          email: (payload.email ?? c.email).trim(),
-          phone: (payload.phone ?? c.phone).trim(),
-        }
-      }
-      return c
-    })
-    saveLocalCustomers(updatedList)
-    const found = updatedList.find((c) => String(c.id) === String(id))
-    if (found) return found
-    throw error
-  }
+  const response = await axiosClient.patch(ENDPOINTS.customers.update(id), body)
+  return mapCustomerResponse(response.data)
 }
 
 // ─── API072: PATCH /api/v1/admin/customers/{id}/status ────────────────────────
@@ -242,68 +108,18 @@ export async function updateCustomerStatus(
   id: string | number,
   status: CustomerStatus,
 ): Promise<Customer> {
-  try {
-    const response = await axiosClient.patch(ENDPOINTS.customers.status(id), { status })
-    const updated = mapCustomerResponse(response.data)
-
-    const local = getLocalCustomers()
-    const next = local.map((c) => (String(c.id) === String(id) ? { ...c, status } : c))
-    saveLocalCustomers(next)
-
-    return updated
-  } catch (error) {
-    console.warn('API072 updateCustomerStatus failed, applying locally:', error)
-    const local = getLocalCustomers()
-    const next = local.map((c) => (String(c.id) === String(id) ? { ...c, status } : c))
-    saveLocalCustomers(next)
-    const found = next.find((c) => String(c.id) === String(id))
-    if (found) return found
-    throw error
-  }
+  const response = await axiosClient.patch(ENDPOINTS.customers.status(id), { status })
+  return mapCustomerResponse(response.data)
 }
 
-// ─── API073: PATCH /api/v1/admin/customers/{id}/block ─────────────────────────
+// ─── API073: PATCH /api/v1/admin/customers/{id}/block ──────────────────────────
 export async function blockCustomer(id: string | number): Promise<Customer> {
-  try {
-    const response = await axiosClient.patch(ENDPOINTS.customers.block(id))
-    const updated = mapCustomerResponse(response.data)
-
-    const local = getLocalCustomers()
-    const next = local.map((c) =>
-      String(c.id) === String(id) ? { ...c, status: 'BLOCKED' as const } : c,
-    )
-    saveLocalCustomers(next)
-
-    return updated
-  } catch (error) {
-    // If backend block alias is unavailable, try status API
-    try {
-      return await updateCustomerStatus(id, 'BLOCKED')
-    } catch {
-      throw error
-    }
-  }
+  const response = await axiosClient.patch(ENDPOINTS.customers.block(id))
+  return mapCustomerResponse(response.data)
 }
 
-// ─── API074: PATCH /api/v1/admin/customers/{id}/unblock ───────────────────────
+// ─── API074: PATCH /api/v1/admin/customers/{id}/unblock ────────────────────────
 export async function unblockCustomer(id: string | number): Promise<Customer> {
-  try {
-    const response = await axiosClient.patch(ENDPOINTS.customers.unblock(id))
-    const updated = mapCustomerResponse(response.data)
-
-    const local = getLocalCustomers()
-    const next = local.map((c) =>
-      String(c.id) === String(id) ? { ...c, status: 'ACTIVE' as const } : c,
-    )
-    saveLocalCustomers(next)
-
-    return updated
-  } catch (error) {
-    // If backend unblock alias is unavailable, try status API
-    try {
-      return await updateCustomerStatus(id, 'ACTIVE')
-    } catch {
-      throw error
-    }
-  }
+  const response = await axiosClient.patch(ENDPOINTS.customers.unblock(id))
+  return mapCustomerResponse(response.data)
 }

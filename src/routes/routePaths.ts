@@ -8,4 +8,8 @@ export const ROUTE_PATHS = {
   categories: '/categories',
   auditLogs: '/audit-logs',
   bookings: '/bookings',
+  disputes: '/disputes',
+  payments: '/payments',
+  reports: '/reports',
+  settings: '/settings',
 } as const

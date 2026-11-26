@@ -42,13 +42,8 @@ export default function Customers() {
   const [editSubmitting, setEditSubmitting] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
 
-  // Add modal state (local)
+  // Add modal state
   const [showAddModal, setShowAddModal] = useState(false)
-  const [newCustomer, setNewCustomer] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-  })
 
   // Load Customers (API068) & Summary (API069)
   const loadData = useCallback(async () => {
@@ -179,39 +174,6 @@ export default function Customers() {
     } finally {
       setEditSubmitting(false)
     }
-  }
-
-  // Add new customer local form
-  function handleAddCustomer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const fullName = newCustomer.fullName.trim()
-    const email = newCustomer.email.trim().toLowerCase()
-    const phone = newCustomer.phone.trim()
-
-    if (!fullName || !email || !phone) {
-      setNotice('Please fill in all customer details.')
-      return
-    }
-
-    if (fullName.length < 2) {
-      setNotice('Customer name must contain at least 2 characters.')
-      return
-    }
-
-    const nextId = Math.max(1000, ...customers.map((customer) => Number(customer.id) || 1000)) + 1
-    const newRecord: Customer = {
-      id: nextId,
-      fullName,
-      email,
-      phone,
-      registrationDate: new Date().toISOString(),
-      status: 'ACTIVE',
-    }
-
-    setCustomers((prev) => [newRecord, ...prev])
-    setNewCustomer({ fullName: '', email: '', phone: '' })
-    setShowAddModal(false)
-    setNotice(`${fullName} added successfully.`)
   }
 
   return (
@@ -551,108 +513,43 @@ export default function Customers() {
           >
             <div className="flex items-center justify-between">
               <h2 id="add-customer-title" className="text-lg font-semibold text-slate-900">
-                Add New Customer
+                Customer Registration Notice
               </h2>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100"
-                aria-label="Close form"
+                aria-label="Close"
               >
                 &times;
               </button>
             </div>
 
-            <form onSubmit={handleAddCustomer} className="mt-5 space-y-4">
-              <div>
-                <label
-                  htmlFor="new-customer-name"
-                  className="mb-1 block text-sm font-medium text-slate-700"
-                >
-                  Full Name
-                </label>
-                <input
-                  id="new-customer-name"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  type="text"
-                  placeholder="Enter customer name"
-                  value={newCustomer.fullName}
-                  onChange={(event) =>
-                    setNewCustomer({
-                      ...newCustomer,
-                      fullName: event.target.value,
-                    })
-                  }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
+            <div className="mt-4 space-y-3 text-sm text-slate-600">
+              <p>
+                Customer accounts are registered via the{' '}
+                <strong>DOSTH Customer Mobile Application</strong> using phone number OTP
+                authentication.
+              </p>
+              <p>
+                Direct manual creation from the Admin portal is disabled to protect mobile
+                authentication security and guarantee verified phone numbers.
+              </p>
+              <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-700">
+                You can manage registered customers below: view details, update profiles, or toggle
+                active/blocked account status.
+              </p>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="new-customer-email"
-                  className="mb-1 block text-sm font-medium text-slate-700"
-                >
-                  Email Address
-                </label>
-                <input
-                  id="new-customer-email"
-                  required
-                  type="email"
-                  placeholder="Enter email address"
-                  value={newCustomer.email}
-                  onChange={(event) =>
-                    setNewCustomer({
-                      ...newCustomer,
-                      email: event.target.value,
-                    })
-                  }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="new-customer-phone"
-                  className="mb-1 block text-sm font-medium text-slate-700"
-                >
-                  Phone Number
-                </label>
-                <input
-                  id="new-customer-phone"
-                  required
-                  type="tel"
-                  minLength={10}
-                  maxLength={16}
-                  placeholder="Enter phone number"
-                  value={newCustomer.phone}
-                  onChange={(event) =>
-                    setNewCustomer({
-                      ...newCustomer,
-                      phone: event.target.value,
-                    })
-                  }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
-                >
-                  Save Customer
-                </button>
-              </div>
-            </form>
+            <div className="mt-6 flex justify-end border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Understood
+              </button>
+            </div>
           </div>
         </div>
       )}

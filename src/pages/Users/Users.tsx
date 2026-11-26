@@ -1,9 +1,16 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ExternalLink, Loader2, RefreshCw, AlertCircle, Users as UsersIcon } from 'lucide-react'
+
+import { fetchCustomers } from '../../services/customerService'
+import { fetchHelpers } from '../../services/helperService'
+import { getAdminProfile } from '../../services/profileService'
 
 type UserRole = 'CUSTOMER' | 'HELPER' | 'ADMIN'
 type UserStatus = 'ACTIVE' | 'SUSPENDED'
 type MetricIconName = 'users' | 'customers' | 'helpers' | 'active'
-type PlatformUser = {
+
+export type PlatformUser = {
   id: string
   name: string
   phone: string
@@ -12,57 +19,6 @@ type PlatformUser = {
   joinedAt: string
   lastActive: string
 }
-
-const initialUsers: PlatformUser[] = [
-  {
-    id: 'USR-10482',
-    name: 'Priya Sharma',
-    phone: '+91 98765 43210',
-    role: 'CUSTOMER',
-    status: 'ACTIVE',
-    joinedAt: '12 May 2025',
-    lastActive: 'Today, 10:42 AM',
-  },
-  {
-    id: 'USR-10481',
-    name: 'Rohan Das',
-    phone: '+91 98765 12340',
-    role: 'HELPER',
-    status: 'ACTIVE',
-    joinedAt: '08 May 2025',
-    lastActive: 'Today, 9:18 AM',
-  },
-  {
-    id: 'USR-10480',
-    name: 'Ananya Patel',
-    phone: '+91 98123 45670',
-    role: 'CUSTOMER',
-    status: 'ACTIVE',
-    joinedAt: '02 May 2025',
-    lastActive: 'Yesterday',
-  },
-  {
-    id: 'USR-10479',
-    name: 'Arjun Nair',
-    phone: '+91 91234 56780',
-    role: 'HELPER',
-    status: 'SUSPENDED',
-    joinedAt: '27 Apr 2025',
-    lastActive: '18 May 2025',
-  },
-  {
-    id: 'USR-10478',
-    name: 'Meera Iyer',
-    phone: '+91 99887 76655',
-    role: 'ADMIN',
-    status: 'ACTIVE',
-    joinedAt: '21 Apr 2025',
-    lastActive: 'Today, 8:05 AM',
-  },
-]
-
-const inputClassName =
-  'mt-1.5 block min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100'
 
 function MetricIcon({ name }: { name: MetricIconName }) {
   const iconProps = {
@@ -113,16 +69,92 @@ function roleLabel(role: UserRole) {
 }
 
 export default function Users() {
-  const [users, setUsers] = useState<PlatformUser[]>(initialUsers)
+  const [users, setUsers] = useState<PlatformUser[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<'All' | UserRole>('All')
   const [statusFilter, setStatusFilter] = useState<'All' | UserStatus>('All')
-  const [formOpen, setFormOpen] = useState(false)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [role, setRole] = useState<UserRole>('CUSTOMER')
-  const [formError, setFormError] = useState('')
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [customers, helpers, profile] = await Promise.all([
+        fetchCustomers({}),
+        fetchHelpers(),
+        getAdminProfile().catch(() => null),
+      ])
+
+      const aggregated: PlatformUser[] = []
+
+      // 1. Current Administrator
+      if (profile) {
+        aggregated.push({
+          id: `ADM-${profile.id || 1}`,
+          name: profile.username || 'System Administrator',
+          phone: profile.email || 'admin@dosth.com',
+          role: 'ADMIN',
+          status: 'ACTIVE',
+          joinedAt: 'System Root',
+          lastActive: 'Active Now',
+        })
+      }
+
+      // 2. Real Registered Customers
+      customers.forEach((c) => {
+        aggregated.push({
+          id: `CST-${c.id}`,
+          name: c.fullName || 'Customer',
+          phone: c.phone || '—',
+          role: 'CUSTOMER',
+          status: c.status === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED',
+          joinedAt: c.registrationDate
+            ? new Date(c.registrationDate).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })
+            : '—',
+          lastActive: 'Registered Account',
+        })
+      })
+
+      // 3. Real Registered Helpers
+      helpers.forEach((h) => {
+        aggregated.push({
+          id: `HLP-${h.id}`,
+          name: h.fullName || 'Helper',
+          phone: h.phone || '—',
+          role: 'HELPER',
+          status: !h.isDeactivated && h.accountStatus !== 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED',
+          joinedAt: h.createdAt
+            ? new Date(h.createdAt).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })
+            : '—',
+          lastActive: h.approvalStatus ? `KYC ${h.approvalStatus}` : 'Active',
+        })
+      })
+
+      setUsers(aggregated)
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : 'Failed to load platform users.'
+      setError(msg)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadData()
+  }, [loadData])
 
   const filteredUsers = useMemo(() => {
     const searchTerm = query.trim().toLowerCase()
@@ -174,106 +206,45 @@ export default function Users() {
     },
   ]
 
-  function resetForm() {
-    setFormOpen(false)
-    setEditingId(null)
-    setName('')
-    setPhone('')
-    setRole('CUSTOMER')
-    setFormError('')
-  }
-
-  function startCreate() {
-    resetForm()
-    setFormOpen(true)
-  }
-
-  function startEdit(user: PlatformUser) {
-    setEditingId(user.id)
-    setName(user.name)
-    setPhone(user.phone)
-    setRole(user.role)
-    setFormError('')
-    setFormOpen(true)
-  }
-
-  function saveUser(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const cleanName = name.trim()
-    const cleanPhone = phone.trim()
-
-    if (!cleanName || !cleanPhone) {
-      setFormError('Enter both a name and a phone number.')
-      return
-    }
-
-    if (editingId) {
-      setUsers((current) =>
-        current.map((user) =>
-          user.id === editingId ? { ...user, name: cleanName, phone: cleanPhone, role } : user,
-        ),
-      )
-    } else {
-      setUsers((current) => [
-        {
-          id: `USR-${Date.now()}`,
-          name: cleanName,
-          phone: cleanPhone,
-          role,
-          status: 'ACTIVE',
-          joinedAt: new Date().toLocaleDateString(undefined, {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-          }),
-          lastActive: 'Never',
-        },
-        ...current,
-      ])
-    }
-
-    resetForm()
-  }
-
-  function toggleStatus(id: string) {
-    setUsers((current) =>
-      current.map((user) =>
-        user.id === id
-          ? { ...user, status: user.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' }
-          : user,
-      ),
-    )
-  }
-
   return (
     <section className="space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3">
-          <img
-            alt="Dosth"
-            className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 bg-white object-contain"
-            height={48}
-            src="/dosth-logo.png"
-            width={48}
-          />
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600">
+            <UsersIcon size={26} />
+          </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">User Management</h1>
             <p className="mt-1 text-sm text-slate-500">
-              Manage customer, helper, and administrator accounts.
+              Aggregated live directory of customer, helper, and administrator accounts.
             </p>
           </div>
         </div>
+
         <button
-          className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200 sm:self-auto"
-          onClick={startCreate}
           type="button"
+          onClick={() => void loadData()}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
         >
-          <span aria-hidden="true" className="text-lg leading-none">
-            +
-          </span>
-          Add user
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          <span>Refresh</span>
         </button>
       </header>
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          <AlertCircle size={18} className="shrink-0" />
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="ml-auto font-semibold underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
@@ -299,124 +270,19 @@ export default function Users() {
         ))}
       </div>
 
-      {formOpen && (
-        <form
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-          onSubmit={saveUser}
-        >
-          <div className="mb-4 flex items-start justify-between gap-4">
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                {editingId ? 'Edit user' : 'Add user'}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Add profile details and choose the account role.
-              </p>
-            </div>
-            <button
-              aria-label="Close user form"
-              className="rounded-md px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-              onClick={resetForm}
-              type="button"
-            >
-              Close
-            </button>
-          </div>
-
-          {formError && (
-            <p
-              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-              role="alert"
-            >
-              {formError}
-            </p>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="text-sm font-medium text-slate-700" htmlFor="user-name">
-              Full name
-              <input
-                autoFocus
-                className={inputClassName}
-                id="user-name"
-                maxLength={150}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Enter full name"
-                required
-                value={name}
-              />
-            </label>
-            <label className="text-sm font-medium text-slate-700" htmlFor="user-phone">
-              Phone number
-              <input
-                className={inputClassName}
-                id="user-phone"
-                maxLength={20}
-                onChange={(event) => setPhone(event.target.value)}
-                placeholder="+91 98765 43210"
-                required
-                type="tel"
-                value={phone}
-              />
-            </label>
-            <label className="text-sm font-medium text-slate-700" htmlFor="user-role">
-              Role
-              <select
-                className={inputClassName}
-                id="user-role"
-                onChange={(event) => {
-                  const nextRole = event.target.value
-                  if (nextRole === 'CUSTOMER' || nextRole === 'HELPER' || nextRole === 'ADMIN') {
-                    setRole(nextRole)
-                  }
-                }}
-                value={role}
-              >
-                <option value="CUSTOMER">Customer</option>
-                <option value="HELPER">Helper</option>
-                <option value="ADMIN">Admin</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button
-              className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              onClick={resetForm}
-              type="button"
-            >
-              Cancel
-            </button>
-            <button
-              className="min-h-10 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200"
-              type="submit"
-            >
-              {editingId ? 'Save changes' : 'Add user'}
-            </button>
-          </div>
-        </form>
-      )}
-
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 xl:flex-row xl:items-center xl:justify-between">
-          <div>
-            <h2 className="font-semibold text-slate-900">Platform users</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Showing {filteredUsers.length} of {users.length} accounts
-            </p>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <label className="sr-only" htmlFor="user-search">
-              Search users
-            </label>
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 sm:max-w-xs">
             <input
-              className="min-h-9 rounded-lg border border-slate-300 px-3 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-              id="user-search"
+              aria-label="Search users"
+              className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name, phone, or ID"
+              placeholder="Search by name, ID, or phone..."
               type="search"
               value={query}
             />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="user-role-filter">
               Filter by role
             </label>
@@ -470,7 +336,7 @@ export default function Users() {
                   User
                 </th>
                 <th className="px-4 py-3" scope="col">
-                  Phone
+                  Contact / ID
                 </th>
                 <th className="px-4 py-3" scope="col">
                   Role
@@ -479,7 +345,7 @@ export default function Users() {
                   Joined
                 </th>
                 <th className="px-4 py-3" scope="col">
-                  Last active
+                  Activity / Status Info
                 </th>
                 <th className="px-4 py-3" scope="col">
                   Status
@@ -490,89 +356,105 @@ export default function Users() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredUsers.map((user) => (
-                <tr className="transition-colors hover:bg-slate-50/70" key={user.id}>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700"
-                      >
-                        {user.name
-                          .split(/\s+/)
-                          .map((part) => part[0])
-                          .slice(0, 2)
-                          .join('')
-                          .toUpperCase()}
-                      </span>
-                      <span>
-                        <span className="block font-medium text-slate-900">{user.name}</span>
-                        <span className="mt-0.5 block text-xs text-slate-400">{user.id}</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5 text-slate-600">{user.phone}</td>
-                  <td className="px-4 py-3.5">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                        user.role === 'ADMIN'
-                          ? 'bg-violet-50 text-violet-700'
-                          : user.role === 'HELPER'
-                            ? 'bg-blue-50 text-blue-700'
-                            : 'bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      {roleLabel(user.role)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5 text-slate-600">{user.joinedAt}</td>
-                  <td className="px-4 py-3.5 text-slate-600">{user.lastActive}</td>
-                  <td className="px-4 py-3.5">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                        user.status === 'ACTIVE'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {user.status === 'ACTIVE' ? 'Active' : 'Suspended'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex justify-end gap-3">
-                      <button
-                        className="text-xs font-medium text-blue-700 hover:text-blue-900"
-                        onClick={() => startEdit(user)}
-                        type="button"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="text-xs font-medium text-slate-600 hover:text-slate-900"
-                        onClick={() => toggleStatus(user.id)}
-                        type="button"
-                      >
-                        {user.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredUsers.length === 0 && (
+              {loading && users.length === 0 ? (
                 <tr>
                   <td className="px-4 py-12 text-center text-sm text-slate-500" colSpan={7}>
-                    No users match your filters.
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                      <span>Loading real platform accounts from backend...</span>
+                    </div>
                   </td>
                 </tr>
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td className="px-4 py-12 text-center text-sm text-slate-500" colSpan={7}>
+                    No platform accounts found matching your filters.
+                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map((user) => (
+                  <tr className="transition-colors hover:bg-slate-50/70" key={user.id}>
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700"
+                        >
+                          {user.name
+                            .split(/\s+/)
+                            .map((part) => part[0])
+                            .slice(0, 2)
+                            .join('')
+                            .toUpperCase()}
+                        </span>
+                        <div>
+                          <span className="block font-medium text-slate-900">{user.name}</span>
+                          <span className="mt-0.5 block text-xs text-slate-400">{user.id}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5 text-slate-600">{user.phone}</td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                          user.role === 'ADMIN'
+                            ? 'bg-violet-50 text-violet-700'
+                            : user.role === 'HELPER'
+                              ? 'bg-blue-50 text-blue-700'
+                              : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {roleLabel(user.role)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-slate-600">{user.joinedAt}</td>
+                    <td className="px-4 py-3.5 text-slate-600">{user.lastActive}</td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                          user.status === 'ACTIVE'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {user.status === 'ACTIVE' ? 'Active' : 'Suspended'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex justify-end gap-2">
+                        {user.role === 'CUSTOMER' && (
+                          <Link
+                            to="/customers"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                          >
+                            Manage <ExternalLink className="h-3 w-3" />
+                          </Link>
+                        )}
+                        {user.role === 'HELPER' && (
+                          <Link
+                            to="/helpers"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                          >
+                            Manage <ExternalLink className="h-3 w-3" />
+                          </Link>
+                        )}
+                        {user.role === 'ADMIN' && (
+                          <Link
+                            to="/settings"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:text-violet-900"
+                          >
+                            Profile <ExternalLink className="h-3 w-3" />
+                          </Link>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
         </div>
       </div>
-
-      <p className="text-xs text-slate-400">
-        Preview data only. Changes stay on this page and are not saved to the backend.
-      </p>
     </section>
   )
 }
