@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Settings as SettingsIcon,
   Bell,
@@ -15,6 +16,8 @@ import {
 } from 'lucide-react'
 
 import type { AppSettings, SettingsTab, ActivityItem, ThemeMode } from '../../types/settings.types'
+import { getAdminProfile } from '../../services/profileService'
+import { fetchAuditLogs } from '../../services/auditLogService'
 
 import SettingsTabs from '../../components/settings/SettingsTabs'
 import SettingsCard from '../../components/settings/SettingsCard'
@@ -58,65 +61,86 @@ const defaultSettings: AppSettings = {
   primaryColor: '#2563EB',
 }
 
-const activityData: ActivityItem[] = [
-  {
-    id: 1,
-    title: 'Admin profile updated',
-    description: 'Administrator profile information was changed',
-    time: 'Today',
-  },
-  {
-    id: 2,
-    title: 'Notification preferences',
-    description: 'Notification settings were reviewed',
-    time: 'Yesterday',
-  },
-  {
-    id: 3,
-    title: 'Settings accessed',
-    description: 'Admin opened application settings',
-    time: '2 days ago',
-  },
-]
-
 const colorOptions = ['#2563EB', '#7C3AED', '#16A34A', '#F97316', '#EC4899']
 
 const Settings = () => {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
 
   const [settings, setSettings] = useState<AppSettings>(defaultSettings)
+  const [activities, setActivities] = useState<ActivityItem[]>([])
+  const [loadingActivities, setLoadingActivities] = useState(false)
 
   const [message, setMessage] = useState('')
   const [showProfileEditor, setShowProfileEditor] = useState(false)
 
-  // Load saved preferences when the page opens.
+  // Load live admin profile, saved preferences, and live audit logs when the page opens.
   useEffect(() => {
+    // 1. Fetch live profile from backend GET /api/v1/admin/auth/me
+    getAdminProfile()
+      .then((profile) => {
+        setSettings((prev) => ({
+          ...prev,
+          profile: {
+            ...prev.profile,
+            name: profile.username || prev.profile.name,
+            email: `${(profile.username || 'admin').toLowerCase()}@dosth.com`,
+            role: `Admin (${profile.role || 'ROLE_ADMIN'})`,
+          },
+          security: {
+            ...prev.security,
+            twoFactorAuthentication: profile.totpEnabled,
+          },
+        }))
+      })
+      .catch((err) => {
+        console.warn('Could not load live admin profile from /auth/me:', err)
+      })
+
+    // 2. Fetch live audit logs for Recent Activity
+    setLoadingActivities(true)
+    fetchAuditLogs({ size: 10 })
+      .then((res) => {
+        if (res.logs && res.logs.length > 0) {
+          setActivities(
+            res.logs.map((item, idx) => ({
+              id: Number(item.id) || idx + 1,
+              title: item.actionLabel,
+              description: item.description,
+              time: new Date(item.timestamp).toLocaleString(),
+            })),
+          )
+        }
+      })
+      .catch((err) => {
+        console.warn('Could not load live audit activity in Settings:', err)
+      })
+      .finally(() => {
+        setLoadingActivities(false)
+      })
+
     try {
       const saved = localStorage.getItem('dosth-settings')
 
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<AppSettings>
 
-        setSettings({
-          ...defaultSettings,
+        setSettings((prev) => ({
+          ...prev,
           ...parsed,
-          profile: {
-            ...defaultSettings.profile,
-            ...parsed.profile,
-          },
           general: {
-            ...defaultSettings.general,
+            ...prev.general,
             ...parsed.general,
           },
           notifications: {
-            ...defaultSettings.notifications,
+            ...prev.notifications,
             ...parsed.notifications,
           },
           security: {
-            ...defaultSettings.security,
+            ...prev.security,
             ...parsed.security,
           },
-        })
+        }))
       }
     } catch {
       console.error('Could not load saved settings.')
@@ -482,7 +506,10 @@ const Settings = () => {
               <SystemInformation />
             </div>
 
-            <RecentActivity activities={activityData} onViewAll={() => openTab('system-logs')} />
+            <RecentActivity
+              activities={activities}
+              onViewAll={() => navigate('/audit-logs')}
+            />
           </div>
         </div>
       )}
@@ -627,27 +654,35 @@ const Settings = () => {
       {activeTab === 'system-logs' && (
         <SettingsCard
           title="System Logs"
-          description="Recent administrative activity."
+          description="Live administrative and system activity from backend audit logs."
           icon={<FileText size={23} />}
         >
-          <div className="divide-y divide-slate-100">
-            {activityData.map((activity) => (
-              <div key={activity.id} className="py-4">
-                <div className="flex flex-wrap justify-between gap-2">
-                  <p className="font-semibold text-slate-800">{activity.title}</p>
-
-                  <span className="text-xs text-slate-400">{activity.time}</span>
+          {loadingActivities ? (
+            <p className="py-6 text-center text-sm text-slate-500">Loading audit records...</p>
+          ) : activities.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-500">No recent system activity recorded.</p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {activities.map((activity) => (
+                <div key={activity.id} className="py-4">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <p className="font-semibold text-slate-800">{activity.title}</p>
+                    <span className="text-xs text-slate-400">{activity.time}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-500">{activity.description}</p>
                 </div>
+              ))}
+            </div>
+          )}
 
-                <p className="mt-1 text-sm text-slate-500">{activity.description}</p>
-              </div>
-            ))}
+          <div className="mt-4 flex justify-end border-t border-slate-100 pt-3">
+            <button
+              onClick={() => navigate('/audit-logs')}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
+            >
+              View Full Audit Logs &rarr;
+            </button>
           </div>
-
-          <p className="mt-4 text-xs text-amber-700">
-            These are sample frontend activity entries, not records retrieved from the backend audit
-            log.
-          </p>
         </SettingsCard>
       )}
 

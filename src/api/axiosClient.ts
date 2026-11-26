@@ -15,8 +15,22 @@ const axiosClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+const unauthenticatedAuthEndpoints = [
+  ENDPOINTS.auth.adminLogin,
+  ENDPOINTS.auth.enrollAdminTotp,
+  ENDPOINTS.auth.verifyAdminTotpEnrollment,
+  ENDPOINTS.auth.verifyAdminTotp,
+  ENDPOINTS.auth.verifyAdminRecovery,
+  ENDPOINTS.auth.refresh,
+]
+
+function isUnauthenticatedEndpoint(url?: string): boolean {
+  if (!url) return false
+  return unauthenticatedAuthEndpoints.some((endpoint) => url.includes(endpoint))
+}
+
 axiosClient.interceptors.request.use((config) => {
-  if (config.url?.includes('/auth/')) {
+  if (isUnauthenticatedEndpoint(config.url)) {
     config.headers.delete('Authorization')
     return config
   }
@@ -35,7 +49,7 @@ axiosClient.interceptors.response.use(
 
     const request = error.config as InternalAxiosRequestConfig | undefined
     const isUnauthorized = error.response?.status === 401
-    const isAuthRequest = request?.url?.includes('/api/v1/admin/auth/')
+    const isAuthRequest = isUnauthenticatedEndpoint(request?.url)
 
     if (isUnauthorized && request && !isAuthRequest && !request.adminRefreshAttempted) {
       const refreshToken = tokenStorage.getRefreshToken()

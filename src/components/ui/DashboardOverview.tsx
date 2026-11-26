@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-
 import {
   Users,
   UserRoundCheck,
@@ -11,118 +11,20 @@ import {
   BriefcaseBusiness,
   CheckCircle,
   XCircle,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react'
 
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-} from 'recharts'
+import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 
-import { useState } from 'react'
+import { getAdminDashboard } from '../../services/dashboardService'
+import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
-// 1. Statistics Data
-
-const stats = [
-  {
-    title: 'Total Customers',
-    value: 56,
-    icon: Users,
-    color: 'bg-blue-50 text-blue-600',
-  },
-  {
-    title: 'Registered Helpers',
-    value: 48,
-    icon: UserRoundCheck,
-    color: 'bg-purple-50 text-purple-600',
-  },
-  {
-    title: 'Verified Helpers',
-    value: 32,
-    icon: ShieldCheck,
-    color: 'bg-green-50 text-green-600',
-  },
-  {
-    title: 'Pending KYC',
-    value: 13,
-    icon: Clock,
-    color: 'bg-yellow-50 text-yellow-600',
-  },
-  {
-    title: 'Online Helpers',
-    value: 14,
-    icon: Wifi,
-    color: 'bg-blue-50 text-blue-600',
-  },
-  {
-    title: 'Active Bookings',
-    value: 18,
-    icon: CalendarCheck,
-    color: 'bg-blue-50 text-blue-600',
-  },
-  {
-    title: 'Pending Assignments',
-    value: 2,
-    icon: ClipboardList,
-    color: 'bg-yellow-50 text-yellow-600',
-  },
-  {
-    title: 'Ongoing Jobs',
-    value: 5,
-    icon: BriefcaseBusiness,
-    color: 'bg-purple-50 text-purple-600',
-  },
-  {
-    title: 'Completed Bookings',
-    value: 53,
-    icon: CheckCircle,
-    color: 'bg-green-50 text-green-600',
-  },
-  {
-    title: 'Cancelled Bookings',
-    value: 16,
-    icon: XCircle,
-    color: 'bg-red-50 text-red-600',
-  },
-]
-
-// 2. Booking Trends Data
-
-const bookingData = [
-  { day: 'Mon', bookings: 10 },
-  { day: 'Tue', bookings: 15 },
-  { day: 'Wed', bookings: 20 },
-  { day: 'Thu', bookings: 12 },
-  { day: 'Fri', bookings: 25 },
-  { day: 'Sat', bookings: 35 },
-  { day: 'Sun', bookings: 45 },
-]
-
-// 3. Booking Status Data
-
-const statusData = [
-  { name: 'Pending', value: 13 },
-  { name: 'Confirmed', value: 18 },
-  { name: 'Ongoing', value: 5 },
-  { name: 'Completed', value: 53 },
-  { name: 'Cancelled', value: 16 },
-]
-
-const COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626']
-
-// 4. Reusable Statistics Card
+const COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626', '#64748B']
 
 interface StatCardProps {
   title: string
-  value: number
+  value: number | string
   icon: LucideIcon
   color: string
 }
@@ -141,36 +43,179 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps) {
   )
 }
 
-// 5. Main Dashboard Overview
+function formatDate(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
 
-function DashboardOverview() {
-  const [dateRange, setDateRange] = useState('30')
+export default function DashboardOverview() {
+  const [dateRangeDays, setDateRangeDays] = useState('30')
+  const [data, setData] = useState<AdminDashboardResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const fetchDashboard = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const now = new Date()
+      const days = parseInt(dateRangeDays, 10) || 30
+      const past = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+      const fromStr = formatDate(past)
+      const toStr = formatDate(now)
+
+      const res = await getAdminDashboard(fromStr, toStr)
+      setData(res)
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : 'Could not load dashboard data'
+      setError(message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchDashboard()
+  }, [dateRangeDays])
+
+  // Derive status distribution from backend
+  const bookingStatusData = data?.bookings?.byStatus
+    ? Object.entries(data.bookings.byStatus).map(([status, count]) => ({
+        name: status.replace(/_/g, ' '),
+        value: Number(count),
+      }))
+    : [
+        { name: 'Pending', value: 0 },
+        { name: 'Confirmed', value: 0 },
+        { name: 'Ongoing', value: 0 },
+        { name: 'Completed', value: 0 },
+        { name: 'Cancelled', value: 0 },
+      ]
+
+  // Stats array based on real backend response
+  const stats = [
+    {
+      title: 'Total Customers',
+      value: data ? data.customers.total : 0,
+      icon: Users,
+      color: 'bg-blue-50 text-blue-600',
+    },
+    {
+      title: 'Registered Helpers',
+      value: data ? data.helpers.total : 0,
+      icon: UserRoundCheck,
+      color: 'bg-purple-50 text-purple-600',
+    },
+    {
+      title: 'Verified Helpers',
+      value: data?.helpers?.byApprovalStatus?.['APPROVED'] ?? 0,
+      icon: ShieldCheck,
+      color: 'bg-green-50 text-green-600',
+    },
+    {
+      title: 'Pending KYC',
+      value: data ? data.kyc.pendingReview + data.kyc.inReview : 0,
+      icon: Clock,
+      color: 'bg-yellow-50 text-yellow-600',
+    },
+    {
+      title: 'Active Helpers',
+      value: data ? data.helpers.activeAccounts : 0,
+      icon: Wifi,
+      color: 'bg-blue-50 text-blue-600',
+    },
+    {
+      title: 'Active Bookings',
+      value:
+        (data?.bookings?.byStatus?.['CONFIRMED'] ?? 0) +
+        (data?.bookings?.byStatus?.['IN_PROGRESS'] ?? 0) +
+        (data?.bookings?.byStatus?.['ACCEPTED'] ?? 0),
+      icon: CalendarCheck,
+      color: 'bg-blue-50 text-blue-600',
+    },
+    {
+      title: 'Pending Assignments',
+      value:
+        (data?.bookings?.byStatus?.['REQUESTED'] ?? 0) +
+        (data?.bookings?.byStatus?.['PENDING'] ?? 0),
+      icon: ClipboardList,
+      color: 'bg-yellow-50 text-yellow-600',
+    },
+    {
+      title: 'Ongoing Jobs',
+      value: data?.bookings?.byStatus?.['IN_PROGRESS'] ?? 0,
+      icon: BriefcaseBusiness,
+      color: 'bg-purple-50 text-purple-600',
+    },
+    {
+      title: 'Completed Bookings',
+      value: data ? data.bookings.completedInRange : 0,
+      icon: CheckCircle,
+      color: 'bg-green-50 text-green-600',
+    },
+    {
+      title: 'Cancelled Bookings',
+      value: data?.bookings?.byStatus?.['CANCELLED'] ?? 0,
+      icon: XCircle,
+      color: 'bg-red-50 text-red-600',
+    },
+  ]
+
+  const totalRevenue = data?.payments?.grossCollectedInRange ?? 0
+  const platformCommission = data?.earnings?.platformCommissionInRange ?? 0
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Dashboard Heading and Date Filter */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-lg font-bold leading-tight text-slate-800">Dashboard</h1>
+          <h1 className="text-xl font-bold leading-tight text-slate-800">Dashboard</h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Marketplace overview and operational snapshot
+            Real-time marketplace overview and operational telemetry
           </p>
         </div>
-        {/* Last 30 Days Dropdown */}
-        <div>
+        <div className="flex items-center gap-2">
           <select
-            value={dateRange}
-            onChange={(e) => setDateRange(e.target.value)}
+            value={dateRangeDays}
+            onChange={(e) => setDateRangeDays(e.target.value)}
             aria-label="Dashboard date range"
-            className="cursor-pointer rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm outline-none focus:border-blue-500"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm outline-none focus:border-blue-500"
           >
             <option value="7">Last 7 Days</option>
             <option value="30">Last 30 Days</option>
             <option value="90">Last 90 Days</option>
             <option value="365">Last 1 Year</option>
           </select>
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            disabled={loading}
+            title="Refresh"
+            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-2 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50 shadow-sm"
+          >
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          </button>
         </div>
       </div>
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            className="ml-auto underline font-semibold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
@@ -178,7 +223,7 @@ function DashboardOverview() {
           <StatCard
             key={item.title}
             title={item.title}
-            value={item.value}
+            value={loading ? '...' : item.value}
             icon={item.icon}
             color={item.color}
           />
@@ -186,58 +231,86 @@ function DashboardOverview() {
       </div>
 
       {/* Revenue Section */}
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-        <div className="rounded-lg bg-gradient-to-r from-blue-700 to-blue-900 p-4 text-white shadow-sm">
-          <p className="text-xs text-blue-100">Total Revenue</p>
-          <h2 className="mt-1.5 text-2xl font-bold leading-tight">₹29,372</h2>
-          <p className="mt-1 text-[11px] text-blue-100">Total revenue generated from bookings</p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-900 p-5 text-white shadow-sm">
+          <p className="text-xs font-medium text-blue-100">Total Revenue (Gross in Range)</p>
+          <h2 className="mt-1.5 text-3xl font-bold leading-tight">
+            ₹
+            {loading
+              ? '...'
+              : Number(totalRevenue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          </h2>
+          <p className="mt-1 text-xs text-blue-100">
+            Paid bookings: {data?.payments?.paidInRangeCount ?? 0}
+          </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs text-slate-500">Platform Commission</p>
-          <h2 className="mt-1.5 text-2xl font-bold leading-tight text-slate-800">₹5,771</h2>
-          <p className="mt-1 text-[11px] text-slate-500">Commission earned from bookings</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">Platform Commission (in Range)</p>
+          <h2 className="mt-1.5 text-3xl font-bold leading-tight text-slate-800">
+            ₹
+            {loading
+              ? '...'
+              : Number(platformCommission).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Helper earnings: ₹
+            {data
+              ? Number(data.earnings.helperEarningsInRange ?? 0).toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                })
+              : '0'}
+          </p>
         </div>
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
-        {/* Booking Trends */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:col-span-3">
-          <h2 className="text-sm font-semibold text-slate-800">Booking Trends</h2>
-          <p className="mt-0.5 text-[11px] text-slate-500">Daily booking volume</p>
-          <div className="mt-2 h-56 sm:h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={bookingData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid stroke="#eef2f7" strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="day"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 10, fill: '#64748b' }}
-                />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
-                <Tooltip />
-                <Line
-                  type="monotone"
-                  dataKey="bookings"
-                  stroke="#2563eb"
-                  strokeWidth={2}
-                  dot={{ r: 2, fill: '#2563eb', strokeWidth: 0 }}
-                  activeDot={{ r: 4 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
+        {/* Catalog & Operations Breakdown */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-3">
+          <h2 className="text-sm font-semibold text-slate-800">Operational Breakdown</h2>
+          <p className="mt-0.5 text-xs text-slate-500">Catalog and Verification Status</p>
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <p className="text-xs text-slate-500">Active Categories</p>
+              <p className="text-lg font-bold text-slate-800">
+                {data?.catalog?.activeCategories ?? 0}
+              </p>
+            </div>
+            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <p className="text-xs text-slate-500">Inactive Categories</p>
+              <p className="text-lg font-bold text-slate-800">
+                {data?.catalog?.inactiveCategories ?? 0}
+              </p>
+            </div>
+            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <p className="text-xs text-slate-500">Unpriced Categories</p>
+              <p className="text-lg font-bold text-slate-800">
+                {data?.catalog?.categoriesWithoutCurrentRate ?? 0}
+              </p>
+            </div>
+            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <p className="text-xs text-slate-500">KYC In Review</p>
+              <p className="text-lg font-bold text-amber-700">{data?.kyc?.inReview ?? 0}</p>
+            </div>
+            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <p className="text-xs text-slate-500">KYC Approved</p>
+              <p className="text-lg font-bold text-green-700">{data?.kyc?.approved ?? 0}</p>
+            </div>
+            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <p className="text-xs text-slate-500">KYC Rejected</p>
+              <p className="text-lg font-bold text-red-700">{data?.kyc?.rejected ?? 0}</p>
+            </div>
           </div>
         </div>
 
-        {/* Booking Status */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:col-span-2">
+        {/* Booking Status Distribution */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-2">
           <h2 className="text-sm font-semibold text-slate-800">Booking Status Distribution</h2>
-          <div className="mt-2 h-56 sm:h-60">
+          <div className="mt-2 h-56">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={statusData}
+                  data={bookingStatusData}
                   dataKey="value"
                   nameKey="name"
                   innerRadius={48}
@@ -246,12 +319,12 @@ function DashboardOverview() {
                   stroke="white"
                   strokeWidth={2}
                 >
-                  {statusData.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index]} />
+                  {bookingStatusData.map((entry, index) => (
+                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: '10px' }} />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -260,5 +333,3 @@ function DashboardOverview() {
     </div>
   )
 }
-
-export default DashboardOverview

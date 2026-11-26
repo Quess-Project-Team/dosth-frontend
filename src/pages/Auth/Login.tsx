@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { QRCodeSVG } from 'qrcode.react'
+import { Copy, Check, Download, AlertTriangle, ShieldCheck } from 'lucide-react'
 
 import axiosClient from '../../api/axiosClient'
 import { ENDPOINTS } from '../../api/endpoints'
@@ -156,6 +158,12 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
+  // TOTP & Recovery UI State
+  const [copiedSecret, setCopiedSecret] = useState(false)
+  const [copiedAllCodes, setCopiedAllCodes] = useState(false)
+  const [copiedCodeIndex, setCopiedCodeIndex] = useState<number | null>(null)
+  const [savedCodesAcknowledged, setSavedCodesAcknowledged] = useState(false)
+
   async function submitCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMessage('')
@@ -249,6 +257,7 @@ export default function Login() {
 
       setRecoveryCodes(data.recoveryCodes)
       setCode('')
+      setSavedCodesAcknowledged(false)
       setStep('recovery-codes')
     } catch (error) {
       setErrorMessage(getErrorMessage(error, 'Authenticator setup could not be verified.'))
@@ -327,6 +336,10 @@ export default function Login() {
     setRecoveryCode('')
     setPassword('')
     setErrorMessage('')
+    setCopiedSecret(false)
+    setCopiedAllCodes(false)
+    setCopiedCodeIndex(null)
+    setSavedCodesAcknowledged(false)
   }
 
   function switchVerificationMethod(nextStep: 'totp' | 'recovery') {
@@ -334,6 +347,53 @@ export default function Login() {
     setCode('')
     setRecoveryCode('')
     setErrorMessage('')
+  }
+
+  const handleCopySecret = async () => {
+    if (!enrollment?.secret) return
+    try {
+      await navigator.clipboard.writeText(enrollment.secret)
+      setCopiedSecret(true)
+      setTimeout(() => setCopiedSecret(false), 2500)
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleCopySingleCode = async (codeItem: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(codeItem)
+      setCopiedCodeIndex(idx)
+      setTimeout(() => setCopiedCodeIndex(null), 2500)
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleCopyAllCodes = async () => {
+    if (!recoveryCodes.length) return
+    try {
+      const formatted = `DOSTH Admin MFA Recovery Codes\nGenerated: ${new Date().toISOString()}\n\n${recoveryCodes.map((c, i) => `${i + 1}. ${c}`).join('\n')}\n\n* Keep these codes secure. Each code can only be used once.`
+      await navigator.clipboard.writeText(formatted)
+      setCopiedAllCodes(true)
+      setTimeout(() => setCopiedAllCodes(false), 2500)
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleDownloadCodes = () => {
+    if (!recoveryCodes.length) return
+    const formatted = `DOSTH Admin MFA Recovery Codes\nGenerated: ${new Date().toISOString()}\n\n${recoveryCodes.map((c, i) => `${i + 1}. ${c}`).join('\n')}\n\n* Keep these codes secure. Each code can only be used once.`
+    const blob = new Blob([formatted], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `dosth-admin-recovery-codes-${new Date().toISOString().slice(0, 10)}.txt`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }
 
   if (isAdminAuthenticated) {
@@ -350,7 +410,7 @@ export default function Login() {
 
   const descriptions: Record<LoginStep, string> = {
     credentials: 'Sign in to your Dosth administrator account.',
-    enrollment: 'Add an authenticator app, then enter its current 6-digit code.',
+    enrollment: 'Scan the QR code with your authenticator app, then enter the 6-digit code.',
     'recovery-codes': 'These single-use codes are shown once. Save them somewhere secure.',
     totp: 'Enter the current 6-digit code from your authenticator app.',
     recovery: 'Enter one unused recovery code to finish signing in.',
@@ -374,7 +434,7 @@ export default function Login() {
           <div className="relative">
             <img
               alt="Dosth"
-              className="h-16 w-16 rounded-xl object-contain"
+              className="h-16 w-16 rounded-xl object-contain bg-white/10 p-1"
               height={64}
               src="/dosth-logo.png"
               width={64}
@@ -391,7 +451,8 @@ export default function Login() {
 
           <div className="relative rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
             <p className="text-sm leading-6 text-blue-50">
-              Manage bookings and customers with secure, two-step administrator sign-in.
+              Manage bookings, helpers, and customers with enterprise-grade TOTP multi-factor
+              authentication.
             </p>
           </div>
         </section>
@@ -412,12 +473,13 @@ export default function Login() {
             </p>
           </div>
 
-          <header className="mb-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">
+          <header className="mb-6">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700 flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4" />
               Secure administrator access
             </p>
 
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
               {headings[step]}
             </h1>
 
@@ -427,32 +489,105 @@ export default function Login() {
           {/* Recovery codes screen */}
           {step === 'recovery-codes' ? (
             <div className="space-y-5">
+              {/* Security warning banner */}
+              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+                <div className="text-xs leading-5">
+                  <p className="font-semibold text-amber-950">
+                    Save these recovery codes immediately.
+                  </p>
+                  <p className="mt-0.5 text-amber-800">
+                    Each code can only be used once. If you lose access to your authenticator app,
+                    these codes are the only way to recover your account. They will never be shown
+                    again.
+                  </p>
+                </div>
+              </div>
+
+              {/* Recovery code grid with individual copy */}
               <ul
                 aria-label="One-time recovery codes"
-                className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3"
               >
-                {recoveryCodes.map((recovery) => (
+                {recoveryCodes.map((recovery, idx) => (
                   <li
                     key={recovery}
-                    className="rounded-md bg-white px-2 py-2 text-center font-mono text-sm text-slate-800"
+                    className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 border border-slate-200 text-xs font-mono font-medium text-slate-800 shadow-sm"
                   >
-                    {recovery}
+                    <span>{recovery}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopySingleCode(recovery, idx)}
+                      title="Copy code"
+                      className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                    >
+                      {copiedCodeIndex === idx ? (
+                        <Check className="h-3.5 w-3.5 text-green-600" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
                   </li>
                 ))}
               </ul>
 
-              <p className="text-sm leading-5 text-amber-800">
-                Keep these codes private. Each code works once, and they cannot be viewed again.
-              </p>
+              {/* Action buttons: Copy all & Download */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyAllCodes}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition"
+                >
+                  {copiedAllCodes ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-green-600" />
+                      <span>Copied all!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Copy all codes</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadCodes}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition"
+                >
+                  <Download className="h-3.5 w-3.5 text-slate-500" />
+                  <span>Download (.txt)</span>
+                </button>
+              </div>
 
-              <button className={buttonClassName} onClick={restartLogin} type="button">
+              {/* Mandatory acknowledgment checkbox */}
+              <label className="flex items-start gap-2.5 cursor-pointer rounded-lg border border-slate-200 p-3 bg-slate-50/50 hover:bg-slate-50">
+                <input
+                  type="checkbox"
+                  id="saved-codes-ack"
+                  checked={savedCodesAcknowledged}
+                  onChange={(e) => setSavedCodesAcknowledged(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-xs font-medium text-slate-700 select-none">
+                  I have securely saved or downloaded my 10 recovery codes and understand they
+                  cannot be viewed again.
+                </span>
+              </label>
+
+              <button
+                className={buttonClassName}
+                onClick={restartLogin}
+                type="button"
+                disabled={!savedCodesAcknowledged}
+              >
                 Continue to sign in
               </button>
             </div>
           ) : (
             /* Login and verification forms */
             <form
-              className="space-y-5"
+              className="space-y-4"
               noValidate
               onSubmit={
                 step === 'credentials'
@@ -515,32 +650,57 @@ export default function Login() {
 
               {/* Authenticator enrollment */}
               {step === 'enrollment' && enrollment && (
-                <>
-                  <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-blue-900">
-                      Manual setup key
+                <div className="space-y-4">
+                  {/* QR Code Container */}
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <div className="rounded-xl bg-white p-3 shadow-sm border border-slate-100">
+                      <QRCodeSVG
+                        value={enrollment.otpAuthUri}
+                        size={168}
+                        level="M"
+                        includeMargin={false}
+                      />
+                    </div>
+                    <p className="mt-2 text-center text-xs text-slate-600 font-medium">
+                      Scan with Google Authenticator, Microsoft Authenticator, or 1Password
                     </p>
+                  </div>
 
-                    <code className="block break-all rounded-lg bg-white px-3 py-2 font-mono text-sm text-slate-900">
+                  {/* Manual Key */}
+                  <div className="space-y-1 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-blue-900">
+                        Manual Setup Key
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleCopySecret}
+                        className="flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                      >
+                        {copiedSecret ? (
+                          <>
+                            <Check className="h-3 w-3 text-green-600" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            <span>Copy key</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <code className="block break-all rounded-lg bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 border border-blue-100">
                       {enrollment.secret}
                     </code>
-
-                    <details>
-                      <summary className="cursor-pointer text-xs font-medium text-blue-800">
-                        Show setup URI
-                      </summary>
-
-                      <code className="mt-2 block break-all text-xs text-slate-600">
-                        {enrollment.otpAuthUri}
-                      </code>
-                    </details>
                   </div>
 
                   <label
                     className="block text-sm font-medium text-slate-700"
                     htmlFor="enrollment-code"
                   >
-                    Authenticator code
+                    Enter 6-digit Authenticator Code
                     <input
                       autoComplete="one-time-code"
                       autoFocus
@@ -555,7 +715,7 @@ export default function Login() {
                       value={code}
                     />
                   </label>
-                </>
+                </div>
               )}
 
               {/* TOTP verification */}
