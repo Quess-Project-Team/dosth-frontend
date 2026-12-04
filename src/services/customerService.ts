@@ -96,8 +96,11 @@ export async function updateCustomer(
   id: string | number,
   payload: UpdateCustomerPayload,
 ): Promise<Customer> {
-  const nameVal = (payload.fullName ?? payload.full_name ?? '').trim()
-  const body = { fullName: nameVal }
+  const body: Record<string, string> = {}
+  const nameVal = (payload.fullName ?? payload.full_name)?.trim()
+  if (nameVal !== undefined) body.fullName = nameVal
+  if (payload.email !== undefined) body.email = payload.email.trim().toLowerCase()
+  if (payload.phone !== undefined) body.phone = payload.phone.trim()
 
   const response = await axiosClient.patch(ENDPOINTS.customers.update(id), body)
   return mapCustomerResponse(response.data)
