@@ -1,4 +1,3 @@
-
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
@@ -51,11 +50,7 @@ function appPage(page: ReactNode) {
     return pageWithLayout
   }
 
-  return (
-    <ProtectedRoute>
-      {pageWithLayout}
-    </ProtectedRoute>
-  )
+  return <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
 }
 
 export default function AppRoutes() {
@@ -68,11 +63,7 @@ export default function AppRoutes() {
         <Route
           path={ROUTE_PATHS.login}
           element={
-            import.meta.env.DEV ? (
-              <Navigate to={ROUTE_PATHS.dashboard} replace />
-            ) : (
-              <Login />
-            )
+            import.meta.env.DEV ? <Navigate to={ROUTE_PATHS.dashboard} replace /> : <Login />
           }
         />
 
@@ -80,107 +71,56 @@ export default function AppRoutes() {
         <Route path="/" element={<RootRedirect />} />
 
         {/* Dashboard */}
-        <Route
-          path={ROUTE_PATHS.dashboard}
-          element={appPage(<Dashboard />)}
-        />
+        <Route path={ROUTE_PATHS.dashboard} element={appPage(<Dashboard />)} />
 
         {/* KYC Verification */}
-        <Route
-          path={ROUTE_PATHS.kyc}
-          element={appPage(<KycVerification />)}
-        />
+        <Route path={ROUTE_PATHS.kyc} element={appPage(<KycVerification />)} />
 
         {/* Helper Management */}
-        <Route
-          path={ROUTE_PATHS.helpers}
-          element={appPage(<HelperManagement />)}
-        />
+        <Route path={ROUTE_PATHS.helpers} element={appPage(<HelperManagement />)} />
 
         {/* Legacy Helper URL */}
-        <Route
-          path="/helper"
-          element={<Navigate to={ROUTE_PATHS.helpers} replace />}
-        />
+        <Route path="/helper" element={<Navigate to={ROUTE_PATHS.helpers} replace />} />
 
         {/* Customer Management */}
-        <Route
-          path={ROUTE_PATHS.customers}
-          element={appPage(<Customers />)}
-        />
+        <Route path={ROUTE_PATHS.customers} element={appPage(<Customers />)} />
 
         {/* User Management */}
-        <Route
-          path={ROUTE_PATHS.users}
-          element={appPage(<Users />)}
-        />
+        <Route path={ROUTE_PATHS.users} element={appPage(<Users />)} />
 
         {/* Legacy User Redirects */}
         <Route path="/user" element={usersRedirect} />
         <Route path="/user-management" element={usersRedirect} />
 
         {/* Booking Management */}
-        <Route
-          path={ROUTE_PATHS.bookings}
-          element={appPage(<Bookings />)}
-        />
+        <Route path={ROUTE_PATHS.bookings} element={appPage(<Bookings />)} />
 
-        <Route
-          path="/bookings/:id"
-          element={appPage(<BookingDetails />)}
-        />
+        <Route path="/bookings/:id" element={appPage(<BookingDetails />)} />
 
         {/* Categories & Pricing */}
-        <Route
-          path={ROUTE_PATHS.categories}
-          element={appPage(<Categories />)}
-        />
+        <Route path={ROUTE_PATHS.categories} element={appPage(<Categories />)} />
 
-        <Route
-          path="/pricing"
-          element={<Navigate to={ROUTE_PATHS.categories} replace />}
-        />
+        <Route path="/pricing" element={<Navigate to={ROUTE_PATHS.categories} replace />} />
 
         {/* Dispute Management */}
-        <Route
-          path={ROUTE_PATHS.disputes}
-          element={appPage(<Disputes />)}
-        />
+        <Route path={ROUTE_PATHS.disputes} element={appPage(<Disputes />)} />
 
         {/* Payment Management */}
-        <Route
-          path={ROUTE_PATHS.payments}
-          element={appPage(<Payments />)}
-        />
+        <Route path={ROUTE_PATHS.payments} element={appPage(<Payments />)} />
 
         {/* Reports & Analytics */}
-        <Route
-          path={ROUTE_PATHS.reports}
-          element={appPage(<Reports />)}
-        />
+        <Route path={ROUTE_PATHS.reports} element={appPage(<Reports />)} />
 
         {/* Notifications & Activity */}
-        <Route
-          path={ROUTE_PATHS.notifications}
-          element={appPage(<Notifications />)}
-        />
+        <Route path={ROUTE_PATHS.notifications} element={appPage(<Notifications />)} />
 
         {/* Audit Logs */}
-        <Route
-          path={ROUTE_PATHS.auditLogs}
-          element={appPage(<AuditLogs />)}
-        />
+        <Route path={ROUTE_PATHS.auditLogs} element={appPage(<AuditLogs />)} />
 
-        <Route
-          path="/audit"
-          element={<Navigate to={ROUTE_PATHS.auditLogs} replace />}
-        />
+        <Route path="/audit" element={<Navigate to={ROUTE_PATHS.auditLogs} replace />} />
 
         {/* Settings */}
-        <Route
-          path={ROUTE_PATHS.settings}
-          element={appPage(<Settings />)}
-        />
+        <Route path={ROUTE_PATHS.settings} element={appPage(<Settings />)} />
 
         {/* Not Found */}
         <Route path="*" element={<NotFound />} />

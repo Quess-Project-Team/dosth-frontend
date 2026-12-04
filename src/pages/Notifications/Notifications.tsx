@@ -70,9 +70,7 @@ export default function Notifications() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Notifications &amp; Activity
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Recent administrator and system activity.
-          </p>
+          <p className="mt-1 text-sm text-slate-500">Recent administrator and system activity.</p>
         </div>
         <button
           type="button"
@@ -94,15 +92,11 @@ export default function Notifications() {
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="text-xs font-medium text-slate-500">Warnings</p>
-          <p className="mt-1 text-2xl font-bold text-amber-700">
-            {loading ? '…' : warningCount}
-          </p>
+          <p className="mt-1 text-2xl font-bold text-amber-700">{loading ? '…' : warningCount}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="text-xs font-medium text-slate-500">Critical events</p>
-          <p className="mt-1 text-2xl font-bold text-rose-700">
-            {loading ? '…' : criticalCount}
-          </p>
+          <p className="mt-1 text-2xl font-bold text-rose-700">{loading ? '…' : criticalCount}</p>
         </div>
       </div>
 
@@ -181,10 +175,7 @@ export default function Notifications() {
                         <p className="font-semibold text-slate-900">{item.actionLabel}</p>
                         <p className="mt-0.5 text-sm text-slate-600">{item.description}</p>
                       </div>
-                      <time
-                        dateTime={item.timestamp}
-                        className="shrink-0 text-xs text-slate-500"
-                      >
+                      <time dateTime={item.timestamp} className="shrink-0 text-xs text-slate-500">
                         {formatTimestamp(item.timestamp)}
                       </time>
                     </div>
