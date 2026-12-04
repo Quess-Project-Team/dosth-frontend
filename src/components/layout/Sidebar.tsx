@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -47,7 +47,10 @@ export default function Sidebar() {
       `}
     >
       {/* Logo Section */}
-      <div
+      <Link
+        to="/dashboard"
+        aria-label="Dosth dashboard"
+        title="Dashboard"
         className={`
           flex h-[82px] shrink-0 items-center
           border-b border-gray-200 dark:border-slate-700
@@ -56,7 +59,7 @@ export default function Sidebar() {
       >
         <img
           src="/dosth-logo.png"
-          alt="Dosth Logo"
+          alt=""
           className="h-12 w-12 shrink-0 rounded-xl object-contain"
         />
 
@@ -65,7 +68,7 @@ export default function Sidebar() {
             Dosth
           </span>
         )}
-      </div>
+      </Link>
 
       {/* Navigation Menu */}
       <nav

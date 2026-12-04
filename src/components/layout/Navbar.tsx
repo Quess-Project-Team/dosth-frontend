@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Bell } from 'lucide-react'
 import axiosClient from '../../api/axiosClient'
 import { ENDPOINTS } from '../../api/endpoints'
 import { useAuthContext } from '../../context/useAuthContext'
 import type { AdminLogoutRequest } from '../../types/auth.types'
 import { tokenStorage } from '../../utils/tokenStorage'
-import { Bell } from 'lucide-react'
+
 const pageTitles: Record<string, string> = {
   '/users': 'User Management',
+  '/notifications': 'Notifications & Activity',
 }
 
 export default function Navbar() {
@@ -65,35 +67,6 @@ export default function Navbar() {
       </div>
 
       {/* Right Section */}
-      {/* <div className="flex items-center gap-3"> */}
-      {/* Notifications */}
-      {/* <div
-          aria-label="Notifications, 9 or more unread"
-          className="relative grid h-8 w-8 place-items-center text-slate-500 dark:text-slate-300"
-          role="img"
-        >
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.6"
-            viewBox="0 0 24 24"
-          >
-            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-          </svg>
-
-          <span
-            aria-hidden="true"
-            className="absolute right-0 top-0 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-red-600 px-0.5 text-[8px] font-semibold leading-none text-white"
-          >
-            9+
-          </span>
-        </div>  */}
-
-      {/* Right Section */}
       <div className="flex items-center gap-3">
         {/* Notifications */}
         <button
@@ -105,8 +78,6 @@ export default function Navbar() {
         >
           <Bell aria-hidden="true" size={18} strokeWidth={1.7} />
         </button>
-
-        {/* Admin Profile */}
 
         {/* Admin Profile */}
         <div className="relative">
@@ -158,7 +129,7 @@ export default function Navbar() {
                 role="menuitem"
                 type="button"
               >
-                {signingOut ? 'Signing outâ€¦' : 'Sign out'}
+                {signingOut ? 'Signing out…' : 'Sign out'}
               </button>
             </div>
           )}

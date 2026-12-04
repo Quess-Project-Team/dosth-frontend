@@ -40,6 +40,7 @@ export const ENDPOINTS = {
     list: '/api/v1/admin/categories',
     create: '/api/v1/admin/categories',
     update: (id: string | number) => `/api/v1/admin/categories/${id}`,
+    delete: (id: string | number) => `/api/v1/admin/categories/${id}`,
     rates: (id: string | number) => `/api/v1/admin/categories/${id}/rates`,
     publishRate: (id: string | number) => `/api/v1/admin/categories/${id}/rates`,
   },
