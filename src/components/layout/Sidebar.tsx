@@ -42,6 +42,7 @@ export default function Sidebar() {
         sticky top-0 flex h-screen shrink-0 flex-col
         border-r border-gray-200 bg-white
         transition-[width] duration-300 ease-in-out
+        dark:border-slate-700 dark:bg-slate-900
         ${collapsed ? 'w-20' : 'w-[284px]'}
       `}
     >
@@ -49,7 +50,7 @@ export default function Sidebar() {
       <div
         className={`
           flex h-[82px] shrink-0 items-center
-          border-b border-gray-200
+          border-b border-gray-200 dark:border-slate-700
           ${collapsed ? 'justify-center' : 'gap-3 px-[18px]'}
         `}
       >
@@ -60,7 +61,7 @@ export default function Sidebar() {
         />
 
         {!collapsed && (
-          <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-slate-900">
+          <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
             Dosth
           </span>
         )}
@@ -87,8 +88,8 @@ export default function Sidebar() {
                 ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}
                 ${
                   isActive
-                    ? 'bg-blue-50 font-semibold text-blue-700'
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-blue-700'
+                    ? 'bg-[var(--primary-color-soft)] font-semibold text-[var(--primary-color)]'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-[var(--primary-color)] dark:text-slate-300 dark:hover:bg-slate-800'
                 }
               `}
             >
@@ -99,7 +100,11 @@ export default function Sidebar() {
                     strokeWidth={1.9}
                     className={`
                       shrink-0 transition-colors
-                      ${isActive ? 'text-blue-600' : 'text-gray-700 group-hover:text-blue-700'}
+                      ${
+                        isActive
+                          ? 'text-[var(--primary-color)]'
+                          : 'text-gray-700 group-hover:text-[var(--primary-color)] dark:text-slate-400'
+                      }
                     `}
                   />
 
@@ -112,7 +117,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Collapse / Expand Button */}
-      <div className="h-[58px] shrink-0 border-t border-gray-200 px-3 py-2">
+      <div className="h-[58px] shrink-0 border-t border-gray-200 px-3 py-2 dark:border-slate-700">
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}
@@ -122,7 +127,8 @@ export default function Sidebar() {
             flex h-full w-full items-center
             rounded-lg text-sm text-gray-500
             transition-colors duration-200
-            hover:bg-gray-100 hover:text-blue-700
+            hover:bg-gray-100 hover:text-[var(--primary-color)]
+            dark:text-slate-400 dark:hover:bg-slate-800
             ${collapsed ? 'justify-center' : 'gap-2 px-1'}
           `}
         >

@@ -741,7 +741,7 @@ export default function HelperManagement() {
 
   return (
     <div className="helper-management-page space-y-6">
-      <style>{`
+      {/* <style>{`
         .helper-management-page,
         .helper-management-page * {
           scrollbar-width: none !important;
@@ -754,7 +754,220 @@ export default function HelperManagement() {
           width: 0 !important;
           height: 0 !important;
         }
-      `}</style>
+      `}</style> */}
+
+      <style>{`
+  /* Hide scrollbars */
+  .helper-management-page,
+  .helper-management-page * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .helper-management-page::-webkit-scrollbar,
+  .helper-management-page *::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Smooth theme transition */
+  .helper-management-page,
+  .helper-management-page * {
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+  }
+
+  /* DARK MODE */
+  .dark .helper-management-page {
+    color: #e2e8f0;
+    color-scheme: dark;
+  }
+
+  /* Main headings and text */
+  .dark .helper-management-page .text-slate-900 {
+    color: #f8fafc !important;
+  }
+
+  .dark .helper-management-page .text-slate-800 {
+    color: #e2e8f0 !important;
+  }
+
+  .dark .helper-management-page .text-slate-700,
+  .dark .helper-management-page .text-slate-600 {
+    color: #cbd5e1 !important;
+  }
+
+  .dark .helper-management-page .text-slate-500,
+  .dark .helper-management-page .text-slate-400 {
+    color: #94a3b8 !important;
+  }
+
+  /* Cards and main containers */
+  .dark .helper-management-page .bg-white {
+    background-color: #1e293b !important;
+  }
+
+  .dark .helper-management-page .bg-slate-50 {
+    background-color: #0f172a !important;
+  }
+
+  .dark .helper-management-page .bg-slate-100 {
+    background-color: #334155 !important;
+  }
+
+  /* Borders */
+  .dark .helper-management-page .border-slate-100,
+  .dark .helper-management-page .border-slate-200 {
+    border-color: #334155 !important;
+  }
+
+  .dark .helper-management-page .divide-slate-100 > :not(:last-child) {
+    border-color: #334155 !important;
+  }
+
+  /* Search input and dropdown */
+  .dark .helper-management-page input,
+  .dark .helper-management-page select {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+
+  .dark .helper-management-page input::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  .dark .helper-management-page select option {
+    background-color: #1e293b;
+    color: #f1f5f9;
+  }
+
+  .dark .helper-management-page input:focus,
+  .dark .helper-management-page select:focus {
+    border-color: #3b82f6 !important;
+  }
+
+  /* Table header */
+  .dark .helper-management-page thead tr {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+  }
+
+  /* Table rows */
+  .dark .helper-management-page tbody tr {
+    border-color: #334155 !important;
+  }
+
+  .dark .helper-management-page tbody tr:hover {
+    background-color: #334155 !important;
+  }
+
+  /* Table footer */
+  .dark .helper-management-page .border-t {
+    border-color: #334155 !important;
+  }
+
+  /* Blue badges and icons */
+  .dark .helper-management-page .bg-blue-50 {
+    background-color: #172554 !important;
+  }
+
+  .dark .helper-management-page .bg-blue-100 {
+    background-color: #1e3a8a !important;
+  }
+
+  .dark .helper-management-page .text-blue-700 {
+    color: #93c5fd !important;
+  }
+
+  /* Green badges */
+  .dark .helper-management-page .bg-emerald-50 {
+    background-color: #064e3b !important;
+  }
+
+  .dark .helper-management-page .text-emerald-700 {
+    color: #6ee7b7 !important;
+  }
+
+  /* Yellow badges */
+  .dark .helper-management-page .bg-amber-50 {
+    background-color: #78350f !important;
+  }
+
+  .dark .helper-management-page .text-amber-700 {
+    color: #fde68a !important;
+  }
+
+  /* Red badges */
+  .dark .helper-management-page .bg-rose-50 {
+    background-color: #4c0519 !important;
+  }
+
+  .dark .helper-management-page .text-rose-700,
+  .dark .helper-management-page .text-rose-800 {
+    color: #fda4af !important;
+  }
+
+  /* Modal backgrounds */
+  .dark .helper-management-page .fixed.inset-0 .bg-white {
+    background-color: #1e293b !important;
+  }
+
+  .dark .helper-management-page .fixed.inset-0 .bg-slate-50 {
+    background-color: #0f172a !important;
+  }
+
+  /* Modal text */
+  .dark .helper-management-page .fixed.inset-0 .text-slate-900 {
+    color: #f8fafc !important;
+  }
+
+  .dark .helper-management-page .fixed.inset-0 .text-slate-700,
+  .dark .helper-management-page .fixed.inset-0 .text-slate-600 {
+    color: #cbd5e1 !important;
+  }
+
+  /* Modal input fields */
+  .dark .helper-management-page .fixed.inset-0 input {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+
+  /* Hover backgrounds */
+  .dark .helper-management-page .hover\\:bg-slate-50:hover,
+  .dark .helper-management-page .hover\\:bg-slate-100:hover {
+    background-color: #334155 !important;
+  }
+
+  .dark .helper-management-page .hover\\:bg-blue-50:hover {
+    background-color: #1e3a8a !important;
+  }
+
+  .dark .helper-management-page .hover\\:bg-rose-50:hover {
+    background-color: #4c0519 !important;
+  }
+
+  /* Keep primary buttons blue */
+  .dark .helper-management-page .bg-blue-600 {
+    background-color: #2563eb !important;
+    color: white !important;
+  }
+
+  .dark .helper-management-page .hover\\:bg-blue-700:hover {
+    background-color: #1d4ed8 !important;
+  }
+
+  /* Keep deactivate buttons red */
+  .dark .helper-management-page .bg-rose-600 {
+    background-color: #e11d48 !important;
+    color: white !important;
+  }
+
+  .dark .helper-management-page .hover\\:bg-rose-700:hover {
+    background-color: #be123c !important;
+  }
+`}</style>
 
       {/* ── Header ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

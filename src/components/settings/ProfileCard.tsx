@@ -16,43 +16,57 @@ const ProfileCard = ({ profile, onEdit }: Props) => {
     .toUpperCase()
 
   return (
-    <section className="overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm">
-      <div className="relative h-24 bg-gradient-to-r from-blue-400 to-blue-600">
-        <div className="absolute -bottom-9 left-1/2 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-blue-600 text-2xl font-bold text-white">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900">
+      {/* Profile Header */}
+      <div
+        className="relative h-24"
+        style={{
+          background:
+            'linear-gradient(90deg, color-mix(in srgb, var(--primary-color) 65%, white), var(--primary-color))',
+        }}
+      >
+        {/* Profile Initials */}
+        <div className="absolute -bottom-9 left-1/2 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-[var(--primary-color)] text-2xl font-bold text-white dark:border-slate-900">
           {initials || 'AD'}
-          <span className="absolute bottom-0 right-0 rounded-full bg-slate-900 p-1.5">
+
+          {/* Camera Icon */}
+          <span className="absolute bottom-0 right-0 rounded-full bg-slate-900 p-1.5 text-white">
             <Camera size={13} />
           </span>
         </div>
       </div>
 
+      {/* Profile Details */}
       <div className="px-5 pb-5 pt-12 text-center">
-        <h2 className="text-xl font-bold text-slate-900">{profile.name}</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">{profile.name}</h2>
 
-        <p className="mt-1 text-sm text-slate-500">{profile.role}</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{profile.role}</p>
 
-        <div className="my-4 border-t border-slate-100" />
+        <div className="my-4 border-t border-slate-100 dark:border-slate-700" />
 
-        <div className="space-y-3 text-left text-sm text-slate-700">
+        {/* Contact Information */}
+        <div className="space-y-3 text-left text-sm text-slate-700 dark:text-slate-300">
           <p className="flex items-center gap-3 break-all">
-            <Mail size={17} className="shrink-0 text-blue-600" />
+            <Mail size={17} className="shrink-0 text-[var(--primary-color)]" />
             {profile.email}
           </p>
 
           <p className="flex items-center gap-3">
-            <Phone size={17} className="shrink-0 text-blue-600" />
+            <Phone size={17} className="shrink-0 text-[var(--primary-color)]" />
             {profile.phone}
           </p>
 
           <p className="flex items-center gap-3">
-            <MapPin size={17} className="shrink-0 text-blue-600" />
+            <MapPin size={17} className="shrink-0 text-[var(--primary-color)]" />
             {profile.location}
           </p>
         </div>
 
+        {/* Edit Profile Button */}
         <button
           onClick={onEdit}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+          type="button"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--primary-color)] bg-[var(--primary-color-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-color)] transition-colors hover:opacity-80"
         >
           <Pencil size={16} />
           Edit Profile

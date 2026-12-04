@@ -14,3 +14,4 @@ export interface KycApplication {
 }
 
 export type KycFilterStatus = 'All' | KycStatus
+export type KycStatusFilter = KycFilterStatus

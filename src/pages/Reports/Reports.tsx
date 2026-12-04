@@ -84,6 +84,7 @@ export default function Reports() {
   const loadReport = async () => {
     setLoading(true)
     setError(null)
+
     try {
       const res = await fetchJsonReport({
         type: selectedType,
@@ -91,12 +92,14 @@ export default function Reports() {
         to: toDate || undefined,
         groupBy,
       })
+
       setReportData(res)
     } catch (err: unknown) {
       const msg =
         err && typeof err === 'object' && 'message' in err
           ? String((err as { message: unknown }).message)
           : 'Failed to generate report'
+
       setError(msg)
     } finally {
       setLoading(false)
@@ -109,6 +112,7 @@ export default function Reports() {
 
   const handleExportCsv = async () => {
     setDownloadingCsv(true)
+
     try {
       await downloadCsvReport({
         type: selectedType,
@@ -126,6 +130,7 @@ export default function Reports() {
   const setPresetRange = (days: number) => {
     const end = new Date()
     const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000)
+
     setFromDate(formatDate(start))
     setToDate(formatDate(end))
   }
@@ -138,17 +143,19 @@ export default function Reports() {
   const tableHeaders = rawRows.length > 0 ? Object.keys(rawRows[0]) : []
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-4 md:p-6">
+    <div className="reports-page min-h-full space-y-6 bg-slate-50 p-4 md:p-6">
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm">
+          <div className="reports-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm">
             <ChartNoAxesCombined className="h-6 w-6" />
           </div>
+
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Reports & Analytics
             </h1>
+
             <p className="text-sm text-slate-500">
               Generate detailed platform metrics and export reconciliation CSV statements.
             </p>
@@ -159,15 +166,16 @@ export default function Reports() {
           <button
             onClick={loadReport}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Generate Report</span>
           </button>
+
           <button
             onClick={handleExportCsv}
             disabled={downloadingCsv}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
           >
             <Download size={14} />
             <span>{downloadingCsv ? 'Downloading...' : 'Export CSV'}</span>
@@ -175,10 +183,12 @@ export default function Reports() {
         </div>
       </div>
 
+      {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="reports-error flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle size={18} className="shrink-0" />
           <span>{error}</span>
+
           <button onClick={loadReport} className="ml-auto font-semibold underline">
             Retry
           </button>
@@ -190,22 +200,27 @@ export default function Reports() {
         {REPORT_TYPES.map((t) => {
           const Icon = t.icon
           const isSelected = selectedType === t.id
+
           return (
             <button
               key={t.id}
               onClick={() => setSelectedType(t.id)}
-              className={`flex flex-col justify-between rounded-2xl p-4 text-left transition border shadow-xs ${
+              className={`reports-type-card flex flex-col justify-between rounded-2xl border p-4 text-left shadow-xs transition ${
                 isSelected
-                  ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-600'
+                  ? 'selected border-blue-600 bg-blue-50/50 ring-2 ring-blue-600'
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
               }`}
             >
               <div>
-                <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${t.color}`}>
+                <div
+                  className={`reports-type-icon flex h-9 w-9 items-center justify-center rounded-xl ${t.color}`}
+                >
                   <Icon size={18} />
                 </div>
-                <h3 className="mt-3 font-bold text-sm text-slate-900">{t.label}</h3>
-                <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+
+                <h3 className="mt-3 text-sm font-bold text-slate-900">{t.label}</h3>
+
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
                   {t.description}
                 </p>
               </div>
@@ -215,50 +230,56 @@ export default function Reports() {
       </div>
 
       {/* Filter Parameters */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="reports-filters flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-600">From:</span>
+
             <input
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
+              className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
             />
           </div>
+
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-600">To:</span>
+
             <input
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
+              className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
             />
           </div>
 
-          {/* Quick presets */}
+          {/* Quick Presets */}
           <div className="flex items-center gap-1">
             <button
               onClick={() => setPresetRange(7)}
-              className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
             >
               7D
             </button>
+
             <button
               onClick={() => setPresetRange(30)}
-              className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
             >
               30D
             </button>
+
             <button
               onClick={() => setPresetRange(90)}
-              className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
             >
               90D
             </button>
+
             <button
               onClick={() => setPresetRange(365)}
-              className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
             >
               1Y
             </button>
@@ -267,14 +288,15 @@ export default function Reports() {
 
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-slate-600">Group By:</span>
-          <div className="flex rounded-xl bg-slate-100 p-1">
+
+          <div className="reports-group-control flex rounded-xl bg-slate-100 p-1">
             {(['day', 'week', 'month'] as ReportGroupBy[]).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setGroupBy(mode)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold capitalize transition ${
+                className={`reports-group-button rounded-lg px-3 py-1 text-xs font-semibold capitalize transition ${
                   groupBy === mode
-                    ? 'bg-white text-blue-700 shadow-xs'
+                    ? 'active bg-white text-blue-700 shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -285,14 +307,15 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* Report Data Table / Preview */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-100 bg-slate-50/80 px-6 py-4 flex items-center justify-between">
+      {/* Report Data Table */}
+      <div className="reports-table-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="reports-table-header flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4">
           <div>
-            <h2 className="font-bold text-sm text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900">
               {REPORT_TYPES.find((t) => t.id === selectedType)?.label} Data Table
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+
+            <p className="mt-0.5 text-xs text-slate-500">
               Generated{' '}
               {reportData?.generatedAt
                 ? new Date(reportData.generatedAt).toLocaleString()
@@ -300,54 +323,60 @@ export default function Reports() {
               • Grouped by {groupBy}
             </p>
           </div>
-          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-mono text-slate-700">
+
+          <span className="reports-row-count rounded-full bg-slate-200 px-2.5 py-0.5 font-mono text-[11px] text-slate-700">
             {rawRows.length} rows
           </span>
         </div>
 
         {loading ? (
-          <div className="p-14 text-center text-slate-500">
-            <RefreshCw size={24} className="mx-auto animate-spin text-blue-600 mb-2" />
+          <div className="reports-empty-state p-14 text-center text-slate-500">
+            <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" />
             <p className="text-sm font-medium">Aggregating telemetry from database...</p>
           </div>
         ) : rawRows.length === 0 ? (
-          <div className="p-14 text-center text-slate-500">
-            <FileSpreadsheet size={32} className="mx-auto text-slate-300 mb-2" />
+          <div className="reports-empty-state p-14 text-center text-slate-500">
+            <FileSpreadsheet size={32} className="mx-auto mb-2 text-slate-300" />
+
             <p className="text-sm font-medium">No records found for the selected date range.</p>
-            <p className="text-xs text-slate-400 mt-1">
+
+            <p className="mt-1 text-xs text-slate-400">
               Try expanding the range or choosing another report type.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/75 font-semibold text-slate-600 border-b border-slate-100">
+            <table className="reports-data-table w-full text-left text-xs">
+              <thead className="border-b border-slate-100 bg-slate-50/75 font-semibold text-slate-600">
                 <tr>
                   {tableHeaders.map((header) => (
                     <th
                       key={header}
-                      className="px-5 py-3 whitespace-nowrap uppercase tracking-wider font-bold"
+                      className="whitespace-nowrap px-5 py-3 font-bold uppercase tracking-wider"
                     >
                       {header.replace(/_/g, ' ')}
                     </th>
                   ))}
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {rawRows.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/80 transition">
+                  <tr key={idx} className="transition hover:bg-slate-50/80">
                     {tableHeaders.map((header) => {
                       const val = row[header]
+
                       const displayVal =
                         typeof val === 'number'
                           ? Number(val).toLocaleString()
                           : val !== null && val !== undefined
                             ? String(val)
                             : '—'
+
                       return (
                         <td
                           key={header}
-                          className="px-5 py-3 whitespace-nowrap font-medium text-slate-900"
+                          className="whitespace-nowrap px-5 py-3 font-medium text-slate-900"
                         >
                           {displayVal}
                         </td>
@@ -363,22 +392,234 @@ export default function Reports() {
 
       {/* Metric Definitions Footer */}
       {reportData?.definitions && Object.keys(reportData.definitions).length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+        <div className="reports-definitions rounded-xl border border-slate-200 bg-white p-4">
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
             Field Definitions
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs text-slate-600">
+
+          <div className="grid grid-cols-1 gap-3 text-xs text-slate-600 sm:grid-cols-2 md:grid-cols-3">
             {Object.entries(reportData.definitions).map(([field, def]) => (
-              <div key={field} className="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                <span className="font-semibold text-slate-800 font-mono text-[11px] block">
+              <div
+                key={field}
+                className="reports-definition-item rounded-lg border border-slate-100 bg-slate-50 p-2.5"
+              >
+                <span className="block font-mono text-[11px] font-semibold text-slate-800">
                   {field}
                 </span>
-                <span className="text-slate-500 mt-0.5 block">{def}</span>
+
+                <span className="mt-0.5 block text-slate-500">{def}</span>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      {/* Dark Theme Styles */}
+      <style>{`
+        .dark .reports-page {
+          background-color: #0f172a;
+          color: #e2e8f0;
+        }
+
+        /* Page heading */
+        .dark .reports-page h1,
+        .dark .reports-page h2,
+        .dark .reports-page h3,
+        .dark .reports-page h4 {
+          color: #f1f5f9;
+        }
+
+        .dark .reports-page p,
+        .dark .reports-page span {
+          color: #94a3b8;
+        }
+
+        .dark .reports-icon {
+          background-color: #1e3a8a;
+          color: #93c5fd;
+        }
+
+        /* Generate button */
+        .dark .reports-page button:not(.bg-blue-600) {
+          border-color: #334155;
+        }
+
+        .dark .reports-page button:not(.bg-blue-600):not(.selected):not(.active) {
+          color: #cbd5e1;
+        }
+
+        .dark .reports-page button:not(.bg-blue-600):hover {
+          background-color: #334155;
+        }
+
+        /* Report type cards */
+        .dark .reports-type-card {
+          background-color: #1e293b;
+          border-color: #334155;
+        }
+
+        .dark .reports-type-card:hover {
+          background-color: #273449;
+          border-color: #475569;
+        }
+
+        .dark .reports-type-card.selected {
+          background-color: #172554;
+          border-color: #3b82f6;
+          color: #bfdbfe;
+        }
+
+        .dark .reports-type-card.selected h3 {
+          color: #bfdbfe;
+        }
+
+        .dark .reports-type-card.selected p {
+          color: #93c5fd;
+        }
+
+        /* Icon backgrounds */
+        .dark .reports-type-icon.bg-emerald-50 {
+          background-color: #064e3b;
+          color: #6ee7b7;
+        }
+
+        .dark .reports-type-icon.bg-blue-50 {
+          background-color: #1e3a8a;
+          color: #93c5fd;
+        }
+
+        .dark .reports-type-icon.bg-purple-50 {
+          background-color: #581c87;
+          color: #d8b4fe;
+        }
+
+        .dark .reports-type-icon.bg-amber-50 {
+          background-color: #78350f;
+          color: #fcd34d;
+        }
+
+        .dark .reports-type-icon.bg-rose-50 {
+          background-color: #881337;
+          color: #fda4af;
+        }
+
+        /* Filters */
+        .dark .reports-filters {
+          background-color: #1e293b;
+          border-color: #334155;
+        }
+
+        .dark .reports-date-input {
+          background-color: #0f172a;
+          border-color: #475569;
+          color: #e2e8f0;
+          color-scheme: dark;
+        }
+
+        .dark .reports-date-input:focus {
+          border-color: #3b82f6;
+          outline: 1px solid #3b82f6;
+        }
+
+        .dark .reports-preset,
+        .dark .reports-group-control {
+          background-color: #334155;
+        }
+
+        .dark .reports-group-button.active {
+          background-color: #1d4ed8;
+          color: #ffffff;
+        }
+
+        /* Table */
+        .dark .reports-table-card {
+          background-color: #1e293b;
+          border-color: #334155;
+        }
+
+        .dark .reports-table-header {
+          background-color: #273449;
+          border-color: #334155;
+        }
+
+        .dark .reports-row-count {
+          background-color: #334155;
+          color: #cbd5e1;
+        }
+
+        .dark .reports-data-table thead {
+          background-color: #273449;
+          border-color: #334155;
+          color: #cbd5e1;
+        }
+
+        .dark .reports-data-table tbody {
+          color: #cbd5e1;
+        }
+
+        .dark .reports-data-table tbody tr {
+          border-color: #334155;
+        }
+
+        .dark .reports-data-table tbody tr:hover {
+          background-color: #273449;
+        }
+
+        .dark .reports-data-table tbody td {
+          color: #e2e8f0;
+        }
+
+        /* Loading and empty states */
+        .dark .reports-empty-state {
+          background-color: #1e293b;
+          color: #94a3b8;
+        }
+
+        .dark .reports-empty-state svg.text-slate-300 {
+          color: #64748b;
+        }
+
+        /* Field definitions */
+        .dark .reports-definitions {
+          background-color: #1e293b;
+          border-color: #334155;
+        }
+
+        .dark .reports-definition-item {
+          background-color: #273449;
+          border-color: #334155;
+        }
+
+        .dark .reports-definition-item span:first-child {
+          color: #e2e8f0;
+        }
+
+        .dark .reports-definition-item span:last-child {
+          color: #94a3b8;
+        }
+
+        /* Error message */
+        .dark .reports-error {
+          background-color: #450a0a;
+          border-color: #7f1d1d;
+          color: #fecaca;
+        }
+
+        .dark .reports-error span {
+          color: #fecaca;
+        }
+
+        /* Keep export button readable */
+        .dark .reports-page button.bg-blue-600 {
+          background-color: #2563eb;
+          color: #ffffff;
+          border-color: #2563eb;
+        }
+
+        .dark .reports-page button.bg-blue-600:hover {
+          background-color: #1d4ed8;
+        }
+      `}</style>
     </div>
   )
 }

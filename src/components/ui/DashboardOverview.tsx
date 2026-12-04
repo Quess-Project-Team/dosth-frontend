@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
+
 import {
   Users,
   UserRoundCheck,
@@ -31,14 +32,18 @@ interface StatCardProps {
 
 function StatCard({ title, value, icon: Icon, color }: StatCardProps) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-500">{title}</p>
-        <div className={`rounded-md p-1.5 ${color}`}>
-          <Icon size={15} />
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-300">{title}</p>
+
+        <div className={`rounded-lg p-2 ${color}`}>
+          <Icon size={17} />
         </div>
       </div>
-      <h2 className="mt-2 text-xl font-bold leading-none text-slate-800">{value}</h2>
+
+      <h2 className="mt-3 text-2xl font-bold leading-none text-slate-900 dark:text-white">
+        {value}
+      </h2>
     </div>
   )
 }
@@ -47,6 +52,7 @@ function formatDate(date: Date): string {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
   const d = String(date.getDate()).padStart(2, '0')
+
   return `${y}-${m}-${d}`
 }
 
@@ -59,20 +65,25 @@ export default function DashboardOverview() {
   const fetchDashboard = async () => {
     setLoading(true)
     setError(null)
+
     try {
       const now = new Date()
       const days = parseInt(dateRangeDays, 10) || 30
+
       const past = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+
       const fromStr = formatDate(past)
       const toStr = formatDate(now)
 
       const res = await getAdminDashboard(fromStr, toStr)
+
       setData(res)
     } catch (err: unknown) {
       const message =
         err && typeof err === 'object' && 'message' in err
           ? String((err as { message: unknown }).message)
           : 'Could not load dashboard data'
+
       setError(message)
     } finally {
       setLoading(false)
@@ -83,7 +94,7 @@ export default function DashboardOverview() {
     fetchDashboard()
   }, [dateRangeDays])
 
-  // Derive status distribution from backend
+  // Booking status distribution
   const bookingStatusData = data?.bookings?.byStatus
     ? Object.entries(data.bookings.byStatus).map(([status, count]) => ({
         name: status.replace(/_/g, ' '),
@@ -97,37 +108,37 @@ export default function DashboardOverview() {
         { name: 'Cancelled', value: 0 },
       ]
 
-  // Stats array based on real backend response
+  // Dashboard statistics
   const stats = [
     {
       title: 'Total Customers',
       value: data ? data.customers.total : 0,
       icon: Users,
-      color: 'bg-blue-50 text-blue-600',
+      color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },
     {
       title: 'Registered Helpers',
       value: data ? data.helpers.total : 0,
       icon: UserRoundCheck,
-      color: 'bg-purple-50 text-purple-600',
+      color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
     },
     {
       title: 'Verified Helpers',
       value: data?.helpers?.byApprovalStatus?.['APPROVED'] ?? 0,
       icon: ShieldCheck,
-      color: 'bg-green-50 text-green-600',
+      color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     },
     {
       title: 'Pending KYC',
       value: data ? data.kyc.pendingReview + data.kyc.inReview : 0,
       icon: Clock,
-      color: 'bg-yellow-50 text-yellow-600',
+      color: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400',
     },
     {
       title: 'Active Helpers',
       value: data ? data.helpers.activeAccounts : 0,
       icon: Wifi,
-      color: 'bg-blue-50 text-blue-600',
+      color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },
     {
       title: 'Active Bookings',
@@ -136,7 +147,7 @@ export default function DashboardOverview() {
         (data?.bookings?.byStatus?.['IN_PROGRESS'] ?? 0) +
         (data?.bookings?.byStatus?.['ACCEPTED'] ?? 0),
       icon: CalendarCheck,
-      color: 'bg-blue-50 text-blue-600',
+      color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },
     {
       title: 'Pending Assignments',
@@ -144,73 +155,82 @@ export default function DashboardOverview() {
         (data?.bookings?.byStatus?.['REQUESTED'] ?? 0) +
         (data?.bookings?.byStatus?.['PENDING'] ?? 0),
       icon: ClipboardList,
-      color: 'bg-yellow-50 text-yellow-600',
+      color: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400',
     },
     {
       title: 'Ongoing Jobs',
       value: data?.bookings?.byStatus?.['IN_PROGRESS'] ?? 0,
       icon: BriefcaseBusiness,
-      color: 'bg-purple-50 text-purple-600',
+      color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
     },
     {
       title: 'Completed Bookings',
       value: data ? data.bookings.completedInRange : 0,
       icon: CheckCircle,
-      color: 'bg-green-50 text-green-600',
+      color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     },
     {
       title: 'Cancelled Bookings',
       value: data?.bookings?.byStatus?.['CANCELLED'] ?? 0,
       icon: XCircle,
-      color: 'bg-red-50 text-red-600',
+      color: 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400',
     },
   ]
 
   const totalRevenue = data?.payments?.grossCollectedInRange ?? 0
+
   const platformCommission = data?.earnings?.platformCommissionInRange ?? 0
 
   return (
-    <div className="space-y-4">
+    <div className="min-h-screen space-y-5 bg-gray-50 p-1 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-white">
       {/* Dashboard Heading and Date Filter */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold leading-tight text-slate-800">Dashboard</h1>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h1 className="text-2xl font-bold leading-tight text-slate-900 dark:text-white">
+            Dashboard
+          </h1>
+
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Real-time marketplace overview and operational telemetry
           </p>
         </div>
+
         <div className="flex items-center gap-2">
           <select
             value={dateRangeDays}
             onChange={(e) => setDateRangeDays(e.target.value)}
             aria-label="Dashboard date range"
-            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm outline-none focus:border-blue-500"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm outline-none transition focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <option value="7">Last 7 Days</option>
             <option value="30">Last 30 Days</option>
             <option value="90">Last 90 Days</option>
             <option value="365">Last 1 Year</option>
           </select>
+
           <button
             type="button"
             onClick={fetchDashboard}
             disabled={loading}
             title="Refresh"
-            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-2 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50 shadow-sm"
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
       </div>
 
+      {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-          <AlertCircle size={16} className="shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+          <AlertCircle size={17} className="shrink-0" />
+
           <span>{error}</span>
+
           <button
             type="button"
             onClick={fetchDashboard}
-            className="ml-auto underline font-semibold"
+            className="ml-auto font-semibold underline hover:no-underline"
           >
             Retry
           </button>
@@ -218,7 +238,7 @@ export default function DashboardOverview() {
       )}
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
         {stats.map((item) => (
           <StatCard
             key={item.title}
@@ -231,29 +251,42 @@ export default function DashboardOverview() {
       </div>
 
       {/* Revenue Section */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-900 p-5 text-white shadow-sm">
-          <p className="text-xs font-medium text-blue-100">Total Revenue (Gross in Range)</p>
-          <h2 className="mt-1.5 text-3xl font-bold leading-tight">
-            ₹
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* Total Revenue */}
+        <div className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-900 p-6 text-white shadow-sm">
+          <p className="text-sm font-medium text-blue-100">Total Revenue (Gross in Range)</p>
+
+          <h2 className="mt-2 text-3xl font-bold leading-tight">
+            â‚¹
             {loading
               ? '...'
-              : Number(totalRevenue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              : Number(totalRevenue).toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                })}
           </h2>
-          <p className="mt-1 text-xs text-blue-100">
+
+          <p className="mt-2 text-sm text-blue-100">
             Paid bookings: {data?.payments?.paidInRangeCount ?? 0}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Platform Commission (in Range)</p>
-          <h2 className="mt-1.5 text-3xl font-bold leading-tight text-slate-800">
-            ₹
+
+        {/* Platform Commission */}
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            Platform Commission (in Range)
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold leading-tight text-slate-900 dark:text-white">
+            â‚¹
             {loading
               ? '...'
-              : Number(platformCommission).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              : Number(platformCommission).toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                })}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Helper earnings: ₹
+
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            Helper earnings: â‚¹
             {data
               ? Number(data.earnings.helperEarningsInRange ?? 0).toLocaleString('en-IN', {
                   minimumFractionDigits: 2,
@@ -265,48 +298,80 @@ export default function DashboardOverview() {
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
-        {/* Catalog & Operations Breakdown */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-3">
-          <h2 className="text-sm font-semibold text-slate-800">Operational Breakdown</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Catalog and Verification Status</p>
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
-              <p className="text-xs text-slate-500">Active Categories</p>
-              <p className="text-lg font-bold text-slate-800">
+        {/* Operational Breakdown */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800 md:col-span-3">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            Operational Breakdown
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Catalog and Verification Status
+          </p>
+
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {/* Active Categories */}
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Active Categories</p>
+
+              <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
                 {data?.catalog?.activeCategories ?? 0}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
-              <p className="text-xs text-slate-500">Inactive Categories</p>
-              <p className="text-lg font-bold text-slate-800">
+
+            {/* Inactive Categories */}
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Inactive Categories</p>
+
+              <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
                 {data?.catalog?.inactiveCategories ?? 0}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
-              <p className="text-xs text-slate-500">Unpriced Categories</p>
-              <p className="text-lg font-bold text-slate-800">
+
+            {/* Unpriced Categories */}
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Unpriced Categories</p>
+
+              <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
                 {data?.catalog?.categoriesWithoutCurrentRate ?? 0}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
-              <p className="text-xs text-slate-500">KYC In Review</p>
-              <p className="text-lg font-bold text-amber-700">{data?.kyc?.inReview ?? 0}</p>
+
+            {/* KYC In Review */}
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-500 dark:text-slate-400">KYC In Review</p>
+
+              <p className="mt-1 text-xl font-bold text-amber-700 dark:text-amber-400">
+                {data?.kyc?.inReview ?? 0}
+              </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
-              <p className="text-xs text-slate-500">KYC Approved</p>
-              <p className="text-lg font-bold text-green-700">{data?.kyc?.approved ?? 0}</p>
+
+            {/* KYC Approved */}
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-500 dark:text-slate-400">KYC Approved</p>
+
+              <p className="mt-1 text-xl font-bold text-green-700 dark:text-green-400">
+                {data?.kyc?.approved ?? 0}
+              </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
-              <p className="text-xs text-slate-500">KYC Rejected</p>
-              <p className="text-lg font-bold text-red-700">{data?.kyc?.rejected ?? 0}</p>
+
+            {/* KYC Rejected */}
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-500 dark:text-slate-400">KYC Rejected</p>
+
+              <p className="mt-1 text-xl font-bold text-red-700 dark:text-red-400">
+                {data?.kyc?.rejected ?? 0}
+              </p>
             </div>
           </div>
         </div>
 
         {/* Booking Status Distribution */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-2">
-          <h2 className="text-sm font-semibold text-slate-800">Booking Status Distribution</h2>
-          <div className="mt-2 h-56">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800 md:col-span-2">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            Booking Status Distribution
+          </h2>
+
+          <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -314,17 +379,34 @@ export default function DashboardOverview() {
                   dataKey="value"
                   nameKey="name"
                   innerRadius={48}
-                  outerRadius={74}
+                  outerRadius={78}
                   paddingAngle={3}
-                  stroke="white"
+                  stroke="transparent"
                   strokeWidth={2}
                 >
                   {bookingStatusData.map((entry, index) => (
                     <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
+
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--dashboard-tooltip-bg)',
+                    border: '1px solid var(--dashboard-tooltip-border)',
+                    borderRadius: '10px',
+                    color: 'var(--dashboard-tooltip-text)',
+                  }}
+                  itemStyle={{
+                    color: 'var(--dashboard-tooltip-text)',
+                  }}
+                />
+
+                <Legend
+                  wrapperStyle={{
+                    fontSize: '11px',
+                    color: 'var(--dashboard-legend-text)',
+                  }}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>

@@ -26,10 +26,13 @@ import NotFound from '../pages/NotFound/NotFound'
 import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
 
-// Smart root redirect: unauthenticated → /login, authenticated → /dashboard
+// Development mode allows frontend page preview without login
+const isDevelopment = import.meta.env.DEV
+
 function RootRedirect() {
   const { isAdminAuthenticated } = useAuthContext()
-  return isAdminAuthenticated ? (
+
+  return isDevelopment || isAdminAuthenticated ? (
     <Navigate to={ROUTE_PATHS.dashboard} replace />
   ) : (
     <Navigate to={ROUTE_PATHS.login} replace />
@@ -37,14 +40,14 @@ function RootRedirect() {
 }
 
 export default function AppRoutes() {
-  // Common page wrapper — always requires auth
-  const appPage = (page: ReactNode) => (
-    <ProtectedRoute>
-      <DashboardLayout>{page}</DashboardLayout>
-    </ProtectedRoute>
-  )
+  // In development, open pages without authentication.
+  // In production, keep ProtectedRoute security.
+  const appPage = (page: ReactNode) => {
+    const content = <DashboardLayout>{page}</DashboardLayout>
 
-  // Redirect to Users page (legacy)
+    return isDevelopment ? content : <ProtectedRoute>{content}</ProtectedRoute>
+  }
+
   const usersRedirect = <Navigate to={ROUTE_PATHS.users} replace />
 
   return (
@@ -53,7 +56,7 @@ export default function AppRoutes() {
         {/* Authentication */}
         <Route path={ROUTE_PATHS.login} element={<Login />} />
 
-        {/* Default Redirect — auth-aware */}
+        {/* Default Redirect */}
         <Route path="/" element={<RootRedirect />} />
 
         {/* Dashboard */}
@@ -65,38 +68,39 @@ export default function AppRoutes() {
         {/* Helper Management */}
         <Route path={ROUTE_PATHS.helpers} element={appPage(<HelperManagement />)} />
 
-        {/* Optional legacy Helper URL */}
         <Route path="/helper" element={<Navigate to={ROUTE_PATHS.helpers} replace />} />
 
-        {/* Customer Management */}
+        {/* Customers */}
         <Route path={ROUTE_PATHS.customers} element={appPage(<Customers />)} />
 
-        {/* User Management */}
+        {/* Users */}
         <Route path={ROUTE_PATHS.users} element={appPage(<Users />)} />
 
-        {/* Legacy User Redirects */}
         <Route path="/user" element={usersRedirect} />
         <Route path="/user-management" element={usersRedirect} />
 
-        {/* Booking Management */}
+        {/* Bookings */}
         <Route path={ROUTE_PATHS.bookings} element={appPage(<Bookings />)} />
+
         <Route path="/bookings/:id" element={appPage(<BookingDetails />)} />
 
-        {/* Categories & Pricing */}
+        {/* Categories */}
         <Route path={ROUTE_PATHS.categories} element={appPage(<Categories />)} />
+
         <Route path="/pricing" element={<Navigate to={ROUTE_PATHS.categories} replace />} />
 
-        {/* Dispute Management */}
+        {/* Disputes */}
         <Route path={ROUTE_PATHS.disputes} element={appPage(<Disputes />)} />
 
-        {/* Payment Management */}
+        {/* Payments */}
         <Route path={ROUTE_PATHS.payments} element={appPage(<Payments />)} />
 
-        {/* Reports & Analytics */}
+        {/* Reports */}
         <Route path={ROUTE_PATHS.reports} element={appPage(<Reports />)} />
 
         {/* Audit Logs */}
         <Route path={ROUTE_PATHS.auditLogs} element={appPage(<AuditLogs />)} />
+
         <Route path="/audit" element={<Navigate to={ROUTE_PATHS.auditLogs} replace />} />
 
         {/* Settings */}

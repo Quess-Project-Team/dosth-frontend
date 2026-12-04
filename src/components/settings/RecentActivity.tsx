@@ -8,21 +8,22 @@ interface Props {
 
 const RecentActivity = ({ activities, onViewAll }: Props) => {
   return (
-    <section className="rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-blue-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Clock className="text-blue-600" size={23} />
+          {/* <Clock className="text-blue-600" size={23} /> */}
+          <Clock size={22} className="text-[var(--primary-color)]" />
 
           <div>
-            <h3 className="font-bold text-slate-900">Recent Activity</h3>
+            <h3 className="font-bold text-slate-900 dark:text-white">Recent Activity</h3>
 
-            <p className="text-xs text-slate-500">Latest system activities</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Latest system activities</p>
           </div>
         </div>
 
         <button
           onClick={onViewAll}
-          className="flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800"
+          className="flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
         >
           View All Logs
           <ArrowRight size={16} />
@@ -33,15 +34,17 @@ const RecentActivity = ({ activities, onViewAll }: Props) => {
         {activities.map((activity) => (
           <div
             key={activity.id}
-            className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3"
+            className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-700"
           >
             <div>
-              <p className="text-sm font-semibold text-slate-800">{activity.title}</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                {activity.title}
+              </p>
 
-              <p className="text-xs text-slate-500">{activity.description}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{activity.description}</p>
             </div>
 
-            <span className="text-xs text-slate-400">{activity.time}</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500">{activity.time}</span>
           </div>
         ))}
       </div>

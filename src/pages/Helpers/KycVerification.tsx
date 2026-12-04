@@ -209,6 +209,7 @@ export default function KycVerification() {
     const matchesSearch =
       item.helperName.toLowerCase().includes(searchValue) ||
       item.email.toLowerCase().includes(searchValue) ||
+      item.phone.toLowerCase().includes(searchValue) ||
       item.id.toLowerCase().includes(searchValue) ||
       item.helperId.toLowerCase().includes(searchValue)
 
@@ -240,20 +241,25 @@ export default function KycVerification() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">KYC Verification</h1>
-        <p className="mt-1 text-sm text-gray-500">Manage and verify helper identity documents.</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">KYC Verification</h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Manage and verify helper identity documents.
+        </p>
       </div>
 
-      {isLoading && <p className="text-blue-600">Loading KYC applications...</p>}
+      {isLoading && (
+        <p className="text-sm text-blue-600 dark:text-blue-400">Loading KYC applications...</p>
+      )}
 
       {!isLoading && errorMessage && (
-        <div className="text-red-600">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
           <p>{errorMessage}</p>
           <button
+            type="button"
             onClick={() => setRefreshKey((current) => current + 1)}
-            className="mt-2 text-blue-600 underline"
+            className="mt-2 text-sm font-medium text-blue-600 underline dark:text-blue-400"
           >
             Try Again
           </button>
@@ -280,7 +286,7 @@ export default function KycVerification() {
 
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Page {page + 1} of {totalPages} ({totalApplications} applications)
               </p>
               <div className="flex gap-2">
@@ -288,7 +294,7 @@ export default function KycVerification() {
                   type="button"
                   disabled={page === 0}
                   onClick={() => setPage((current) => Math.max(0, current - 1))}
-                  className="rounded border px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                 >
                   Previous
                 </button>
@@ -296,7 +302,7 @@ export default function KycVerification() {
                   type="button"
                   disabled={page + 1 >= totalPages}
                   onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
-                  className="rounded border px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                 >
                   Next
                 </button>
