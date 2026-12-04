@@ -1,40 +1,43 @@
 import { FileText, Clock, CheckCircle, XCircle } from 'lucide-react'
 
-interface KycStatsProps {
-  total: number
-  pending: number
-  approved: number
-  rejected: number
-}
+import type { KycStatsProps } from './kyc.types'
 
-const KycStats = ({ total, pending, approved, rejected }: KycStatsProps) => {
+export default function KycStats({ applications }: KycStatsProps) {
+  const total = applications.length
+
+  const pending = applications.filter((item) => item.status === 'PENDING').length
+
+  const approved = applications.filter((item) => item.status === 'APPROVED').length
+
+  const rejected = applications.filter((item) => item.status === 'REJECTED').length
+
   const stats = [
     {
       title: 'Total Applications',
       value: total,
       icon: FileText,
-      color: 'text-blue-600',
+      color: 'text-blue-500',
       bg: 'bg-blue-100 dark:bg-blue-900/30',
     },
     {
-      title: 'Pending Applications',
+      title: 'Pending',
       value: pending,
       icon: Clock,
-      color: 'text-amber-600',
-      bg: 'bg-amber-100 dark:bg-amber-900/30',
+      color: 'text-yellow-500',
+      bg: 'bg-yellow-100 dark:bg-yellow-900/30',
     },
     {
-      title: 'Approved Applications',
+      title: 'Approved',
       value: approved,
       icon: CheckCircle,
-      color: 'text-green-600',
+      color: 'text-green-500',
       bg: 'bg-green-100 dark:bg-green-900/30',
     },
     {
-      title: 'Rejected Applications',
+      title: 'Rejected',
       value: rejected,
       icon: XCircle,
-      color: 'text-red-600',
+      color: 'text-red-500',
       bg: 'bg-red-100 dark:bg-red-900/30',
     },
   ]
@@ -51,15 +54,15 @@ const KycStats = ({ total, pending, approved, rejected }: KycStatsProps) => {
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{stat.title}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{stat.title}</p>
 
                 <h2 className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
                   {stat.value}
                 </h2>
               </div>
 
-              <div className={`rounded-xl p-3 ${stat.bg}`}>
-                <Icon className={`h-6 w-6 ${stat.color}`} />
+              <div className={`rounded-lg p-3 ${stat.bg}`}>
+                <Icon className={stat.color} size={23} />
               </div>
             </div>
           </div>
@@ -68,5 +71,3 @@ const KycStats = ({ total, pending, approved, rejected }: KycStatsProps) => {
     </div>
   )
 }
-
-export default KycStats

@@ -257,7 +257,7 @@ export default function DashboardOverview() {
           <p className="text-sm font-medium text-blue-100">Total Revenue (Gross in Range)</p>
 
           <h2 className="mt-2 text-3xl font-bold leading-tight">
-            â‚¹
+            {'₹'}
             {loading
               ? '...'
               : Number(totalRevenue).toLocaleString('en-IN', {
@@ -277,7 +277,7 @@ export default function DashboardOverview() {
           </p>
 
           <h2 className="mt-2 text-3xl font-bold leading-tight text-slate-900 dark:text-white">
-            â‚¹
+            {'₹'}
             {loading
               ? '...'
               : Number(platformCommission).toLocaleString('en-IN', {
@@ -286,7 +286,7 @@ export default function DashboardOverview() {
           </h2>
 
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Helper earnings: â‚¹
+            Helper earnings:{'₹'}
             {data
               ? Number(data.earnings.helperEarningsInRange ?? 0).toLocaleString('en-IN', {
                   minimumFractionDigits: 2,
