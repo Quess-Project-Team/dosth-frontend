@@ -5,7 +5,7 @@ import { ENDPOINTS } from '../../api/endpoints'
 import { useAuthContext } from '../../context/useAuthContext'
 import type { AdminLogoutRequest } from '../../types/auth.types'
 import { tokenStorage } from '../../utils/tokenStorage'
-
+import { Bell } from 'lucide-react'
 const pageTitles: Record<string, string> = {
   '/users': 'User Management',
 }
@@ -65,9 +65,9 @@ export default function Navbar() {
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-3">
-        {/* Notifications */}
-        <div
+      {/* <div className="flex items-center gap-3"> */}
+      {/* Notifications */}
+      {/* <div
           aria-label="Notifications, 9 or more unread"
           className="relative grid h-8 w-8 place-items-center text-slate-500 dark:text-slate-300"
           role="img"
@@ -91,7 +91,22 @@ export default function Navbar() {
           >
             9+
           </span>
-        </div>
+        </div>  */}
+
+      {/* Right Section */}
+      <div className="flex items-center gap-3">
+        {/* Notifications */}
+        <button
+          type="button"
+          aria-label="View notifications and activity"
+          title="Notifications and activity"
+          onClick={() => navigate('/notifications')}
+          className="grid h-8 w-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400"
+        >
+          <Bell aria-hidden="true" size={18} strokeWidth={1.7} />
+        </button>
+
+        {/* Admin Profile */}
 
         {/* Admin Profile */}
         <div className="relative">
