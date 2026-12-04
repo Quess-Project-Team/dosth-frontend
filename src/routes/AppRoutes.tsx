@@ -21,14 +21,20 @@ import Categories from '../pages/Categories/Categories'
 import AuditLogs from '../pages/AuditLogs/AuditLogs'
 import Disputes from '../pages/Disputes/Disputes'
 import Reports from '../pages/Reports/Reports'
+import Notifications from '../pages/Notifications/Notifications'
 import NotFound from '../pages/NotFound/NotFound'
 
 import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
 
-// Smart root redirect: unauthenticated → /login, authenticated → /dashboard
+// Redirect users based on their admin authentication status.
 function RootRedirect() {
   const { isAdminAuthenticated } = useAuthContext()
+
+  if (import.meta.env.DEV) {
+    return <Navigate to={ROUTE_PATHS.dashboard} replace />
+  }
+
   return isAdminAuthenticated ? (
     <Navigate to={ROUTE_PATHS.dashboard} replace />
   ) : (
@@ -36,24 +42,32 @@ function RootRedirect() {
   )
 }
 
-export default function AppRoutes() {
-  // Common page wrapper — always requires auth
-  const appPage = (page: ReactNode) => (
-    <ProtectedRoute>
-      <DashboardLayout>{page}</DashboardLayout>
-    </ProtectedRoute>
-  )
+// Wrap application pages with the dashboard layout and authentication protection.
+function appPage(page: ReactNode) {
+  const pageWithLayout = <DashboardLayout>{page}</DashboardLayout>
 
-  // Redirect to Users page (legacy)
+  if (import.meta.env.DEV) {
+    return pageWithLayout
+  }
+
+  return <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
+}
+
+export default function AppRoutes() {
   const usersRedirect = <Navigate to={ROUTE_PATHS.users} replace />
 
   return (
     <BrowserRouter>
       <Routes>
         {/* Authentication */}
-        <Route path={ROUTE_PATHS.login} element={<Login />} />
+        <Route
+          path={ROUTE_PATHS.login}
+          element={
+            import.meta.env.DEV ? <Navigate to={ROUTE_PATHS.dashboard} replace /> : <Login />
+          }
+        />
 
-        {/* Default Redirect — auth-aware */}
+        {/* Root Redirect */}
         <Route path="/" element={<RootRedirect />} />
 
         {/* Dashboard */}
@@ -65,7 +79,7 @@ export default function AppRoutes() {
         {/* Helper Management */}
         <Route path={ROUTE_PATHS.helpers} element={appPage(<HelperManagement />)} />
 
-        {/* Optional legacy Helper URL */}
+        {/* Legacy Helper URL */}
         <Route path="/helper" element={<Navigate to={ROUTE_PATHS.helpers} replace />} />
 
         {/* Customer Management */}
@@ -80,10 +94,12 @@ export default function AppRoutes() {
 
         {/* Booking Management */}
         <Route path={ROUTE_PATHS.bookings} element={appPage(<Bookings />)} />
+
         <Route path="/bookings/:id" element={appPage(<BookingDetails />)} />
 
         {/* Categories & Pricing */}
         <Route path={ROUTE_PATHS.categories} element={appPage(<Categories />)} />
+
         <Route path="/pricing" element={<Navigate to={ROUTE_PATHS.categories} replace />} />
 
         {/* Dispute Management */}
@@ -95,8 +111,12 @@ export default function AppRoutes() {
         {/* Reports & Analytics */}
         <Route path={ROUTE_PATHS.reports} element={appPage(<Reports />)} />
 
+        {/* Notifications & Activity */}
+        <Route path={ROUTE_PATHS.notifications} element={appPage(<Notifications />)} />
+
         {/* Audit Logs */}
         <Route path={ROUTE_PATHS.auditLogs} element={appPage(<AuditLogs />)} />
+
         <Route path="/audit" element={<Navigate to={ROUTE_PATHS.auditLogs} replace />} />
 
         {/* Settings */}

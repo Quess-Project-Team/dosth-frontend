@@ -12,4 +12,5 @@ export const ROUTE_PATHS = {
   payments: '/payments',
   reports: '/reports',
   settings: '/settings',
+  notifications: '/notifications',
 } as const

@@ -130,6 +130,10 @@ export async function updateCategory(
   return mapBackendCategoryToServiceCategory(response.data)
 }
 
+export async function deleteCategory(id: string | number): Promise<void> {
+  await axiosClient.delete(ENDPOINTS.categories.delete(id))
+}
+
 export async function publishCategoryRate(
   id: string | number,
   payload: {
