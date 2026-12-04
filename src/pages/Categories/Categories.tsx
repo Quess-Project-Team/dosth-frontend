@@ -23,12 +23,14 @@ import {
   Layers,
   RefreshCw,
   AlertCircle,
+  Trash2,
 } from 'lucide-react'
 import type { CategoryStatusFilter, ServiceCategory } from '../../types/category.types'
 import {
   fetchCategories,
   createCategory,
   updateCategory,
+  deleteCategory,
   publishCategoryRate,
 } from '../../services/categoryService'
 
@@ -61,6 +63,7 @@ export default function Categories() {
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null)
   const [editingCategory, setEditingCategory] = useState<ServiceCategory | null>(null)
 
   // Form State
@@ -165,6 +168,28 @@ export default function Categories() {
       setNotice(`Category "${target.name}" is now ${nextStatus ? 'active' : 'inactive'}.`)
     } catch {
       setNotice(`Failed to update status for "${target.name}".`)
+    }
+  }
+
+  const handleDeleteCategory = async (category: ServiceCategory) => {
+    const confirmed = window.confirm(
+      `Permanently delete "${category.name}"? This action cannot be undone.`,
+    )
+    if (!confirmed) return
+
+    setDeletingCategoryId(category.id)
+    try {
+      await deleteCategory(category.id)
+      setCategories((prev) => prev.filter((item) => item.id !== category.id))
+      setNotice(`Category "${category.name}" deleted successfully.`)
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : 'Could not delete category'
+      setError(`Could not delete "${category.name}": ${message}`)
+    } finally {
+      setDeletingCategoryId(null)
     }
   }
 
@@ -522,6 +547,16 @@ export default function Categories() {
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteCategory(cat)}
+                      disabled={deletingCategoryId === cat.id}
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                      title={`Delete ${cat.name}`}
+                      aria-label={`Delete ${cat.name}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -579,6 +614,16 @@ export default function Categories() {
                         title="Edit"
                       >
                         <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteCategory(cat)}
+                        disabled={deletingCategoryId === cat.id}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        title={`Delete ${cat.name}`}
+                        aria-label={`Delete ${cat.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </td>
                   </tr>

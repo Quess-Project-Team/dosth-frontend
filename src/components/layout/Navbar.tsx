@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Bell } from 'lucide-react'
 import axiosClient from '../../api/axiosClient'
 import { ENDPOINTS } from '../../api/endpoints'
 // import { useAuthContext } from '../../context/AuthContext'
@@ -9,6 +10,7 @@ import { tokenStorage } from '../../utils/tokenStorage'
 
 const pageTitles: Record<string, string> = {
   '/users': 'User Management',
+  '/notifications': 'Notifications & Activity',
 }
 
 export default function Navbar() {
@@ -54,30 +56,15 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div
-          aria-label="Notifications, 9 or more unread"
-          className="relative grid h-8 w-8 place-items-center text-slate-500"
-          role="img"
+        <button
+          type="button"
+          aria-label="View notifications and activity"
+          title="Notifications and activity"
+          onClick={() => navigate('/notifications')}
+          className="grid h-8 w-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-blue-600"
         >
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.6"
-            viewBox="0 0 24 24"
-          >
-            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-          </svg>
-          <span
-            aria-hidden="true"
-            className="absolute right-0 top-0 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-red-600 px-0.5 text-[8px] font-semibold leading-none text-white"
-          >
-            9+
-          </span>
-        </div>
+          <Bell aria-hidden="true" size={18} strokeWidth={1.7} />
+        </button>
 
         <div className="relative">
           <button
