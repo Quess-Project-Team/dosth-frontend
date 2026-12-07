@@ -26,8 +26,8 @@ const QuickActions = ({ onPassword, onLogs, onSystem }: Props) => {
   ]
 
   return (
-    <section className="rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
-      <h3 className="mb-3 font-bold text-slate-900">Quick Actions</h3>
+    <section className="rounded-xl border border-blue-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <h3 className="mb-3 font-bold text-slate-900 dark:text-white">Quick Actions</h3>
 
       <div className="space-y-1">
         {actions.map((action) => {
@@ -37,7 +37,7 @@ const QuickActions = ({ onPassword, onLogs, onSystem }: Props) => {
             <button
               key={action.label}
               onClick={action.onClick}
-              className="flex w-full items-center justify-between rounded-lg px-2 py-3 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+              className="flex w-full items-center justify-between rounded-lg px-2 py-3 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400"
             >
               <span className="flex items-center gap-3">
                 <Icon size={17} />

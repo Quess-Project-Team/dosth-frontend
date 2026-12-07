@@ -1,57 +1,40 @@
-import { Search, Filter, X } from 'lucide-react'
-import type { KycFilterStatus } from './kyc.types'
+import { Search, Filter } from 'lucide-react'
 
-interface Props {
-  search: string
-  onSearchChange: (value: string) => void
-  status: KycFilterStatus
-  onStatusChange: (value: KycFilterStatus) => void
-}
+import type { KycFiltersProps } from './kyc.types'
 
-export default function KycFilters({ search, onSearchChange, status, onStatusChange }: Props) {
+export default function KycFilters({
+  search,
+  status,
+  onSearchChange,
+  onStatusChange,
+}: KycFiltersProps) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5">
-      <div className="flex flex-col lg:flex-row gap-4 justify-between">
-        {/* Search Input */}
+    <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 md:flex-row">
+      <div className="relative flex-1">
+        <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
 
-        <div className="relative w-full lg:max-w-md">
-          <Search size={19} className="absolute left-3 top-3 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search helper name, email..."
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          className="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:text-white"
+        />
+      </div>
 
-          <input
-            type="text"
-            placeholder="Search by name, email or ID..."
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full border border-gray-200 rounded-lg py-2.5 pl-10 pr-10 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-          />
+      <div className="relative md:w-56">
+        <Filter size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
 
-          {search && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute right-3 top-3 text-gray-400 hover:text-gray-700"
-              aria-label="Clear search"
-            >
-              <X size={17} />
-            </button>
-          )}
-        </div>
-
-        {/* Status Filter */}
-
-        <div className="flex items-center gap-2">
-          <Filter size={18} className="text-gray-500" />
-
-          <select
-            value={status}
-            onChange={(e) => onStatusChange(e.target.value as KycFilterStatus)}
-            className="border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="All">All Status</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-        </div>
+        <select
+          value={status}
+          onChange={(e) => onStatusChange(e.target.value)}
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        >
+          <option value="ALL">All Status</option>
+          <option value="PENDING">Pending</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
       </div>
     </div>
   )

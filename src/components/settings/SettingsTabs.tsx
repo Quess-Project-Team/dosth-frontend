@@ -25,11 +25,12 @@ const SettingsTabs = ({ activeTab, onChange }: Props) => {
         return (
           <button
             key={tab.id}
+            type="button"
             onClick={() => onChange(tab.id)}
-            className={`flex min-w-fit items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+            className={`flex min-w-fit items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition-colors duration-200 ${
               active
-                ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50'
+                ? 'border-[var(--primary-color)] bg-[var(--primary-color)] text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--primary-color)] hover:bg-[var(--primary-color-soft)] hover:text-[var(--primary-color)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <Icon size={18} />

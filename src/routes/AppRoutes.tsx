@@ -82,33 +82,32 @@ export default function AppRoutes() {
         {/* Legacy Helper URL */}
         <Route path="/helper" element={<Navigate to={ROUTE_PATHS.helpers} replace />} />
 
-        {/* Customer Management */}
+        {/* Customers */}
         <Route path={ROUTE_PATHS.customers} element={appPage(<Customers />)} />
 
-        {/* User Management */}
+        {/* Users */}
         <Route path={ROUTE_PATHS.users} element={appPage(<Users />)} />
 
-        {/* Legacy User Redirects */}
         <Route path="/user" element={usersRedirect} />
         <Route path="/user-management" element={usersRedirect} />
 
-        {/* Booking Management */}
+        {/* Bookings */}
         <Route path={ROUTE_PATHS.bookings} element={appPage(<Bookings />)} />
 
         <Route path="/bookings/:id" element={appPage(<BookingDetails />)} />
 
-        {/* Categories & Pricing */}
+        {/* Categories */}
         <Route path={ROUTE_PATHS.categories} element={appPage(<Categories />)} />
 
         <Route path="/pricing" element={<Navigate to={ROUTE_PATHS.categories} replace />} />
 
-        {/* Dispute Management */}
+        {/* Disputes */}
         <Route path={ROUTE_PATHS.disputes} element={appPage(<Disputes />)} />
 
-        {/* Payment Management */}
+        {/* Payments */}
         <Route path={ROUTE_PATHS.payments} element={appPage(<Payments />)} />
 
-        {/* Reports & Analytics */}
+        {/* Reports */}
         <Route path={ROUTE_PATHS.reports} element={appPage(<Reports />)} />
 
         {/* Notifications & Activity */}

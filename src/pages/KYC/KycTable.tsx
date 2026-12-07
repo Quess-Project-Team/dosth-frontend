@@ -1,88 +1,73 @@
-import { Eye, FileCheck } from 'lucide-react'
-
-import type { KycApplication } from './kyc.types'
+import { Eye, FileText } from 'lucide-react'
 
 import KycStatusBadge from './KycStatusBadge'
 
-interface Props {
-  applications: KycApplication[]
-  onView: (application: KycApplication) => void
-}
+import type { KycTableProps } from './kyc.types'
 
-export default function KycTable({ applications, onView }: Props) {
-  return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-      {/* Table Heading */}
+export default function KycTable({ applications, onView }: KycTableProps) {
+  if (applications.length === 0) {
+    return (
+      <div className="rounded-xl border border-gray-200 bg-white p-10 text-center dark:border-gray-700 dark:bg-gray-800">
+        <FileText size={40} className="mx-auto mb-3 text-gray-400" />
 
-      <div className="p-5 border-b border-gray-100">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800">KYC Applications</h2>
+        <h3 className="font-semibold text-gray-900 dark:text-white">No KYC applications found</h3>
 
-            <p className="text-sm text-gray-500 mt-1">
-              Review and manage helper verification requests.
-            </p>
-          </div>
-
-          <FileCheck size={23} className="text-blue-600" />
-        </div>
+        <p className="mt-1 text-sm text-gray-500">Applications will appear here when available.</p>
       </div>
+    )
+  }
 
-      {/* Table */}
-
+  return (
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-gray-50 text-gray-600">
+        <table className="w-full min-w-[750px] text-left text-sm">
+          <thead className="bg-gray-50 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
             <tr>
-              <th className="px-5 py-4 font-semibold">Helper ID</th>
-              <th className="px-5 py-4 font-semibold">Helper Name</th>
-              <th className="px-5 py-4 font-semibold">Email</th>
-              <th className="px-5 py-4 font-semibold">Document</th>
-              <th className="px-5 py-4 font-semibold">Submitted Date</th>
-              <th className="px-5 py-4 font-semibold">Status</th>
-              <th className="px-5 py-4 font-semibold">Action</th>
+              <th className="px-5 py-4">Helper</th>
+              <th className="px-5 py-4">Email</th>
+              <th className="px-5 py-4">Document</th>
+              <th className="px-5 py-4">Submitted Date</th>
+              <th className="px-5 py-4">Status</th>
+              <th className="px-5 py-4">Action</th>
             </tr>
           </thead>
 
-          <tbody>
-            {applications.length > 0 ? (
-              applications.map((item) => (
-                <tr
-                  key={item.id}
-                  className="border-t border-gray-100 hover:bg-blue-50/30 transition-colors"
-                >
-                  <td className="px-5 py-4 font-medium text-gray-700">{item.helperId}</td>
+          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+            {applications.map((application) => (
+              <tr key={application.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                <td className="px-5 py-4 font-medium text-gray-900 dark:text-white">
+                  {application.helperName}
+                  <p className="mt-1 text-xs text-gray-500">ID: {application.helperId}</p>
+                </td>
 
-                  <td className="px-5 py-4 font-medium text-gray-800">{item.helperName}</td>
+                <td className="px-5 py-4 text-gray-600 dark:text-gray-300">{application.email}</td>
 
-                  <td className="px-5 py-4 text-gray-500">{item.email}</td>
+                <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
+                  {application.documentType}
+                </td>
 
-                  <td className="px-5 py-4 text-gray-600">{item.documentType}</td>
+                <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
+                  {application.submittedDate
+                    ? new Date(application.submittedDate).toLocaleDateString()
+                    : 'N/A'}
+                </td>
 
-                  <td className="px-5 py-4 text-gray-500">{item.submittedDate}</td>
+                <td className="px-5 py-4">
+                  <KycStatusBadge status={application.status} />
+                </td>
 
-                  <td className="px-5 py-4">
-                    <KycStatusBadge status={item.status} />
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <button
-                      onClick={() => onView(item)}
-                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium"
-                    >
-                      <Eye size={16} />
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={7} className="text-center py-12 text-gray-500">
-                  No KYC applications found.
+                <td className="px-5 py-4">
+                  <button
+                    type="button"
+                    onClick={() => onView(application)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400"
+                  >
+                    <Eye size={16} />
+                    View
+                  </button>
                 </td>
               </tr>
-            )}
+            ))}
           </tbody>
         </table>
       </div>

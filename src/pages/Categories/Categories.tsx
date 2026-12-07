@@ -60,13 +60,13 @@ export default function Categories() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
   const [notice, setNotice] = useState<string | null>(null)
 
-  // Modals state
+  // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null)
   const [editingCategory, setEditingCategory] = useState<ServiceCategory | null>(null)
 
-  // Form State
+  // Form state
   const [formName, setFormName] = useState('')
   const [formDesc, setFormDesc] = useState('')
   const [formRate, setFormRate] = useState<number>(350)
@@ -77,6 +77,7 @@ export default function Categories() {
   const loadData = async () => {
     setLoading(true)
     setError(null)
+
     try {
       const data = await fetchCategories()
       setCategories(data)
@@ -85,6 +86,7 @@ export default function Categories() {
         err && typeof err === 'object' && 'message' in err
           ? String((err as { message: unknown }).message)
           : 'Failed to load categories'
+
       setError(msg)
     } finally {
       setLoading(false)
@@ -92,10 +94,10 @@ export default function Categories() {
   }
 
   useEffect(() => {
-    loadData()
+    void loadData()
   }, [])
 
-  // Filtered and sorted
+  // Filter and sort categories
   const filteredCategories = useMemo(() => {
     return categories
       .filter((cat) => {
@@ -119,15 +121,18 @@ export default function Categories() {
       })
   }, [categories, search, statusFilter, sortBy])
 
-  // Stats calculation
+  // Statistics
   const totalCategories = categories.length
   const activeCategoriesCount = categories.filter((c) => c.active).length
+
   const avgHourlyRate = Math.round(
     categories.reduce((acc, c) => acc + c.baseHourlyRate, 0) / (totalCategories || 1),
   )
+
   const avgCommission = Math.round(
     categories.reduce((acc, c) => acc + c.commissionPercent, 0) / (totalCategories || 1),
   )
+
   const totalHelpers = categories.reduce((acc, c) => acc + c.activeHelpersCount, 0)
 
   // Open Add Modal
@@ -157,14 +162,18 @@ export default function Categories() {
   // Toggle Active Status
   const toggleStatus = async (id: string) => {
     const target = categories.find((c) => c.id === id)
+
     if (!target) return
+
     const nextStatus = !target.active
 
     try {
       await updateCategory(id, { active: nextStatus })
+
       setCategories((prev) =>
         prev.map((cat) => (cat.id === id ? { ...cat, active: nextStatus } : cat)),
       )
+
       setNotice(`Category "${target.name}" is now ${nextStatus ? 'active' : 'inactive'}.`)
     } catch {
       setNotice(`Failed to update status for "${target.name}".`)
@@ -196,9 +205,11 @@ export default function Categories() {
   // Save Category Form (Add / Edit)
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+
     if (!formName.trim()) return
 
     setIsSubmitting(true)
+
     try {
       if (editingCategory) {
         await updateCategory(editingCategory.id, {
@@ -207,7 +218,6 @@ export default function Categories() {
           active: formActive,
         })
 
-        // Check if rate changed
         if (
           editingCategory.baseHourlyRate !== Number(formRate) ||
           editingCategory.minimumHours !== Number(formMinHours) ||
@@ -241,6 +251,7 @@ export default function Categories() {
         err && typeof err === 'object' && 'message' in err
           ? String((err as { message: unknown }).message)
           : 'Could not save category'
+
       setNotice(`Error: ${msg}`)
     } finally {
       setIsSubmitting(false)
@@ -252,13 +263,214 @@ export default function Categories() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
+    <section className="categories-page space-y-6">
+      {/* Dark Theme Styles */}
+      <style>{`
+        .dark .categories-page {
+          color: #e5e7eb;
+        }
+
+        .dark .categories-page .bg-white {
+          background-color: #111827 !important;
+        }
+
+        .dark .categories-page .bg-slate-50,
+        .dark .categories-page .bg-slate-50\\/75 {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .categories-page .bg-slate-100 {
+          background-color: #374151 !important;
+        }
+
+        .dark .categories-page .text-slate-900,
+        .dark .categories-page .text-slate-800 {
+          color: #f9fafb !important;
+        }
+
+        .dark .categories-page .text-slate-700 {
+          color: #e5e7eb !important;
+        }
+
+        .dark .categories-page .text-slate-600 {
+          color: #d1d5db !important;
+        }
+
+        .dark .categories-page .text-slate-500 {
+          color: #9ca3af !important;
+        }
+
+        .dark .categories-page .text-slate-400 {
+          color: #9ca3af !important;
+        }
+
+        .dark .categories-page .border-slate-100,
+        .dark .categories-page .border-slate-200,
+        .dark .categories-page .border-slate-300 {
+          border-color: #374151 !important;
+        }
+
+        .dark .categories-page .divide-slate-100 > :not(:first-child) {
+          border-color: #374151 !important;
+        }
+
+        .dark .categories-page input,
+        .dark .categories-page textarea,
+        .dark .categories-page select {
+          background-color: #1f2937 !important;
+          color: #f9fafb !important;
+          border-color: #4b5563 !important;
+        }
+
+        .dark .categories-page input::placeholder,
+        .dark .categories-page textarea::placeholder {
+          color: #9ca3af !important;
+        }
+
+        .dark .categories-page option {
+          background-color: #1f2937;
+          color: #f9fafb;
+        }
+
+        .dark .categories-page input:focus,
+        .dark .categories-page textarea:focus,
+        .dark .categories-page select:focus {
+          border-color: #3b82f6 !important;
+        }
+
+        .dark .categories-page .hover\\:bg-slate-50:hover,
+        .dark .categories-page .hover\\:bg-slate-50\\/70:hover,
+        .dark .categories-page .hover\\:bg-slate-50\\/80:hover {
+          background-color: #374151 !important;
+        }
+
+        .dark .categories-page .hover\\:bg-slate-100:hover {
+          background-color: #374151 !important;
+        }
+
+        .dark .categories-page .hover\\:bg-slate-200:hover {
+          background-color: #4b5563 !important;
+        }
+
+        .dark .categories-page .hover\\:text-slate-900:hover,
+        .dark .categories-page .hover\\:text-slate-800:hover {
+          color: #ffffff !important;
+        }
+
+        .dark .categories-page .bg-blue-50 {
+          background-color: #172554 !important;
+        }
+
+        .dark .categories-page .bg-blue-100 {
+          background-color: #1e3a8a !important;
+        }
+
+        .dark .categories-page .text-blue-700 {
+          color: #93c5fd !important;
+        }
+
+        .dark .categories-page .text-blue-600 {
+          color: #60a5fa !important;
+        }
+
+        .dark .categories-page .bg-emerald-50 {
+          background-color: #064e3b !important;
+        }
+
+        .dark .categories-page .bg-emerald-100 {
+          background-color: #065f46 !important;
+        }
+
+        .dark .categories-page .text-emerald-700 {
+          color: #a7f3d0 !important;
+        }
+
+        .dark .categories-page .text-emerald-600 {
+          color: #6ee7b7 !important;
+        }
+
+        .dark .categories-page .bg-amber-50 {
+          background-color: #78350f !important;
+        }
+
+        .dark .categories-page .text-amber-600 {
+          color: #fcd34d !important;
+        }
+
+        .dark .categories-page .bg-purple-50 {
+          background-color: #581c87 !important;
+        }
+
+        .dark .categories-page .text-purple-600 {
+          color: #d8b4fe !important;
+        }
+
+        .dark .categories-page .bg-violet-50 {
+          background-color: #4c1d95 !important;
+        }
+
+        .dark .categories-page .text-violet-600 {
+          color: #c4b5fd !important;
+        }
+
+        .dark .categories-page .bg-red-50 {
+          background-color: #7f1d1d !important;
+        }
+
+        .dark .categories-page .border-red-200 {
+          border-color: #991b1b !important;
+        }
+
+        .dark .categories-page .text-red-700 {
+          color: #fecaca !important;
+        }
+
+        .dark .categories-page .bg-blue-50 {
+          color: #93c5fd;
+        }
+
+        .dark .categories-page .bg-slate-950\\/40 {
+          background-color: rgb(2 6 23 / 75%) !important;
+        }
+
+        .dark .categories-page .border-dashed {
+          border-color: #4b5563 !important;
+        }
+
+        .dark .categories-page .group:hover .group-hover\\:bg-blue-600 {
+          background-color: #2563eb !important;
+        }
+
+        .dark .categories-page .group:hover .group-hover\\:text-white {
+          color: #ffffff !important;
+        }
+
+        .dark .categories-page button:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .dark .categories-page table thead {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .categories-page table tbody tr {
+          border-color: #374151 !important;
+        }
+
+        .dark .categories-page .border-t,
+        .dark .categories-page .border-b {
+          border-color: #374151 !important;
+        }
+      `}</style>
+
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm">
             <Tag className="h-6 w-6" />
           </div>
+
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Categories & Pricing
@@ -271,13 +483,14 @@ export default function Categories() {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={loadData}
+            onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Refresh</span>
           </button>
+
           <button
             onClick={openAddModal}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
@@ -288,23 +501,27 @@ export default function Categories() {
         </div>
       </div>
 
+      {/* Success Notice */}
       {notice && (
         <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-blue-600" />
             <span>{notice}</span>
           </div>
+
           <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-700">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
+      {/* Error */}
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle size={18} className="shrink-0" />
           <span>{error}</span>
-          <button onClick={loadData} className="ml-auto font-semibold underline">
+
+          <button onClick={() => void loadData()} className="ml-auto font-semibold underline">
             Retry
           </button>
         </div>
@@ -321,11 +538,12 @@ export default function Categories() {
               <Layers className="h-5 w-5" />
             </div>
           </div>
+
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight text-slate-900">
               {loading ? '...' : totalCategories}
             </span>
-            <span className="text-xs text-emerald-600 font-medium">
+            <span className="text-xs font-medium text-emerald-600">
               ({activeCategoriesCount} active)
             </span>
           </div>
@@ -340,6 +558,7 @@ export default function Categories() {
               <DollarSign className="h-5 w-5" />
             </div>
           </div>
+
           <div className="mt-3 flex items-baseline gap-1">
             <span className="text-3xl font-bold tracking-tight text-slate-900">
               ₹{loading ? '...' : avgHourlyRate}
@@ -357,6 +576,7 @@ export default function Categories() {
               <Percent className="h-5 w-5" />
             </div>
           </div>
+
           <div className="mt-3 flex items-baseline gap-1">
             <span className="text-3xl font-bold tracking-tight text-slate-900">
               {loading ? '...' : avgCommission}%
@@ -374,6 +594,7 @@ export default function Categories() {
               <Users className="h-5 w-5" />
             </div>
           </div>
+
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight text-slate-900">
               {loading ? '...' : totalHelpers}
@@ -383,10 +604,11 @@ export default function Categories() {
         </div>
       </div>
 
-      {/* Filter / Search Bar */}
+      {/* Search and Filters */}
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-xs">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
           <input
             type="text"
             placeholder="Search categories..."
@@ -414,7 +636,7 @@ export default function Categories() {
             ))}
           </div>
 
-          {/* Sort Menu */}
+          {/* Sort */}
           <div className="relative">
             <select
               value={sortBy}
@@ -426,10 +648,11 @@ export default function Categories() {
               <option value="rate-asc">Lowest Rate</option>
               <option value="commission">Commission</option>
             </select>
+
             <ArrowUpDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           </div>
 
-          {/* Grid / Table Toggle */}
+          {/* Grid / Table View */}
           <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
               onClick={() => setViewMode('grid')}
@@ -442,6 +665,7 @@ export default function Categories() {
             >
               <LayoutGrid className="h-4 w-4" />
             </button>
+
             <button
               onClick={() => setViewMode('table')}
               className={`rounded-lg p-1.5 transition ${
@@ -457,10 +681,10 @@ export default function Categories() {
         </div>
       </div>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-          <RefreshCw size={24} className="mx-auto animate-spin text-blue-600 mb-2" />
+          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" />
           <p className="text-sm font-medium">Loading live categories and pricing...</p>
         </div>
       ) : filteredCategories.length === 0 ? (
@@ -488,30 +712,29 @@ export default function Categories() {
                 <div>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
                         <IconComp className="h-5 w-5" />
                       </div>
+
                       <div>
                         <h3 className="font-bold text-slate-900">{cat.name}</h3>
                         <p className="text-xs text-slate-500">ID: #{cat.id}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => toggleStatus(cat.id)}
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
-                          cat.active
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        {cat.active ? 'Active' : 'Inactive'}
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => void toggleStatus(cat.id)}
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
+                        cat.active
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {cat.active ? 'Active' : 'Inactive'}
+                    </button>
                   </div>
 
-                  <p className="mt-3 text-xs leading-relaxed text-slate-600 line-clamp-2">
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-600">
                     {cat.description || 'No description provided.'}
                   </p>
 
@@ -521,14 +744,17 @@ export default function Categories() {
                       <span className="text-[11px] text-slate-500">Hourly Rate</span>
                       <p className="font-bold text-slate-900">₹{cat.baseHourlyRate}/hr</p>
                     </div>
+
                     <div>
                       <span className="text-[11px] text-slate-500">Commission</span>
                       <p className="font-bold text-blue-700">{cat.commissionPercent}%</p>
                     </div>
+
                     <div>
                       <span className="text-[11px] text-slate-500">Min. Hours</span>
                       <p className="font-medium text-slate-800">{cat.minimumHours} hr(s)</p>
                     </div>
+
                     <div>
                       <span className="text-[11px] text-slate-500">Helper Earns</span>
                       <p className="font-medium text-emerald-700">₹{helperRate}/hr</p>
@@ -536,13 +762,13 @@ export default function Categories() {
                   </div>
                 </div>
 
-                {/* Footer Controls */}
+                {/* Footer */}
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
                   <span>{cat.activeHelpersCount} Helpers registered</span>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => openEditModal(cat)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition"
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
                       title="Edit Category & Pricing"
                     >
                       <Edit2 className="h-4 w-4" />
@@ -578,26 +804,33 @@ export default function Categories() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
+
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filteredCategories.map((cat) => {
                 const helperRate = calcHelperRate(cat.baseHourlyRate, cat.commissionPercent)
+
                 return (
-                  <tr key={cat.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={cat.id} className="transition hover:bg-slate-50/80">
                     <td className="px-5 py-3.5 font-medium text-slate-900">
                       <div>
                         <p>{cat.name}</p>
-                        <p className="text-xs text-slate-400 font-normal">#{cat.id}</p>
+                        <p className="text-xs font-normal text-slate-400">#{cat.id}</p>
                       </div>
                     </td>
+
                     <td className="px-5 py-3.5 font-bold text-slate-900">₹{cat.baseHourlyRate}</td>
+
                     <td className="px-5 py-3.5">{cat.minimumHours} hrs</td>
-                    <td className="px-5 py-3.5 text-blue-700 font-semibold">
+
+                    <td className="px-5 py-3.5 font-semibold text-blue-700">
                       {cat.commissionPercent}%
                     </td>
+
                     <td className="px-5 py-3.5 font-medium text-emerald-700">₹{helperRate}</td>
+
                     <td className="px-5 py-3.5">
                       <button
-                        onClick={() => toggleStatus(cat.id)}
+                        onClick={() => void toggleStatus(cat.id)}
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
                           cat.active
                             ? 'bg-emerald-50 text-emerald-700'
@@ -607,6 +840,7 @@ export default function Categories() {
                         {cat.active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
+
                     <td className="px-5 py-3.5 text-right">
                       <button
                         onClick={() => openEditModal(cat)}
@@ -636,12 +870,13 @@ export default function Categories() {
 
       {/* ADD / EDIT MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <h2 className="text-lg font-bold text-slate-900">
                 {editingCategory ? 'Edit Category & Pricing' : 'Add New Category'}
               </h2>
+
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
@@ -655,6 +890,7 @@ export default function Categories() {
                 <label className="block text-xs font-semibold text-slate-700">
                   Category Name *
                 </label>
+
                 <input
                   type="text"
                   required
@@ -667,6 +903,7 @@ export default function Categories() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Description</label>
+
                 <textarea
                   rows={2}
                   value={formDesc}
@@ -681,6 +918,7 @@ export default function Categories() {
                   <label className="block text-xs font-semibold text-slate-700">
                     Base Rate (₹/hr) *
                   </label>
+
                   <input
                     type="number"
                     min={1}
@@ -690,8 +928,10 @@ export default function Categories() {
                     className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
                   />
                 </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">Min Hours *</label>
+
                   <input
                     type="number"
                     min={0.5}
@@ -702,10 +942,12 @@ export default function Categories() {
                     className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
                   />
                 </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
                     Commission % *
                   </label>
+
                   <input
                     type="number"
                     min={0}
@@ -718,7 +960,7 @@ export default function Categories() {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 flex justify-between">
+              <div className="flex justify-between rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                 <span>Calculated Helper Payout:</span>
                 <span className="font-bold text-emerald-700">
                   ₹{calcHelperRate(formRate, formCommission)} / hr
@@ -733,12 +975,13 @@ export default function Categories() {
                   onChange={(e) => setFormActive(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-blue-600"
                 />
+
                 <label htmlFor="form-active" className="text-xs font-semibold text-slate-700">
                   Active (available for customer booking)
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -747,6 +990,7 @@ export default function Categories() {
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -763,6 +1007,6 @@ export default function Categories() {
           </div>
         </div>
       )}
-    </div>
+    </section>
   )
 }
