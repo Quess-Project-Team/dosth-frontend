@@ -30,12 +30,7 @@ import { ROUTE_PATHS } from './routePaths'
 function RootRedirect() {
   const { isAdminAuthenticated } = useAuthContext()
 
-  return (
-    <Navigate
-      to={isAdminAuthenticated ? ROUTE_PATHS.dashboard : ROUTE_PATHS.login}
-      replace
-    />
-  )
+  return <Navigate to={isAdminAuthenticated ? ROUTE_PATHS.dashboard : ROUTE_PATHS.login} replace />
 }
 
 // Wrap application pages with the dashboard layout and authentication protection.
