@@ -47,11 +47,11 @@ src/
   utils/        Formatting, validation, and token storage
 ```
 
-The application includes the admin login, user-management, dashboard, and KYC
-verification screens. Dashboard, KYC, and user-management routes are available
-without authentication in Vite development mode for preview; production keeps
-these routes protected for admins. Other sidebar entries are placeholders and
-remain disabled.
+The root route (`/`) opens the admin login page when signed out and redirects
+authenticated admins to `/dashboard`. Admin pages, including `/dashboard`, can
+be previewed without authentication in Vite development mode; production keeps
+them protected for admins. Other sidebar entries are placeholders and remain
+disabled.
 
 ## API configuration
 
