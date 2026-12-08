@@ -487,7 +487,10 @@ export default function Customers() {
               </div>
 
               <div>
-                <label htmlFor="edit-customer-phone" className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="edit-customer-phone"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Phone Number
                 </label>
                 <input
