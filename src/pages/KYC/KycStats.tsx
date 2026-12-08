@@ -1,63 +1,68 @@
-import { Users, Clock, CheckCircle2, XCircle } from 'lucide-react'
+import { FileText, Clock, CheckCircle, XCircle } from 'lucide-react'
 
-interface Props {
-  total: number
-  pending: number
-  approved: number
-  rejected: number
-}
+import type { KycStatsProps } from './kyc.types'
 
-export default function KycStats({ total, pending, approved, rejected }: Props) {
+export default function KycStats({ applications }: KycStatsProps) {
+  const total = applications.length
+
+  const pending = applications.filter((item) => item.status === 'PENDING').length
+
+  const approved = applications.filter((item) => item.status === 'APPROVED').length
+
+  const rejected = applications.filter((item) => item.status === 'REJECTED').length
+
   const stats = [
     {
       title: 'Total Applications',
       value: total,
-      icon: Users,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
+      icon: FileText,
+      color: 'text-blue-500',
+      bg: 'bg-blue-100 dark:bg-blue-900/30',
     },
     {
-      title: 'Pending Verification',
+      title: 'Pending',
       value: pending,
       icon: Clock,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
+      color: 'text-yellow-500',
+      bg: 'bg-yellow-100 dark:bg-yellow-900/30',
     },
     {
       title: 'Approved',
       value: approved,
-      icon: CheckCircle2,
-      color: 'text-green-600',
-      bg: 'bg-green-50',
+      icon: CheckCircle,
+      color: 'text-green-500',
+      bg: 'bg-green-100 dark:bg-green-900/30',
     },
     {
       title: 'Rejected',
       value: rejected,
       icon: XCircle,
-      color: 'text-red-600',
-      bg: 'bg-red-50',
+      color: 'text-red-500',
+      bg: 'bg-red-100 dark:bg-red-900/30',
     },
   ]
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-      {stats.map((item) => {
-        const Icon = item.icon
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {stats.map((stat) => {
+        const Icon = stat.icon
 
         return (
           <div
-            key={item.title}
-            className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
+            key={stat.title}
+            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800"
           >
-            <div className="flex justify-between items-center">
+            <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-500">{item.title}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{stat.title}</p>
 
-                <h2 className="text-2xl font-bold text-gray-800 mt-2">{item.value}</h2>
+                <h2 className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
+                  {stat.value}
+                </h2>
               </div>
 
-              <div className={`${item.bg} p-3 rounded-xl`}>
-                <Icon size={23} className={item.color} />
+              <div className={`rounded-lg p-3 ${stat.bg}`}>
+                <Icon className={stat.color} size={23} />
               </div>
             </div>
           </div>

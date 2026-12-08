@@ -5,17 +5,14 @@ interface Props {
 }
 
 export default function KycStatusBadge({ status }: Props) {
-  const styles: Record<KycStatus, string> = {
-    Pending: 'bg-amber-50 text-amber-700 border-amber-200',
-    Approved: 'bg-green-50 text-green-700 border-green-200',
-    Rejected: 'bg-red-50 text-red-700 border-red-200',
+  const styles = {
+    PENDING: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+    APPROVED: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    REJECTED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
   }
 
   return (
-    <span
-      className={`inline-flex items-center px-3 py-1 rounded-full border text-xs font-semibold ${styles[status]}`}
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-current mr-2" />
+    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${styles[status]}`}>
       {status}
     </span>
   )

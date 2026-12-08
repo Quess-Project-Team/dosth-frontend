@@ -174,6 +174,7 @@ export default function Users() {
   const activeUsers = users.filter((user) => user.status === 'ACTIVE').length
   const customerUsers = users.filter((user) => user.role === 'CUSTOMER').length
   const helperUsers = users.filter((user) => user.role === 'HELPER').length
+
   const metrics: {
     label: string
     value: number
@@ -207,7 +208,8 @@ export default function Users() {
   ]
 
   return (
-    <section className="space-y-5">
+    <section className="user-management-page space-y-5">
+      {/* Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600">
@@ -232,6 +234,7 @@ export default function Users() {
         </button>
       </header>
 
+      {/* Error Message */}
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
           <AlertCircle size={18} className="shrink-0" />
@@ -246,6 +249,7 @@ export default function Users() {
         </div>
       )}
 
+      {/* Statistics Cards */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <article
@@ -270,7 +274,9 @@ export default function Users() {
         ))}
       </div>
 
+      {/* User Table Container */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {/* Search and Filters */}
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-xs">
             <input
@@ -282,6 +288,7 @@ export default function Users() {
               value={query}
             />
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="user-role-filter">
               Filter by role
@@ -307,6 +314,7 @@ export default function Users() {
               <option value="HELPER">Helper</option>
               <option value="ADMIN">Admin</option>
             </select>
+
             <label className="sr-only" htmlFor="user-status-filter">
               Filter by status
             </label>
@@ -328,6 +336,7 @@ export default function Users() {
           </div>
         </div>
 
+        {/* User Table */}
         <div className="scrollbar-hidden overflow-x-auto">
           <table className="w-full min-w-225 text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -355,6 +364,7 @@ export default function Users() {
                 </th>
               </tr>
             </thead>
+
             <tbody className="divide-y divide-slate-100">
               {loading && users.length === 0 ? (
                 <tr>
@@ -393,7 +403,9 @@ export default function Users() {
                         </div>
                       </div>
                     </td>
+
                     <td className="px-4 py-3.5 text-slate-600">{user.phone}</td>
+
                     <td className="px-4 py-3.5">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -407,8 +419,10 @@ export default function Users() {
                         {roleLabel(user.role)}
                       </span>
                     </td>
+
                     <td className="px-4 py-3.5 text-slate-600">{user.joinedAt}</td>
                     <td className="px-4 py-3.5 text-slate-600">{user.lastActive}</td>
+
                     <td className="px-4 py-3.5">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -420,6 +434,7 @@ export default function Users() {
                         {user.status === 'ACTIVE' ? 'Active' : 'Suspended'}
                       </span>
                     </td>
+
                     <td className="px-4 py-3.5">
                       <div className="flex justify-end gap-2">
                         {user.role === 'CUSTOMER' && (
@@ -430,6 +445,7 @@ export default function Users() {
                             Manage <ExternalLink className="h-3 w-3" />
                           </Link>
                         )}
+
                         {user.role === 'HELPER' && (
                           <Link
                             to="/helpers"
@@ -438,6 +454,7 @@ export default function Users() {
                             Manage <ExternalLink className="h-3 w-3" />
                           </Link>
                         )}
+
                         {user.role === 'ADMIN' && (
                           <Link
                             to="/settings"
@@ -455,6 +472,149 @@ export default function Users() {
           </table>
         </div>
       </div>
+
+      {/* Dark Theme Styles - controlled by Settings */}
+      <style>{`
+        .dark .user-management-page {
+          color: #f9fafb;
+        }
+
+        /* Main cards and table container */
+        .dark .user-management-page .bg-white {
+          background-color: #111827 !important;
+          color: #f9fafb !important;
+        }
+
+        /* Light backgrounds */
+        .dark .user-management-page .bg-slate-50,
+        .dark .user-management-page .bg-slate-100 {
+          background-color: #1f2937 !important;
+        }
+
+        /* Main text */
+        .dark .user-management-page .text-slate-900 {
+          color: #f9fafb !important;
+        }
+
+        .dark .user-management-page .text-slate-700,
+        .dark .user-management-page .text-slate-600 {
+          color: #d1d5db !important;
+        }
+
+        .dark .user-management-page .text-slate-500,
+        .dark .user-management-page .text-slate-400 {
+          color: #9ca3af !important;
+        }
+
+        /* Borders */
+        .dark .user-management-page .border-slate-200,
+        .dark .user-management-page .border-slate-300,
+        .dark .user-management-page .border-slate-100 {
+          border-color: #374151 !important;
+        }
+
+        .dark .user-management-page .divide-slate-100 > :not(:first-child) {
+          border-color: #374151 !important;
+        }
+
+        /* Search input and filters */
+        .dark .user-management-page input,
+        .dark .user-management-page select {
+          background-color: #1f2937 !important;
+          color: #f9fafb !important;
+          border-color: #4b5563 !important;
+        }
+
+        .dark .user-management-page input::placeholder {
+          color: #9ca3af !important;
+        }
+
+        .dark .user-management-page option {
+          background-color: #1f2937;
+          color: #f9fafb;
+        }
+
+        /* Table header */
+        .dark .user-management-page thead,
+        .dark .user-management-page thead tr {
+          background-color: #1f2937 !important;
+          color: #d1d5db !important;
+        }
+
+        /* Table rows */
+        .dark .user-management-page tbody tr {
+          background-color: #111827;
+          border-color: #374151 !important;
+        }
+
+        .dark .user-management-page tbody tr:hover {
+          background-color: #1f2937 !important;
+        }
+
+        /* Metric icon backgrounds */
+        .dark .user-management-page .bg-blue-50,
+        .dark .user-management-page .bg-blue-100 {
+          background-color: #1e3a8a !important;
+        }
+
+        .dark .user-management-page .text-blue-600,
+        .dark .user-management-page .text-blue-700 {
+          color: #bfdbfe !important;
+        }
+
+        .dark .user-management-page .bg-violet-50 {
+          background-color: #4c1d95 !important;
+        }
+
+        .dark .user-management-page .text-violet-600,
+        .dark .user-management-page .text-violet-700 {
+          color: #ddd6fe !important;
+        }
+
+        .dark .user-management-page .bg-emerald-50 {
+          background-color: #064e3b !important;
+        }
+
+        .dark .user-management-page .text-emerald-600,
+        .dark .user-management-page .text-emerald-700 {
+          color: #a7f3d0 !important;
+        }
+
+        .dark .user-management-page .bg-amber-50 {
+          background-color: #78350f !important;
+        }
+
+        .dark .user-management-page .text-amber-600 {
+          color: #fde68a !important;
+        }
+
+        /* Error message */
+        .dark .user-management-page .bg-rose-50 {
+          background-color: #4c0519 !important;
+        }
+
+        .dark .user-management-page .border-rose-200 {
+          border-color: #881337 !important;
+        }
+
+        .dark .user-management-page .text-rose-700 {
+          color: #fecdd3 !important;
+        }
+
+        /* Hover effects */
+        .dark .user-management-page .hover\\:bg-slate-50\\/70:hover,
+        .dark .user-management-page .hover\\:bg-slate-50:hover {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .user-management-page .hover\\:text-blue-900:hover {
+          color: #93c5fd !important;
+        }
+
+        .dark .user-management-page .hover\\:text-violet-900:hover {
+          color: #c4b5fd !important;
+        }
+      `}</style>
     </section>
   )
 }

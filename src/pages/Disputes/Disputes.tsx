@@ -233,7 +233,7 @@ export default function Disputes() {
   const resolvedCount = allDisputes.filter((dispute) => dispute.status === 'RESOLVED').length
 
   return (
-    <div className="min-h-full space-y-6 bg-slate-50 p-4 md:p-6">
+    <div className="disputes-page min-h-full space-y-6 bg-slate-50 p-4 text-slate-900 md:p-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
@@ -268,7 +268,6 @@ export default function Disputes() {
           className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800"
         >
           <span>{notice}</span>
-
           <button
             type="button"
             onClick={() => setNotice(null)}
@@ -280,6 +279,7 @@ export default function Disputes() {
         </div>
       )}
 
+      {/* Error */}
       {error && (
         <div
           role="alert"
@@ -288,7 +288,6 @@ export default function Disputes() {
           <AlertCircle size={18} className="shrink-0" />
 
           <span>{error}</span>
-
           <button
             type="button"
             onClick={() => void fetchDisputeList()}
@@ -382,80 +381,73 @@ export default function Disputes() {
           <p className="text-sm font-medium">No dispute tickets match current criteria.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-              <tr>
-                <th className="px-5 py-3.5">Dispute ID</th>
-                <th className="px-5 py-3.5">Booking ID</th>
-                <th className="px-5 py-3.5">Service</th>
-                <th className="px-5 py-3.5">Raised By</th>
-                <th className="px-5 py-3.5">Reason Summary</th>
-                <th className="px-5 py-3.5">Created</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Action</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              {filtered.map((dispute) => (
-                <tr key={dispute.id} className="transition hover:bg-slate-50/80">
-                  <td className="px-5 py-3.5 font-bold text-slate-900">#{dispute.id}</td>
-
-                  <td className="px-5 py-3.5 font-mono text-xs">#{dispute.bookingId}</td>
-
-                  <td className="px-5 py-3.5 text-xs text-slate-600">
-                    {dispute.categoryName || 'General'}
-                  </td>
-
-                  <td className="px-5 py-3.5">
-                    <p className="font-medium text-slate-900">
-                      {dispute.raisedBy?.fullName || 'User'}
-                    </p>
-
-                    <span className="text-[10px] font-bold uppercase text-slate-400">
-                      {dispute.raisedBy?.role || 'Unknown'}
-                    </span>
-                  </td>
-
-                  <td className="max-w-xs truncate px-5 py-3.5 text-xs text-slate-600">
-                    {dispute.reasonSummary || 'No details specified.'}
-                  </td>
-
-                  <td className="px-5 py-3.5 text-xs text-slate-500">
-                    {new Date(dispute.createdAt).toLocaleDateString('en-IN')}
-                  </td>
-
-                  <td className="px-5 py-3.5">
-                    <span
-                      className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getStatusBadge(dispute.status)}`}
-                    >
-                      {formatStatus(dispute.status)}
-                    </span>
-                  </td>
-
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => void openDetail(dispute.id)}
-                      className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                      title="Inspect and resolve"
-                      aria-label={`View dispute ${dispute.id}`}
-                    >
-                      <Eye size={16} />
-                    </button>
-                  </td>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th className="px-5 py-3.5">Dispute ID</th>
+                  <th className="px-5 py-3.5">Booking ID</th>
+                  <th className="px-5 py-3.5">Service</th>
+                  <th className="px-5 py-3.5">Raised By</th>
+                  <th className="px-5 py-3.5">Reason Summary</th>
+                  <th className="px-5 py-3.5">Created</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                {filtered.map((dispute) => (
+                  <tr key={dispute.id} className="transition hover:bg-slate-50/80">
+                    <td className="px-5 py-3.5 font-bold text-slate-900">#{dispute.id}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs">#{dispute.bookingId}</td>
+                    <td className="px-5 py-3.5 text-xs text-slate-600">
+                      {dispute.categoryName || 'General'}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-slate-900">
+                        {dispute.raisedBy?.fullName || 'User'}
+                      </p>
+                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                        {dispute.raisedBy?.role || 'Unknown'}
+                      </span>
+                    </td>
+                    <td className="max-w-xs truncate px-5 py-3.5 text-xs text-slate-600">
+                      {dispute.reasonSummary || 'No details specified.'}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-500">
+                      {new Date(dispute.createdAt).toLocaleDateString('en-IN')}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getStatusBadge(dispute.status)}`}
+                      >
+                        {formatStatus(dispute.status)}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => void openDetail(dispute.id)}
+                        className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                        title="Inspect and resolve"
+                        aria-label={`View dispute ${dispute.id}`}
+                      >
+                        <Eye size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Dispute Detail and Resolution Modal */}
       {selectedId !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+          <div className="dispute-modal max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <h2 className="text-lg font-bold text-slate-900">Dispute #{selectedId} Details</h2>
@@ -492,7 +484,7 @@ export default function Disputes() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 border-t pt-2 text-xs text-slate-600">
+                  <div className="grid grid-cols-1 gap-2 border-t border-slate-200 pt-2 text-xs text-slate-600 sm:grid-cols-2">
                     <p>
                       <strong>Booking:</strong> #{detail.dispute.bookingId}
                     </p>
@@ -515,18 +507,16 @@ export default function Disputes() {
                     )}
                   </div>
 
-                  <div className="border-t pt-2">
+                  <div className="border-t border-slate-200 pt-2">
                     <p className="text-xs font-bold text-slate-700">Reason / Complaint:</p>
-
                     <p className="mt-1 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800">
                       {detail.dispute.reason}
                     </p>
                   </div>
 
                   {detail.dispute.resolution && (
-                    <div className="border-t pt-2">
+                    <div className="border-t border-slate-200 pt-2">
                       <p className="text-xs font-bold text-green-700">Resolution Recorded:</p>
-
                       <p className="mt-1 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800">
                         {detail.dispute.resolution}
                       </p>
@@ -632,6 +622,192 @@ export default function Disputes() {
           </div>
         </div>
       )}
+
+      {/* Global Dark Theme Support */}
+      <style>{`
+        .dark .disputes-page {
+          background-color: #111827 !important;
+          color: #f9fafb !important;
+        }
+
+        .dark .disputes-page .bg-white {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .disputes-page .bg-slate-50 {
+          background-color: #111827 !important;
+        }
+
+        .dark .disputes-page .bg-slate-100 {
+          background-color: #374151 !important;
+        }
+
+        .dark .disputes-page .text-slate-900 {
+          color: #f9fafb !important;
+        }
+
+        .dark .disputes-page .text-slate-800,
+        .dark .disputes-page .text-slate-700 {
+          color: #e5e7eb !important;
+        }
+
+        .dark .disputes-page .text-slate-600,
+        .dark .disputes-page .text-slate-500 {
+          color: #d1d5db !important;
+        }
+
+        .dark .disputes-page .text-slate-400 {
+          color: #9ca3af !important;
+        }
+
+        .dark .disputes-page [class*="border-slate-"] {
+          border-color: #374151 !important;
+        }
+
+        .dark .disputes-page .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+          border-color: #374151 !important;
+        }
+
+        .dark .disputes-page thead {
+          background-color: #1f2937 !important;
+          color: #d1d5db !important;
+        }
+
+        .dark .disputes-page tbody {
+          color: #e5e7eb !important;
+        }
+
+        .dark .disputes-page tbody tr:hover {
+          background-color: #374151 !important;
+        }
+
+        .dark .disputes-page input,
+        .dark .disputes-page select,
+        .dark .disputes-page textarea {
+          background-color: #111827 !important;
+          color: #f9fafb !important;
+          border-color: #4b5563 !important;
+        }
+
+        .dark .disputes-page input::placeholder,
+        .dark .disputes-page textarea::placeholder {
+          color: #9ca3af !important;
+        }
+
+        .dark .disputes-page option {
+          background-color: #1f2937;
+          color: #f9fafb;
+        }
+
+        .dark .disputes-page .bg-white.text-slate-900 {
+          background-color: #374151 !important;
+          color: #f9fafb !important;
+        }
+
+        /* Amber */
+        .dark .disputes-page .bg-amber-50\\/50,
+        .dark .disputes-page .bg-amber-50\\/40 {
+          background-color: #422006 !important;
+        }
+
+        .dark .disputes-page .bg-amber-100 {
+          background-color: #78350f !important;
+        }
+
+        .dark .disputes-page .text-amber-900,
+        .dark .disputes-page .text-amber-800,
+        .dark .disputes-page .text-amber-700 {
+          color: #fde68a !important;
+        }
+
+        .dark .disputes-page .border-amber-200 {
+          border-color: #92400e !important;
+        }
+
+        /* Blue */
+        .dark .disputes-page .bg-blue-50,
+        .dark .disputes-page .bg-blue-50\\/50 {
+          background-color: #172554 !important;
+        }
+
+        .dark .disputes-page .bg-blue-100 {
+          background-color: #1e3a8a !important;
+        }
+
+        .dark .disputes-page .text-blue-800,
+        .dark .disputes-page .text-blue-700 {
+          color: #bfdbfe !important;
+        }
+
+        .dark .disputes-page .text-blue-500 {
+          color: #93c5fd !important;
+        }
+
+        .dark .disputes-page .border-blue-200 {
+          border-color: #1e40af !important;
+        }
+
+        /* Green */
+        .dark .disputes-page .bg-green-100,
+        .dark .disputes-page .bg-emerald-50\\/50 {
+          background-color: #064e3b !important;
+        }
+
+        .dark .disputes-page .text-green-800,
+        .dark .disputes-page .text-green-700,
+        .dark .disputes-page .text-emerald-800,
+        .dark .disputes-page .text-emerald-700 {
+          color: #a7f3d0 !important;
+        }
+
+        .dark .disputes-page .border-green-200,
+        .dark .disputes-page .border-emerald-200 {
+          border-color: #065f46 !important;
+        }
+
+        /* Rose */
+        .dark .disputes-page .bg-rose-100 {
+          background-color: #881337 !important;
+        }
+
+        .dark .disputes-page .text-rose-800 {
+          color: #fecdd3 !important;
+        }
+
+        .dark .disputes-page .border-rose-200 {
+          border-color: #9f1239 !important;
+        }
+
+        /* Error */
+        .dark .disputes-page .bg-red-50 {
+          background-color: #450a0a !important;
+        }
+
+        .dark .disputes-page .text-red-700 {
+          color: #fecaca !important;
+        }
+
+        .dark .disputes-page .border-red-200 {
+          border-color: #991b1b !important;
+        }
+
+        /* Modal */
+        .dark .disputes-page .dispute-modal {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .disputes-page .dispute-modal .bg-slate-50 {
+          background-color: #111827 !important;
+        }
+
+        .dark .disputes-page .dispute-modal .bg-white {
+          background-color: #111827 !important;
+        }
+
+        .dark .disputes-page button:not(:disabled) {
+          transition: background-color 0.2s ease;
+        }
+      `}</style>
     </div>
   )
 }

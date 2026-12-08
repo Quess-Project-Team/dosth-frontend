@@ -182,7 +182,6 @@ export default function Customers() {
           nextStatus === 'BLOCKED' ? 'blocked' : 'unblocked'
         } successfully.`,
       )
-
       // Reload the list and summary so the counts remain accurate.
       void loadData()
     } catch (err) {
@@ -270,7 +269,7 @@ export default function Customers() {
   }
 
   return (
-    <section className="space-y-5">
+    <section className="customer-management-page space-y-5">
       {/* Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -868,6 +867,145 @@ export default function Customers() {
           </div>
         </div>
       )}
+
+      {/* Theme styles: follow the global Settings theme */}
+      <style>{`
+        .dark .customer-management-page {
+          color: #f9fafb;
+        }
+
+        .dark .customer-management-page .bg-white {
+          background-color: #111827 !important;
+          color: #f9fafb !important;
+        }
+
+        .dark .customer-management-page .bg-slate-50 {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .customer-management-page .bg-slate-100 {
+          background-color: #374151 !important;
+        }
+
+        .dark .customer-management-page .text-slate-900,
+        .dark .customer-management-page .text-slate-800 {
+          color: #f9fafb !important;
+        }
+
+        .dark .customer-management-page .text-slate-700,
+        .dark .customer-management-page .text-slate-600 {
+          color: #d1d5db !important;
+        }
+
+        .dark .customer-management-page .text-slate-500,
+        .dark .customer-management-page .text-slate-400 {
+          color: #9ca3af !important;
+        }
+
+        .dark .customer-management-page .border-slate-100,
+        .dark .customer-management-page .border-slate-200,
+        .dark .customer-management-page .border-slate-300 {
+          border-color: #374151 !important;
+        }
+
+        .dark .customer-management-page input,
+        .dark .customer-management-page select {
+          background-color: #1f2937 !important;
+          color: #f9fafb !important;
+          border-color: #4b5563 !important;
+        }
+
+        .dark .customer-management-page input::placeholder {
+          color: #9ca3af !important;
+        }
+
+        .dark .customer-management-page option {
+          background-color: #1f2937;
+          color: #f9fafb;
+        }
+
+        .dark .customer-management-page thead,
+        .dark .customer-management-page thead tr {
+          background-color: #1f2937 !important;
+          color: #d1d5db !important;
+        }
+
+        .dark .customer-management-page tbody tr {
+          border-color: #374151 !important;
+        }
+
+        .dark .customer-management-page tbody tr:hover {
+          background-color: #1f2937 !important;
+        }
+
+        .dark .customer-management-page .divide-slate-100 > :not(:first-child) {
+          border-color: #374151 !important;
+        }
+
+        /* Active status */
+        .dark .customer-management-page .bg-emerald-50 {
+          background-color: #064e3b !important;
+        }
+
+        .dark .customer-management-page .text-emerald-700 {
+          color: #a7f3d0 !important;
+        }
+
+        /* Blocked status */
+        .dark .customer-management-page .bg-rose-50 {
+          background-color: #4c0519 !important;
+        }
+
+        .dark .customer-management-page .text-rose-700,
+        .dark .customer-management-page .text-rose-800 {
+          color: #fecdd3 !important;
+        }
+
+        /* Error message */
+        .dark .customer-management-page .border-rose-200 {
+          border-color: #881337 !important;
+        }
+
+        /* Success notification */
+        .dark .customer-management-page .bg-emerald-50 {
+          background-color: #064e3b !important;
+        }
+
+        .dark .customer-management-page .border-emerald-100 {
+          border-color: #065f46 !important;
+        }
+
+        .dark .customer-management-page .text-emerald-800 {
+          color: #a7f3d0 !important;
+        }
+
+        /* Information notice */
+        .dark .customer-management-page .bg-blue-50 {
+          background-color: #172554 !important;
+        }
+
+        .dark .customer-management-page .text-blue-700 {
+          color: #bfdbfe !important;
+        }
+
+        .dark .customer-management-page .border-blue-200 {
+          border-color: #1d4ed8 !important;
+        }
+
+        /* Modal separators and close button hover */
+        .dark .customer-management-page .hover\\:bg-slate-100:hover {
+          background-color: #374151 !important;
+        }
+
+        .dark .customer-management-page .hover\\:bg-slate-50:hover {
+          background-color: #374151 !important;
+        }
+
+        /* Modal overlay */
+        .dark .customer-management-page .bg-slate-900\\/50 {
+          background-color: rgb(0 0 0 / 70%) !important;
+        }
+      `}</style>
     </section>
   )
 }
