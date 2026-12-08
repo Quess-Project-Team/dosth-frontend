@@ -89,11 +89,14 @@ function getRedirectPath(state: unknown): string {
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (
-    !axios.isAxiosError<{
-      message?: string
-      error?: string
-      detail?: string
-    }>(error)
+    !axios.isAxiosError<
+      | string
+      | {
+          message?: string
+          error?: string
+          detail?: string
+        }
+    >(error)
   ) {
     return error instanceof Error ? error.message : fallback
   }
@@ -110,8 +113,11 @@ function getErrorMessage(error: unknown, fallback: string): string {
       : 'Too many sign-in attempts. Please wait before trying again.'
   }
 
+  const data = error.response.data
   const message =
-    error.response.data?.message ?? error.response.data?.error ?? error.response.data?.detail
+    typeof data === 'string'
+      ? data.trim() || undefined
+      : (data?.message ?? data?.error ?? data?.detail)
 
   if (message) return message
 
@@ -120,7 +126,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
   }
 
   if (error.response.status === 403) {
-    return 'This administrator account is not permitted to sign in.'
+    return 'This account is not authorized for admin sign-in. Ask your backend administrator to enable the account and assign the ADMIN role.'
   }
 
   if (error.response.status === 404) {

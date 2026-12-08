@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+
+import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Customer, CustomerStatus, CustomerSummary } from '../../types/customer.types'
+import type {
+  Customer,
+  CustomerStatus,
+  CustomerSummary,
+} from '../../types/customer.types'
 import {
   blockCustomer,
   fetchCustomer,
-  fetchCustomers,
+  fetchCustomerPage,
   fetchCustomerSummary,
   getCustomerErrorMessage,
   unblockCustomer,
@@ -13,135 +18,234 @@ import {
 
 type CustomerStatusFilter = 'ALL' | CustomerStatus
 
+const CUSTOMER_PAGE_SIZE = 20
+
 const statusClassNames: Record<CustomerStatus, string> = {
   ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   BLOCKED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
 }
 
+/**
+ * Checks whether the backend returned the duplicate-email error.
+ * Supports common API response formats without requiring an Axios import.
+ */
+function isDuplicateEmailError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false
+
+  const error = err as {
+    response?: {
+      status?: number
+      data?: Record<string, unknown>
+    }
+  }
+
+  const response = error.response
+  const data = response?.data
+
+  if (response?.status !== 409 || !data) return false
+
+  const nestedError =
+    data.error && typeof data.error === 'object'
+      ? (data.error as Record<string, unknown>)
+      : undefined
+
+  const code =
+    data.code ??
+    data.errorCode ??
+    data.error_code ??
+    nestedError?.code ??
+    nestedError?.errorCode
+
+  return code === 'EMAIL_ALREADY_REGISTERED'
+}
+
 export default function Customers() {
   const [customers, setCustomers] = useState<Customer[]>([])
+
   const [summary, setSummary] = useState<CustomerSummary>({
     totalCustomers: 0,
     activeCustomers: 0,
     blockedCustomers: 0,
   })
+
+  // Pagination
+  const [page, setPage] = useState(0)
+  const [totalElements, setTotalElements] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
+
+  // Page loading and filtering
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<CustomerStatusFilter>('ALL')
+  const [statusFilter, setStatusFilter] =
+    useState<CustomerStatusFilter>('ALL')
   const [notice, setNotice] = useState('')
 
-  // Modals state
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string | number | null>(null)
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
+  // Customer details modal
+  const [selectedCustomerId, setSelectedCustomerId] =
+    useState<string | number | null>(null)
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<Customer | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
 
-  // Edit modal state
+  // Edit customer modal
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null)
-  const [editForm, setEditForm] = useState({ fullName: '', email: '', phone: '' })
+  const [editForm, setEditForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+  })
   const [editSubmitting, setEditSubmitting] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
 
-  // Add modal state
+  // Add customer notice modal
   const [showAddModal, setShowAddModal] = useState(false)
 
-  // Load Customers (API068) & Summary (API069)
+  // The list response controls table rows and pagination; summary only feeds the cards.
   const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
+
     try {
       const [list, sum] = await Promise.all([
-        fetchCustomers({ search, status: statusFilter }),
+        fetchCustomerPage({
+          page,
+          size: CUSTOMER_PAGE_SIZE,
+          search,
+          status: statusFilter,
+        }),
         fetchCustomerSummary(),
       ])
-      setCustomers(list)
+
+      setCustomers(list.customers)
+      setTotalElements(list.totalElements)
+      setTotalPages(list.totalPages)
       setSummary(sum)
+
+      if (list.page !== page) {
+        setPage(list.page)
+      }
+
+      // If the current page no longer exists, return to the last valid page.
+      if (list.totalPages > 0 && page >= list.totalPages) {
+        setPage(list.totalPages - 1)
+      } else if (list.totalPages === 0 && page !== 0) {
+        setPage(0)
+      }
     } catch (err) {
       setError(getCustomerErrorMessage(err))
     } finally {
       setLoading(false)
     }
-  }, [search, statusFilter])
+  }, [page, search, statusFilter])
 
   useEffect(() => {
     void loadData()
   }, [loadData])
 
-  // Fetch individual details (API070) when viewing customer
+  // Calculate visible customer range.
+  const firstVisibleCustomer =
+    totalElements === 0 ? 0 : page * CUSTOMER_PAGE_SIZE + 1
+
+  const lastVisibleCustomer = Math.min(
+    (page + 1) * CUSTOMER_PAGE_SIZE,
+    totalElements,
+  )
+
+  // View customer details.
   const handleOpenDetails = async (customer: Customer) => {
     setSelectedCustomer(customer)
     setSelectedCustomerId(customer.id)
     setDetailLoading(true)
+
     try {
-      const fresh = await fetchCustomer(customer.id)
-      setSelectedCustomer(fresh)
+      const freshCustomer = await fetchCustomer(customer.id)
+      setSelectedCustomer(freshCustomer)
     } catch {
-      // Keep cached customer if detail fetch fails
+      // Keep the existing customer information if the request fails.
     } finally {
       setDetailLoading(false)
     }
   }
 
-  // Filter customers in-memory as well for responsive typing
-  const filteredCustomers = useMemo(() => {
-    const query = search.trim().toLowerCase()
-    return customers.filter((customer) => {
-      const matchesSearch =
-        !query ||
-        customer.fullName.toLowerCase().includes(query) ||
-        customer.email.toLowerCase().includes(query) ||
-        customer.phone.toLowerCase().includes(query)
-
-      const matchesStatus = statusFilter === 'ALL' || customer.status === statusFilter
-      return matchesSearch && matchesStatus
-    })
-  }, [customers, search, statusFilter])
-
-  // Toggle status: API073 (Block) / API074 (Unblock) / API072 (Status)
+  // Block or unblock customer.
   async function toggleCustomerStatus(customer: Customer) {
-    const nextStatus = customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
-    const action = nextStatus === 'BLOCKED' ? 'block' : 'unblock'
+    const nextStatus =
+      customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
 
-    const confirmed = window.confirm(`Are you sure you want to ${action} ${customer.fullName}?`)
+    const action =
+      nextStatus === 'BLOCKED' ? 'block' : 'unblock'
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${action} ${customer.fullName}?`,
+    )
+
     if (!confirmed) return
 
     try {
-      let updated: Customer
-      if (nextStatus === 'BLOCKED') {
-        updated = await blockCustomer(customer.id)
-      } else {
-        updated = await unblockCustomer(customer.id)
-      }
+      const updated =
+        nextStatus === 'BLOCKED'
+          ? await blockCustomer(customer.id)
+          : await unblockCustomer(customer.id)
 
-      setCustomers((prev) => prev.map((c) => (String(c.id) === String(customer.id) ? updated : c)))
-      if (selectedCustomer && String(selectedCustomer.id) === String(customer.id)) {
+      setCustomers((previous) =>
+        previous.map((item) =>
+          String(item.id) === String(customer.id) ? updated : item,
+        ),
+      )
+
+      if (
+        selectedCustomer &&
+        String(selectedCustomer.id) === String(customer.id)
+      ) {
         setSelectedCustomer(updated)
       }
+
       setNotice(
-        `${customer.fullName} has been ${nextStatus === 'BLOCKED' ? 'blocked' : 'unblocked'} successfully.`,
+        `${customer.fullName} has been ${
+          nextStatus === 'BLOCKED' ? 'blocked' : 'unblocked'
+        } successfully.`,
       )
-      // Refresh summary
-      void fetchCustomerSummary().then(setSummary)
+
+      // Reload the list and summary so the counts remain accurate.
+      void loadData()
     } catch (err) {
       setNotice(getCustomerErrorMessage(err))
     }
   }
 
-  // Edit Customer Profile (API071)
+  // Open edit modal.
   function handleOpenEdit(customer: Customer) {
     setEditCustomer(customer)
+
     setEditForm({
       fullName: customer.fullName,
       email: customer.email,
       phone: customer.phone,
     })
+
     setEditError(null)
+    setEmailError(null)
   }
 
-  async function handleSaveEdit(e: FormEvent) {
-    e.preventDefault()
-    if (!editCustomer) return
+  // Close edit modal.
+  function handleCloseEdit() {
+    if (editSubmitting) return
+
+    setEditCustomer(null)
     setEditError(null)
+    setEmailError(null)
+  }
+
+  // Save edited customer.
+  async function handleSaveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (!editCustomer) return
+
+    setEditError(null)
+    setEmailError(null)
 
     const trimmedName = editForm.fullName.trim()
     const trimmedEmail = editForm.email.trim().toLowerCase()
@@ -153,6 +257,7 @@ export default function Customers() {
     }
 
     setEditSubmitting(true)
+
     try {
       const updated = await updateCustomer(editCustomer.id, {
         full_name: trimmedName,
@@ -160,17 +265,37 @@ export default function Customers() {
         phone: trimmedPhone,
       })
 
-      setCustomers((prev) =>
-        prev.map((c) => (String(c.id) === String(editCustomer.id) ? updated : c)),
+      setCustomers((previous) =>
+        previous.map((customer) =>
+          String(customer.id) === String(editCustomer.id)
+            ? updated
+            : customer,
+        ),
       )
-      if (selectedCustomer && String(selectedCustomer.id) === String(editCustomer.id)) {
+
+      if (
+        selectedCustomer &&
+        String(selectedCustomer.id) === String(editCustomer.id)
+      ) {
         setSelectedCustomer(updated)
       }
 
       setEditCustomer(null)
-      setNotice(`${updated.fullName}'s profile updated successfully.`)
+      setEmailError(null)
+      setEditError(null)
+
+      setNotice(
+        `${updated.fullName}'s profile updated successfully.`,
+      )
+
+      void loadData()
     } catch (err) {
-      setEditError(getCustomerErrorMessage(err))
+      // Special handling for duplicate email.
+      if (isDuplicateEmailError(err)) {
+        setEmailError('Email address is already registered')
+      } else {
+        setEditError(getCustomerErrorMessage(err))
+      }
     } finally {
       setEditSubmitting(false)
     }
@@ -198,6 +323,7 @@ export default function Customers() {
           >
             Refresh
           </button>
+
           <button
             type="button"
             onClick={() => {
@@ -226,23 +352,22 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Customer Statistics (API069) */}
+      {/* Customer Statistics */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           {
             label: 'Total customers',
-            value: summary.totalCustomers || customers.length,
+            value: summary.totalCustomers,
             tone: 'text-slate-900',
           },
           {
             label: 'Active customers',
-            value: summary.activeCustomers || customers.filter((c) => c.status === 'ACTIVE').length,
+            value: summary.activeCustomers,
             tone: 'text-emerald-700',
           },
           {
             label: 'Blocked customers',
-            value:
-              summary.blockedCustomers || customers.filter((c) => c.status === 'BLOCKED').length,
+            value: summary.blockedCustomers,
             tone: 'text-rose-700',
           },
         ].map((metric) => (
@@ -251,24 +376,27 @@ export default function Customers() {
             key={metric.label}
           >
             <p className="text-sm text-slate-500">{metric.label}</p>
-            <p className={`mt-2 text-2xl font-semibold tracking-tight ${metric.tone}`}>
+            <p
+              className={`mt-2 text-2xl font-semibold tracking-tight ${metric.tone}`}
+            >
               {metric.value}
             </p>
           </article>
         ))}
       </div>
 
-      {/* Customer Table Container */}
+      {/* Customer Table */}
       <section
         aria-label="Customer list"
         className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
       >
-        {/* Table Header and Search */}
+        {/* Table Header and Filters */}
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-semibold text-slate-900">Customers</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Showing {filteredCustomers.length} of {customers.length} customers
+              Showing {firstVisibleCustomer}–{lastVisibleCustomer} of{' '}
+              {totalElements} customers
             </p>
           </div>
 
@@ -276,23 +404,33 @@ export default function Customers() {
             <label className="sr-only" htmlFor="customer-search">
               Search customers
             </label>
+
             <input
-              className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-64"
               id="customer-search"
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search name, email or phone"
               type="search"
               value={search}
+              placeholder="Search name, email or phone"
+              onChange={(event) => {
+                setPage(0)
+                setSearch(event.target.value)
+              }}
+              className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-64"
             />
 
             <label className="sr-only" htmlFor="customer-status">
               Filter by customer status
             </label>
+
             <select
-              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="customer-status"
-              onChange={(event) => setStatusFilter(event.target.value as CustomerStatusFilter)}
               value={statusFilter}
+              onChange={(event) => {
+                setPage(0)
+                setStatusFilter(
+                  event.target.value as CustomerStatusFilter,
+                )
+              }}
+              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
             >
               <option value="ALL">All statuses</option>
               <option value="ACTIVE">Active</option>
@@ -308,6 +446,7 @@ export default function Customers() {
             className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-sm text-emerald-800"
           >
             <p>{notice}</p>
+
             <button
               type="button"
               onClick={() => setNotice('')}
@@ -323,18 +462,34 @@ export default function Customers() {
           <table className="w-full table-fixed text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="w-1/2 px-3 py-3 sm:px-4 md:w-[30%] lg:w-[26%]" scope="col">
+                <th
+                  className="w-1/2 px-3 py-3 sm:px-4 md:w-[30%] lg:w-[26%]"
+                  scope="col"
+                >
                   Customer
                 </th>
-                <th className="hidden px-4 py-3 md:table-cell md:w-[28%] lg:w-[25%]" scope="col">
+
+                <th
+                  className="hidden px-4 py-3 md:table-cell md:w-[28%] lg:w-[25%]"
+                  scope="col"
+                >
                   Contact
                 </th>
-                <th className="hidden px-4 py-3 lg:table-cell lg:w-[18%]" scope="col">
+
+                <th
+                  className="hidden px-4 py-3 lg:table-cell lg:w-[18%]"
+                  scope="col"
+                >
                   Registered
                 </th>
-                <th className="w-1/4 px-2 py-3 sm:px-4 md:w-[16%] lg:w-[12%]" scope="col">
+
+                <th
+                  className="w-1/4 px-2 py-3 sm:px-4 md:w-[16%] lg:w-[12%]"
+                  scope="col"
+                >
                   Status
                 </th>
+
                 <th
                   className="w-1/4 px-2 py-3 text-right sm:px-4 md:w-[26%] lg:w-[19%]"
                   scope="col"
@@ -347,19 +502,28 @@ export default function Customers() {
             <tbody className="divide-y divide-slate-100">
               {loading && customers.length === 0 ? (
                 <tr>
-                  <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
+                  <td
+                    className="px-4 py-12 text-center text-slate-500"
+                    colSpan={5}
+                  >
                     Loading customers…
                   </td>
                 </tr>
-              ) : filteredCustomers.length === 0 ? (
+              ) : customers.length === 0 ? (
                 <tr>
-                  <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
+                  <td
+                    className="px-4 py-12 text-center text-slate-500"
+                    colSpan={5}
+                  >
                     No customers match your search or filter.
                   </td>
                 </tr>
               ) : (
-                filteredCustomers.map((customer) => (
-                  <tr className="hover:bg-slate-50/70" key={customer.id}>
+                customers.map((customer) => (
+                  <tr
+                    className="hover:bg-slate-50/70"
+                    key={customer.id}
+                  >
                     <td className="min-w-0 px-3 py-3.5 sm:px-4">
                       <button
                         type="button"
@@ -368,25 +532,34 @@ export default function Customers() {
                       >
                         {customer.fullName}
                       </button>
+
                       <div className="mt-0.5 hidden text-xs text-slate-500 sm:block">
                         ID: {customer.id}
                       </div>
                     </td>
 
                     <td className="hidden px-4 py-3.5 md:table-cell">
-                      <div className="break-all text-slate-700">{customer.email}</div>
-                      <div className="mt-0.5 text-xs text-slate-500">{customer.phone}</div>
+                      <div className="break-all text-slate-700">
+                        {customer.email}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        {customer.phone}
+                      </div>
                     </td>
 
                     <td className="hidden px-4 py-3.5 text-slate-600 lg:table-cell">
-                      {new Date(customer.registrationDate).toLocaleDateString()}
+                      {new Date(
+                        customer.registrationDate,
+                      ).toLocaleDateString()}
                     </td>
 
                     <td className="px-2 py-3.5 sm:px-4">
                       <span
                         className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ring-1 ring-inset sm:text-xs ${statusClassNames[customer.status]}`}
                       >
-                        {customer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
+                        {customer.status === 'ACTIVE'
+                          ? 'Active'
+                          : 'Blocked'}
                       </span>
                     </td>
 
@@ -399,16 +572,21 @@ export default function Customers() {
                         >
                           Edit
                         </button>
+
                         <button
+                          type="button"
+                          onClick={() =>
+                            void toggleCustomerStatus(customer)
+                          }
                           className={`rounded-md px-1 py-1 text-xs font-medium hover:underline focus:outline-none focus:ring-4 sm:px-2 sm:text-sm ${
                             customer.status === 'ACTIVE'
                               ? 'text-rose-700 focus:ring-rose-100'
                               : 'text-emerald-700 focus:ring-emerald-100'
                           }`}
-                          onClick={() => void toggleCustomerStatus(customer)}
-                          type="button"
                         >
-                          {customer.status === 'ACTIVE' ? 'Block' : 'Unblock'}
+                          {customer.status === 'ACTIVE'
+                            ? 'Block'
+                            : 'Unblock'}
                         </button>
                       </div>
                     </td>
@@ -418,63 +596,171 @@ export default function Customers() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3">
+            <p className="text-xs text-slate-500">
+              Page {page + 1} of {totalPages}
+            </p>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((current) => Math.max(0, current - 1))
+                }
+                disabled={page === 0 || loading}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((current) =>
+                    Math.min(totalPages - 1, current + 1),
+                  )
+                }
+                disabled={page + 1 >= totalPages || loading}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* Edit Customer Profile Modal (API071) */}
+      {/* Edit Customer Modal */}
       {editCustomer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div
             role="dialog"
             aria-modal="true"
+            aria-labelledby="edit-customer-title"
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-semibold text-slate-900">Edit Customer Profile</h2>
+              <h2
+                id="edit-customer-title"
+                className="text-lg font-semibold text-slate-900"
+              >
+                Edit Customer Profile
+              </h2>
+
               <button
                 type="button"
-                onClick={() => setEditCustomer(null)}
-                className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100"
+                onClick={handleCloseEdit}
+                disabled={editSubmitting}
+                className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                aria-label="Close edit form"
               >
                 &times;
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
+            <form
+              onSubmit={handleSaveEdit}
+              className="mt-4 space-y-4"
+            >
               {editError && (
-                <div className="rounded-lg bg-rose-50 p-3 text-xs text-rose-800">{editError}</div>
+                <div
+                  role="alert"
+                  className="rounded-lg bg-rose-50 p-3 text-xs text-rose-800"
+                >
+                  {editError}
+                </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Full Name</label>
+                <label
+                  htmlFor="edit-customer-name"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Full Name
+                </label>
+
                 <input
+                  id="edit-customer-name"
                   type="text"
                   required
                   value={editForm.fullName}
-                  onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                  onChange={(event) =>
+                    setEditForm((previous) => ({
+                      ...previous,
+                      fullName: event.target.value,
+                    }))
+                  }
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
                   disabled={editSubmitting}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Email Address</label>
+                <label
+                  htmlFor="edit-customer-email"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Email
+                </label>
+
                 <input
+                  id="edit-customer-email"
                   type="email"
                   required
                   value={editForm.email}
-                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  onChange={(event) => {
+                    setEditForm((previous) => ({
+                      ...previous,
+                      email: event.target.value,
+                    }))
+                    setEmailError(null)
+                    setEditError(null)
+                  }}
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={
+                    emailError ? 'customer-email-error' : undefined
+                  }
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
+                    emailError
+                      ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 focus:border-blue-500 focus:ring-blue-100'
+                  }`}
                   disabled={editSubmitting}
                 />
+
+                {emailError && (
+                  <p
+                    id="customer-email-error"
+                    role="alert"
+                    className="mt-1 text-xs font-medium text-rose-600"
+                  >
+                    {emailError}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Phone Number</label>
+                <label
+                  htmlFor="edit-customer-phone"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Phone Number
+                </label>
+
                 <input
+                  id="edit-customer-phone"
                   type="tel"
                   required
                   value={editForm.phone}
-                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  onChange={(event) =>
+                    setEditForm((previous) => ({
+                      ...previous,
+                      phone: event.target.value,
+                    }))
+                  }
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
                   disabled={editSubmitting}
                 />
@@ -483,12 +769,13 @@ export default function Customers() {
               <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
                 <button
                   type="button"
-                  onClick={() => setEditCustomer(null)}
+                  onClick={handleCloseEdit}
                   disabled={editSubmitting}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
                   disabled={editSubmitting}
@@ -502,7 +789,7 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Add Customer Modal */}
+      {/* Add Customer Registration Notice */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div
@@ -512,9 +799,13 @@ export default function Customers() {
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 id="add-customer-title" className="text-lg font-semibold text-slate-900">
+              <h2
+                id="add-customer-title"
+                className="text-lg font-semibold text-slate-900"
+              >
                 Customer Registration Notice
               </h2>
+
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
@@ -528,16 +819,19 @@ export default function Customers() {
             <div className="mt-4 space-y-3 text-sm text-slate-600">
               <p>
                 Customer accounts are registered via the{' '}
-                <strong>DOSTH Customer Mobile Application</strong> using phone number OTP
-                authentication.
+                <strong>DOSTH Customer Mobile Application</strong> using
+                phone number OTP authentication.
               </p>
+
               <p>
-                Direct manual creation from the Admin portal is disabled to protect mobile
-                authentication security and guarantee verified phone numbers.
+                Direct manual creation from the Admin portal is disabled
+                to protect mobile authentication security and guarantee
+                verified phone numbers.
               </p>
+
               <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-700">
-                You can manage registered customers below: view details, update profiles, or toggle
-                active/blocked account status.
+                You can manage registered customers below: view details,
+                update profiles, or toggle active/blocked account status.
               </p>
             </div>
 
@@ -554,8 +848,8 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Customer Details Modal (API070) */}
-      {selectedCustomerId && selectedCustomer && (
+      {/* Customer Details Modal */}
+      {selectedCustomerId !== null && selectedCustomer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div
             role="dialog"
@@ -565,11 +859,20 @@ export default function Customers() {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 id="customer-details-title" className="text-lg font-semibold text-slate-900">
+                <h2
+                  id="customer-details-title"
+                  className="text-lg font-semibold text-slate-900"
+                >
                   Customer Details
                 </h2>
-                {detailLoading && <p className="text-xs text-blue-600">Refreshing details…</p>}
+
+                {detailLoading && (
+                  <p className="text-xs text-blue-600">
+                    Refreshing details…
+                  </p>
+                )}
               </div>
+
               <button
                 type="button"
                 onClick={() => {
@@ -586,28 +889,40 @@ export default function Customers() {
             <div className="mt-4 space-y-4">
               <div>
                 <p className="text-xs text-slate-500">Customer ID</p>
-                <p className="font-medium text-slate-900">{selectedCustomer.id}</p>
+                <p className="font-medium text-slate-900">
+                  {selectedCustomer.id}
+                </p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Full Name</p>
-                <p className="font-medium text-slate-900">{selectedCustomer.fullName}</p>
+                <p className="font-medium text-slate-900">
+                  {selectedCustomer.fullName}
+                </p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Email Address</p>
-                <p className="break-all font-medium text-slate-900">{selectedCustomer.email}</p>
+                <p className="break-all font-medium text-slate-900">
+                  {selectedCustomer.email}
+                </p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-500">Phone Number</p>
-                <p className="font-medium text-slate-900">{selectedCustomer.phone}</p>
+                <p className="font-medium text-slate-900">
+                  {selectedCustomer.phone}
+                </p>
               </div>
 
               <div>
-                <p className="text-xs text-slate-500">Registration Date</p>
+                <p className="text-xs text-slate-500">
+                  Registration Date
+                </p>
                 <p className="font-medium text-slate-900">
-                  {new Date(selectedCustomer.registrationDate).toLocaleString()}
+                  {new Date(
+                    selectedCustomer.registrationDate,
+                  ).toLocaleString()}
                 </p>
               </div>
 
@@ -616,7 +931,9 @@ export default function Customers() {
                 <span
                   className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${statusClassNames[selectedCustomer.status]}`}
                 >
-                  {selectedCustomer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
+                  {selectedCustomer.status === 'ACTIVE'
+                    ? 'Active'
+                    : 'Blocked'}
                 </span>
               </div>
             </div>
@@ -625,10 +942,10 @@ export default function Customers() {
               <button
                 type="button"
                 onClick={() => {
-                  const target = selectedCustomer
+                  const customerToEdit = selectedCustomer
                   setSelectedCustomer(null)
                   setSelectedCustomerId(null)
-                  handleOpenEdit(target)
+                  handleOpenEdit(customerToEdit)
                 }}
                 className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"
               >
@@ -646,16 +963,21 @@ export default function Customers() {
                 >
                   Close
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => void toggleCustomerStatus(selectedCustomer)}
+                  onClick={() =>
+                    void toggleCustomerStatus(selectedCustomer)
+                  }
                   className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
                     selectedCustomer.status === 'ACTIVE'
                       ? 'bg-rose-600 hover:bg-rose-700'
                       : 'bg-emerald-600 hover:bg-emerald-700'
                   }`}
                 >
-                  {selectedCustomer.status === 'ACTIVE' ? 'Block Customer' : 'Unblock Customer'}
+                  {selectedCustomer.status === 'ACTIVE'
+                    ? 'Block Customer'
+                    : 'Unblock Customer'}
                 </button>
               </div>
             </div>

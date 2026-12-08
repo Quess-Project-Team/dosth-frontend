@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Sparkles,
@@ -25,7 +26,9 @@ import {
   AlertCircle,
   Trash2,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { CategoryStatusFilter, ServiceCategory } from '../../types/category.types'
+import { ROUTE_PATHS } from '../../routes/routePaths'
 import {
   fetchCategories,
   createCategory,
@@ -73,6 +76,8 @@ export default function Categories() {
   const [formMinHours, setFormMinHours] = useState<number>(1)
   const [formCommission, setFormCommission] = useState<number>(15)
   const [formActive, setFormActive] = useState(true)
+
+  const [acceptPolicies, setAcceptPolicies] = useState(false)
 
   const loadData = async () => {
     setLoading(true)
@@ -139,6 +144,8 @@ export default function Categories() {
     setFormMinHours(1)
     setFormCommission(15)
     setFormActive(true)
+    setAcceptPolicies(false)
+    setNotice(null)
     setIsModalOpen(true)
   }
 
@@ -151,6 +158,8 @@ export default function Categories() {
     setFormMinHours(cat.minimumHours)
     setFormCommission(cat.commissionPercent)
     setFormActive(cat.active)
+    setAcceptPolicies(false)
+    setNotice(null)
     setIsModalOpen(true)
   }
 
@@ -196,9 +205,20 @@ export default function Categories() {
   // Save Category Form (Add / Edit)
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!formName.trim()) return
+
+    if (!formName.trim()) {
+      setNotice('Please enter a category name.')
+      return
+    }
+
+    if (!acceptPolicies) {
+      setNotice('Please accept the Terms & Conditions and Privacy Policy before continuing.')
+      return
+    }
 
     setIsSubmitting(true)
+    setNotice(null)
+
     try {
       if (editingCategory) {
         await updateCategory(editingCategory.id, {
@@ -236,6 +256,7 @@ export default function Categories() {
 
       await loadData()
       setIsModalOpen(false)
+      setAcceptPolicies(false)
     } catch (err: unknown) {
       const msg =
         err && typeof err === 'object' && 'message' in err
@@ -643,8 +664,12 @@ export default function Categories() {
                 {editingCategory ? 'Edit Category & Pricing' : 'Add New Category'}
               </h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={() => {
+                  setIsModalOpen(false)
+                  setAcceptPolicies(false)
+                }}
                 className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
+                aria-label="Close category modal"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -738,10 +763,55 @@ export default function Categories() {
                 </label>
               </div>
 
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    id="accept-policies"
+                    checked={acceptPolicies}
+                    onChange={(e) => setAcceptPolicies(e.target.checked)}
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+
+                  <div className="text-xs leading-5 text-slate-600">
+                    <p>
+                      <label htmlFor="accept-policies">I agree to the </label>
+                      <Link
+                        to={ROUTE_PATHS.termsAndConditions}
+                        className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      >
+                        Terms &amp; Conditions
+                      </Link>
+                      <span> and </span>
+                      <Link
+                        to={ROUTE_PATHS.privacyPolicy}
+                        className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      >
+                        Privacy Policy
+                      </Link>
+                      <span>.</span>
+                    </p>
+                    <p id="policy-unavailable-note" className="mt-1 text-[11px] text-slate-500">
+                      The official policy documents have not been published in this app yet.
+                    </p>
+                  </div>
+                </div>
+
+                {!acceptPolicies && (
+                  <p className="mt-2 pl-6 text-[11px] text-slate-500">
+                    Please accept both policies before submitting the form.
+                  </p>
+                )}
+              </div>
+
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+                    setIsModalOpen(false)
+                    setAcceptPolicies(false)
+                  }}
                   disabled={isSubmitting}
                   className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
@@ -749,8 +819,8 @@ export default function Categories() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  disabled={isSubmitting || !acceptPolicies}
+                  className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting
                     ? 'Saving...'

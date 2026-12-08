@@ -7,6 +7,7 @@ import DashboardLayout from '../components/layout/DashboardLayout'
 
 import Dashboard from '../pages/Dashboard/Dashboard'
 import Login from '../pages/Auth/Login'
+import PolicyDocument from '../pages/PolicyDocument/PolicyDocument'
 import Customers from '../pages/Customers/Customers'
 import KycVerification from '../pages/Helpers/KycVerification'
 import HelperManagement from '../pages/Helpers/Helper'
@@ -48,6 +49,14 @@ export default function AppRoutes() {
       <Routes>
         {/* Authentication */}
         <Route path={ROUTE_PATHS.login} element={<Login />} />
+        <Route
+          path={ROUTE_PATHS.termsAndConditions}
+          element={<PolicyDocument title="Terms & Conditions" />}
+        />
+        <Route
+          path={ROUTE_PATHS.privacyPolicy}
+          element={<PolicyDocument title="Privacy Policy" />}
+        />
 
         {/* Root Redirect */}
         <Route path="/" element={<RootRedirect />} />
