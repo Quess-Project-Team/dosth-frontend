@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+// import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type SubmitEvent } from 'react'
+
 import {
   Sparkles,
   Zap,
@@ -68,7 +70,11 @@ export default function Categories() {
 
   // Form state
   const [formName, setFormName] = useState('')
+
+  const [formNameError, setFormNameError] = useState('')
+
   const [formDesc, setFormDesc] = useState('')
+
   const [formRate, setFormRate] = useState<number>(350)
   const [formMinHours, setFormMinHours] = useState<number>(1)
   const [formCommission, setFormCommission] = useState<number>(15)
@@ -139,6 +145,9 @@ export default function Categories() {
   const openAddModal = () => {
     setEditingCategory(null)
     setFormName('')
+
+    setFormNameError('')
+
     setFormDesc('')
     setFormRate(350)
     setFormMinHours(1)
@@ -151,6 +160,9 @@ export default function Categories() {
   const openEditModal = (cat: ServiceCategory) => {
     setEditingCategory(cat)
     setFormName(cat.name)
+
+    setFormNameError('')
+
     setFormDesc(cat.description)
     setFormRate(cat.baseHourlyRate)
     setFormMinHours(cat.minimumHours)
@@ -203,11 +215,37 @@ export default function Categories() {
   }
 
   // Save Category Form (Add / Edit)
-  const handleSubmit = async (e: FormEvent) => {
+  // const handleSubmit = async (e: FormEvent) => {
+
+  //   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+  //     e.preventDefault()
+
+  //     // if (!formName.trim()) return
+  //     if (!formName.trim()) {
+  //   setFormNameError('Category name is required')
+  //   return
+  // }
+
+  //     setIsSubmitting(true)
+
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    if (!formName.trim()) return
+    const trimmedName = formName.trim()
 
+    // Check empty category name
+    if (!trimmedName) {
+      setFormNameError('Category name is required')
+      return
+    }
+
+    // Check category name contains only letters and spaces
+    if (!/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(trimmedName)) {
+      setFormNameError('Category name can contain only letters and spaces')
+      return
+    }
+
+    setFormNameError('')
     setIsSubmitting(true)
 
     try {
@@ -891,14 +929,55 @@ export default function Categories() {
                   Category Name *
                 </label>
 
-                <input
+                {/* <input
                   type="text"
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Electrician, Carpentry"
                   className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                /> */}
+
+                {/* <input
+                    type="text"
+                    required
+                    value={formName}
+                    onChange={(e) => {
+                    setFormName(e.target.value)
+                     setFormNameError('')
+                       }}
+                      placeholder="e.g. Electrician, Carpentry"
+                      className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                       />
+
+{formNameError && (
+  <p className="mt-1 text-xs text-red-600">
+    {formNameError}
+  </p>
+)} */}
+
+                <input
+                  type="text"
+                  required
+                  value={formName}
+                  onChange={(e) => {
+                    const value = e.target.value
+
+                    setFormName(value)
+
+                    if (value === '') {
+                      setFormNameError('')
+                    } else if (!/^[A-Za-z ]*$/.test(value)) {
+                      setFormNameError('Category name can contain only letters and spaces')
+                    } else {
+                      setFormNameError('')
+                    }
+                  }}
+                  placeholder="e.g. Electrician, Carpentry"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 />
+
+                {formNameError && <p className="mt-1 text-xs text-red-600">{formNameError}</p>}
               </div>
 
               <div>

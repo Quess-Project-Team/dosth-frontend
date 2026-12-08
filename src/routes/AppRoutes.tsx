@@ -28,12 +28,22 @@ import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
 
 // Redirect users based on their admin authentication status.
+// function RootRedirect() {
+//   const { isAdminAuthenticated } = useAuthContext()
+
+//   if (import.meta.env.DEV) {
+//     return <Navigate to={ROUTE_PATHS.dashboard} replace />
+//   }
+
+//   return isAdminAuthenticated ? (
+//     <Navigate to={ROUTE_PATHS.dashboard} replace />
+//   ) : (
+//     <Navigate to={ROUTE_PATHS.login} replace />
+//   )
+// }
+
 function RootRedirect() {
   const { isAdminAuthenticated } = useAuthContext()
-
-  if (import.meta.env.DEV) {
-    return <Navigate to={ROUTE_PATHS.dashboard} replace />
-  }
 
   return isAdminAuthenticated ? (
     <Navigate to={ROUTE_PATHS.dashboard} replace />
@@ -43,12 +53,18 @@ function RootRedirect() {
 }
 
 // Wrap application pages with the dashboard layout and authentication protection.
+//  function appPage(page: ReactNode) {
+//   const pageWithLayout = <DashboardLayout>{page}</DashboardLayout>
+
+//   if (import.meta.env.DEV) {
+//     return pageWithLayout
+//   }
+
+//   return <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
+// }
+
 function appPage(page: ReactNode) {
   const pageWithLayout = <DashboardLayout>{page}</DashboardLayout>
-
-  if (import.meta.env.DEV) {
-    return pageWithLayout
-  }
 
   return <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
 }
@@ -60,12 +76,14 @@ export default function AppRoutes() {
     <BrowserRouter>
       <Routes>
         {/* Authentication */}
-        <Route
+        {/* <Route
           path={ROUTE_PATHS.login}
           element={
             import.meta.env.DEV ? <Navigate to={ROUTE_PATHS.dashboard} replace /> : <Login />
           }
-        />
+        /> */}
+
+        <Route path={ROUTE_PATHS.login} element={<Login />} />
 
         {/* Root Redirect */}
         <Route path="/" element={<RootRedirect />} />
