@@ -7,9 +7,11 @@ import {
   fetchCustomers,
   fetchCustomerSummary,
   getCustomerErrorMessage,
+  getCustomerFieldErrors,
   unblockCustomer,
   updateCustomer,
 } from '../../services/customerService'
+import { validateCustomerPhone } from '../../utils/validators'
 
 type CustomerStatusFilter = 'ALL' | CustomerStatus
 
@@ -41,6 +43,7 @@ export default function Customers() {
   const [editForm, setEditForm] = useState({ fullName: '', email: '', phone: '' })
   const [editSubmitting, setEditSubmitting] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
+  const [editPhoneError, setEditPhoneError] = useState<string | null>(null)
 
   // Add modal state
   const [showAddModal, setShowAddModal] = useState(false)
@@ -135,19 +138,27 @@ export default function Customers() {
       phone: customer.phone,
     })
     setEditError(null)
+    setEditPhoneError(null)
   }
 
   async function handleSaveEdit(e: FormEvent) {
     e.preventDefault()
     if (!editCustomer) return
     setEditError(null)
+    setEditPhoneError(null)
 
     const trimmedName = editForm.fullName.trim()
     const trimmedEmail = editForm.email.trim().toLowerCase()
     const trimmedPhone = editForm.phone.trim()
 
-    if (!trimmedName || !trimmedEmail || !trimmedPhone) {
+    if (!trimmedName || !trimmedEmail) {
       setEditError('All fields are required.')
+      return
+    }
+
+    const phoneValidationError = validateCustomerPhone(trimmedPhone)
+    if (phoneValidationError) {
+      setEditPhoneError(phoneValidationError)
       return
     }
 
@@ -169,7 +180,15 @@ export default function Customers() {
       setEditCustomer(null)
       setNotice(`${updated.fullName}'s profile updated successfully.`)
     } catch (err) {
-      setEditError(getCustomerErrorMessage(err))
+      const fieldErrors = getCustomerFieldErrors(err)
+      const message = getCustomerErrorMessage(err)
+      if (fieldErrors.phone) {
+        setEditPhoneError(fieldErrors.phone)
+      } else if (message === 'This mobile number is already registered.') {
+        setEditPhoneError(message)
+      } else {
+        setEditError(message)
+      }
     } finally {
       setEditSubmitting(false)
     }
@@ -468,15 +487,31 @@ export default function Customers() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Phone Number</label>
+                <label htmlFor="edit-customer-phone" className="block text-xs font-semibold text-slate-700">
+                  Phone Number
+                </label>
                 <input
+                  id="edit-customer-phone"
                   type="tel"
                   required
+                  aria-invalid={Boolean(editPhoneError)}
                   value={editForm.phone}
-                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  onChange={(e) => {
+                    setEditForm({ ...editForm, phone: e.target.value })
+                    if (editPhoneError) setEditPhoneError(null)
+                  }}
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none ${
+                    editPhoneError
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-slate-300 focus:border-blue-500'
+                  }`}
                   disabled={editSubmitting}
                 />
+                {editPhoneError && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {editPhoneError}
+                  </p>
+                )}
               </div>
 
               <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
