@@ -121,13 +121,10 @@ export async function fetchCustomerPage(params?: FetchCustomersParams): Promise<
       : {}
   const customers = mapCustomersResponse(pageData)
   const rawTotal = Number(pageRecord.totalElements ?? customers.length)
-  const rawPage = Number(
-    pageRecord.number ?? pageRecord.page ?? pageRecord.currentPage ?? page,
-  )
+  const rawPage = Number(pageRecord.number ?? pageRecord.page ?? pageRecord.currentPage ?? page)
   const rawSize = Number(pageRecord.size ?? size)
   const rawTotalPages = Number(pageRecord.totalPages)
-  const totalElements =
-    Number.isFinite(rawTotal) && rawTotal >= 0 ? rawTotal : customers.length
+  const totalElements = Number.isFinite(rawTotal) && rawTotal >= 0 ? rawTotal : customers.length
   const pageSize = Number.isFinite(rawSize) && rawSize > 0 ? rawSize : size
 
   return {

@@ -94,11 +94,7 @@ axiosClient.interceptors.response.use(
       }
     }
 
-    if (
-      isUnauthorized &&
-      !import.meta.env.DEV &&
-      !window.location.pathname.includes('/login')
-    ) {
+    if (isUnauthorized && !import.meta.env.DEV && !window.location.pathname.includes('/login')) {
       tokenStorage.clear()
       window.location.href = '/login'
     }

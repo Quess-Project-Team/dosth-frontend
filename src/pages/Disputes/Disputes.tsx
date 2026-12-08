@@ -1,34 +1,14 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import {
-  MessageSquareWarning,
-  Search,
-  Eye,
-  AlertCircle,
-  X,
-  RefreshCw,
-  Send,
-} from 'lucide-react'
+import { MessageSquareWarning, Search, Eye, AlertCircle, X, RefreshCw, Send } from 'lucide-react'
 
-import {
-  getDisputes,
-  getDispute,
-  updateDispute,
-} from '../../services/disputeService'
+import { getDisputes, getDispute, updateDispute } from '../../services/disputeService'
 
-import type {
-  DisputeDetailResponse,
-  DisputeListItem,
-} from '../../types/dispute.types'
+import type { DisputeDetailResponse, DisputeListItem } from '../../types/dispute.types'
 
 // UI filter values are also the valid API status values.
 // Never send the display label "UNDER REVIEW" to the backend.
-type DisputeStatusFilter =
-  | 'ALL'
-  | 'OPEN'
-  | 'IN_REVIEW'
-  | 'RESOLVED'
+type DisputeStatusFilter = 'ALL' | 'OPEN' | 'IN_REVIEW' | 'RESOLVED'
 
 type RoleFilter = 'ALL' | 'CUSTOMER' | 'HELPER'
 
@@ -103,15 +83,12 @@ export default function Disputes() {
 
   // Search and filters
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] =
-    useState<DisputeStatusFilter>('ALL')
-  const [roleFilter, setRoleFilter] =
-    useState<RoleFilter>('ALL')
+  const [statusFilter, setStatusFilter] = useState<DisputeStatusFilter>('ALL')
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL')
 
   // Selected dispute details
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [detail, setDetail] =
-    useState<DisputeDetailResponse | null>(null)
+  const [detail, setDetail] = useState<DisputeDetailResponse | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
 
   // Resolution form
@@ -133,15 +110,9 @@ export default function Disputes() {
     setError(null)
 
     try {
-      const apiStatus =
-        statusFilter === 'ALL'
-          ? undefined
-          : statusFilter
+      const apiStatus = statusFilter === 'ALL' ? undefined : statusFilter
 
-      const apiRole =
-        roleFilter === 'ALL'
-          ? undefined
-          : roleFilter
+      const apiRole = roleFilter === 'ALL' ? undefined : roleFilter
 
       const [filteredResponse, allResponse] = await Promise.all([
         getDisputes({
@@ -183,16 +154,11 @@ export default function Disputes() {
 
       setDetail(response)
 
-      if (
-        response.allowedNextStatuses &&
-        response.allowedNextStatuses.length > 0
-      ) {
+      if (response.allowedNextStatuses && response.allowedNextStatuses.length > 0) {
         setNextStatus(response.allowedNextStatuses[0])
       }
     } catch (err: unknown) {
-      setNotice(
-        `Could not load dispute details: ${getErrorMessage(err)}`,
-      )
+      setNotice(`Could not load dispute details: ${getErrorMessage(err)}`)
     } finally {
       setDetailLoading(false)
     }
@@ -210,9 +176,7 @@ export default function Disputes() {
   }
 
   // Submit dispute status update.
-  const handleResolve = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleResolve = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (selectedId === null || !nextStatus) return
@@ -262,17 +226,11 @@ export default function Disputes() {
   // Statistics are calculated from the unfiltered dispute list.
   const totalCount = allDisputes.length
 
-  const openCount = allDisputes.filter(
-    (dispute) => dispute.status === 'OPEN',
-  ).length
+  const openCount = allDisputes.filter((dispute) => dispute.status === 'OPEN').length
 
-  const underReviewCount = allDisputes.filter(
-    (dispute) => dispute.status === 'IN_REVIEW',
-  ).length
+  const underReviewCount = allDisputes.filter((dispute) => dispute.status === 'IN_REVIEW').length
 
-  const resolvedCount = allDisputes.filter(
-    (dispute) => dispute.status === 'RESOLVED',
-  ).length
+  const resolvedCount = allDisputes.filter((dispute) => dispute.status === 'RESOLVED').length
 
   return (
     <div className="min-h-full space-y-6 bg-slate-50 p-4 md:p-6">
@@ -284,9 +242,7 @@ export default function Disputes() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Dispute Management
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dispute Management</h1>
 
             <p className="text-sm text-slate-500">
               Review and resolve conflict tickets between customers and helpers.
@@ -300,10 +256,7 @@ export default function Disputes() {
           disabled={loading}
           className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
         >
-          <RefreshCw
-            size={14}
-            className={loading ? 'animate-spin' : ''}
-          />
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Refresh</span>
         </button>
       </div>
@@ -349,39 +302,23 @@ export default function Disputes() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase text-slate-500">
-            Total Disputes
-          </p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">
-            {totalCount}
-          </p>
+          <p className="text-xs font-semibold uppercase text-slate-500">Total Disputes</p>
+          <p className="mt-2 text-3xl font-bold text-slate-900">{totalCount}</p>
         </div>
 
         <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase text-amber-700">
-            Open Tickets
-          </p>
-          <p className="mt-2 text-3xl font-bold text-amber-800">
-            {openCount}
-          </p>
+          <p className="text-xs font-semibold uppercase text-amber-700">Open Tickets</p>
+          <p className="mt-2 text-3xl font-bold text-amber-800">{openCount}</p>
         </div>
 
         <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase text-blue-700">
-            Under Review
-          </p>
-          <p className="mt-2 text-3xl font-bold text-blue-800">
-            {underReviewCount}
-          </p>
+          <p className="text-xs font-semibold uppercase text-blue-700">Under Review</p>
+          <p className="mt-2 text-3xl font-bold text-blue-800">{underReviewCount}</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase text-emerald-700">
-            Resolved
-          </p>
-          <p className="mt-2 text-3xl font-bold text-emerald-800">
-            {resolvedCount}
-          </p>
+          <p className="text-xs font-semibold uppercase text-emerald-700">Resolved</p>
+          <p className="mt-2 text-3xl font-bold text-emerald-800">{resolvedCount}</p>
         </div>
       </div>
 
@@ -423,9 +360,7 @@ export default function Disputes() {
           {/* Raised by role filter */}
           <select
             value={roleFilter}
-            onChange={(event) =>
-              setRoleFilter(event.target.value as RoleFilter)
-            }
+            onChange={(event) => setRoleFilter(event.target.value as RoleFilter)}
             aria-label="Filter disputes by role"
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none"
           >
@@ -439,19 +374,12 @@ export default function Disputes() {
       {/* Disputes Table */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-          <RefreshCw
-            size={24}
-            className="mx-auto mb-2 animate-spin text-amber-600"
-          />
-          <p className="text-sm font-medium">
-            Loading live dispute cases...
-          </p>
+          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-amber-600" />
+          <p className="text-sm font-medium">Loading live dispute cases...</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">
-          <p className="text-sm font-medium">
-            No dispute tickets match current criteria.
-          </p>
+          <p className="text-sm font-medium">No dispute tickets match current criteria.</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -471,17 +399,10 @@ export default function Disputes() {
 
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filtered.map((dispute) => (
-                <tr
-                  key={dispute.id}
-                  className="transition hover:bg-slate-50/80"
-                >
-                  <td className="px-5 py-3.5 font-bold text-slate-900">
-                    #{dispute.id}
-                  </td>
+                <tr key={dispute.id} className="transition hover:bg-slate-50/80">
+                  <td className="px-5 py-3.5 font-bold text-slate-900">#{dispute.id}</td>
 
-                  <td className="px-5 py-3.5 font-mono text-xs">
-                    #{dispute.bookingId}
-                  </td>
+                  <td className="px-5 py-3.5 font-mono text-xs">#{dispute.bookingId}</td>
 
                   <td className="px-5 py-3.5 text-xs text-slate-600">
                     {dispute.categoryName || 'General'}
@@ -537,9 +458,7 @@ export default function Disputes() {
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-              <h2 className="text-lg font-bold text-slate-900">
-                Dispute #{selectedId} Details
-              </h2>
+              <h2 className="text-lg font-bold text-slate-900">Dispute #{selectedId} Details</h2>
 
               <button
                 type="button"
@@ -554,13 +473,8 @@ export default function Disputes() {
 
             {detailLoading || !detail ? (
               <div className="p-10 text-center text-slate-500">
-                <RefreshCw
-                  size={24}
-                  className="mx-auto mb-2 animate-spin text-amber-600"
-                />
-                <p className="text-xs">
-                  Fetching dispute case file...
-                </p>
+                <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-amber-600" />
+                <p className="text-xs">Fetching dispute case file...</p>
               </div>
             ) : (
               <div className="space-y-5 p-6 text-sm">
@@ -584,8 +498,7 @@ export default function Disputes() {
                     </p>
 
                     <p>
-                      <strong>Raised By:</strong>{' '}
-                      {detail.dispute.raisedBy?.fullName || 'Unknown'} (
+                      <strong>Raised By:</strong> {detail.dispute.raisedBy?.fullName || 'Unknown'} (
                       {detail.dispute.raisedBy?.role || 'Unknown'})
                     </p>
 
@@ -603,9 +516,7 @@ export default function Disputes() {
                   </div>
 
                   <div className="border-t pt-2">
-                    <p className="text-xs font-bold text-slate-700">
-                      Reason / Complaint:
-                    </p>
+                    <p className="text-xs font-bold text-slate-700">Reason / Complaint:</p>
 
                     <p className="mt-1 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800">
                       {detail.dispute.reason}
@@ -614,9 +525,7 @@ export default function Disputes() {
 
                   {detail.dispute.resolution && (
                     <div className="border-t pt-2">
-                      <p className="text-xs font-bold text-green-700">
-                        Resolution Recorded:
-                      </p>
+                      <p className="text-xs font-bold text-green-700">Resolution Recorded:</p>
 
                       <p className="mt-1 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800">
                         {detail.dispute.resolution}
@@ -646,14 +555,9 @@ export default function Disputes() {
                       <select
                         id="dispute-next-status"
                         value={nextStatus}
-                        onChange={(event) =>
-                          setNextStatus(event.target.value)
-                        }
+                        onChange={(event) => setNextStatus(event.target.value)}
                         required
-                        disabled={
-                          submittingAction ||
-                          !detail.allowedNextStatuses?.length
-                        }
+                        disabled={submittingAction || !detail.allowedNextStatuses?.length}
                         className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none disabled:opacity-60"
                       >
                         {detail.allowedNextStatuses?.map((status) => (
@@ -682,9 +586,7 @@ export default function Disputes() {
                         id="dispute-outcome"
                         type="text"
                         value={outcome}
-                        onChange={(event) =>
-                          setOutcome(event.target.value)
-                        }
+                        onChange={(event) => setOutcome(event.target.value)}
                         placeholder="e.g. Refund approved, Helper warned"
                         disabled={submittingAction}
                         className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none"
@@ -715,19 +617,13 @@ export default function Disputes() {
                     <button
                       type="submit"
                       disabled={
-                        submittingAction ||
-                        !nextStatus ||
-                        !detail.allowedNextStatuses?.length
+                        submittingAction || !nextStatus || !detail.allowedNextStatuses?.length
                       }
                       className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Send size={13} />
 
-                      <span>
-                        {submittingAction
-                          ? 'Updating...'
-                          : 'Apply Status Update'}
-                      </span>
+                      <span>{submittingAction ? 'Updating...' : 'Apply Status Update'}</span>
                     </button>
                   </div>
                 </form>
