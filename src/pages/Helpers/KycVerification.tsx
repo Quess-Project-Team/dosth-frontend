@@ -333,6 +333,8 @@ export default function KycVerification() {
     }
   }, [])
 
+
+
   // Load applications when page opens.
   useEffect(() => {
     void fetchApplications()
