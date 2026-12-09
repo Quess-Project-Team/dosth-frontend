@@ -11,7 +11,11 @@ import {
   unblockCustomer,
   updateCustomer,
 } from '../../services/customerService'
-import { validateCustomerPhone } from '../../utils/validators'
+import {
+  normalizeCustomerFullName,
+  validateCustomerFullName,
+  validateCustomerPhone,
+} from '../../utils/validators'
 
 type CustomerStatusFilter = 'ALL' | CustomerStatus
 
@@ -43,6 +47,7 @@ export default function Customers() {
   const [editForm, setEditForm] = useState({ fullName: '', email: '', phone: '' })
   const [editSubmitting, setEditSubmitting] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
+  const [editNameError, setEditNameError] = useState<string | null>(null)
   const [editPhoneError, setEditPhoneError] = useState<string | null>(null)
 
   // Add modal state
@@ -138,6 +143,7 @@ export default function Customers() {
       phone: customer.phone,
     })
     setEditError(null)
+    setEditNameError(null)
     setEditPhoneError(null)
   }
 
@@ -145,20 +151,26 @@ export default function Customers() {
     e.preventDefault()
     if (!editCustomer) return
     setEditError(null)
+    setEditNameError(null)
     setEditPhoneError(null)
 
-    const trimmedName = editForm.fullName.trim()
+    const trimmedName = normalizeCustomerFullName(editForm.fullName)
     const trimmedEmail = editForm.email.trim().toLowerCase()
     const trimmedPhone = editForm.phone.trim()
 
-    if (!trimmedName || !trimmedEmail) {
-      setEditError('All fields are required.')
-      return
-    }
-
+    const nameValidationError = validateCustomerFullName(editForm.fullName)
     const phoneValidationError = validateCustomerPhone(trimmedPhone)
+
+    if (nameValidationError) {
+      setEditNameError(nameValidationError)
+    }
     if (phoneValidationError) {
       setEditPhoneError(phoneValidationError)
+    }
+    if (!trimmedEmail) {
+      setEditError('Email address is required.')
+    }
+    if (nameValidationError || phoneValidationError || !trimmedEmail) {
       return
     }
 
@@ -182,7 +194,9 @@ export default function Customers() {
     } catch (err) {
       const fieldErrors = getCustomerFieldErrors(err)
       const message = getCustomerErrorMessage(err)
-      if (fieldErrors.phone) {
+      if (fieldErrors.fullName || fieldErrors.name) {
+        setEditNameError(fieldErrors.fullName || fieldErrors.name)
+      } else if (fieldErrors.phone) {
         setEditPhoneError(fieldErrors.phone)
       } else if (message === 'This mobile number is already registered.') {
         setEditPhoneError(message)
@@ -463,15 +477,34 @@ export default function Customers() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Full Name</label>
+                <label
+                  htmlFor="edit-customer-name"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Full Name
+                </label>
                 <input
+                  id="edit-customer-name"
                   type="text"
                   required
+                  aria-invalid={Boolean(editNameError)}
                   value={editForm.fullName}
-                  onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  onChange={(e) => {
+                    setEditForm({ ...editForm, fullName: e.target.value })
+                    if (editNameError) setEditNameError(null)
+                  }}
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none ${
+                    editNameError
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-slate-300 focus:border-blue-500'
+                  }`}
                   disabled={editSubmitting}
                 />
+                {editNameError && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {editNameError}
+                  </p>
+                )}
               </div>
 
               <div>
