@@ -250,37 +250,31 @@ export default function Categories() {
 
   //   try {
 
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault()
 
-const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
-  e.preventDefault()
+    const trimmedName = formName.trim()
 
-  const trimmedName = formName.trim()
+    // Check empty category name
+    if (!trimmedName) {
+      window.alert('Category name is required!')
+      return
+    }
 
-  // Check empty category name
-  if (!trimmedName) {
-    window.alert('Category name is required!')
-    return
-  }
+    // Allow only letters and spaces
+    const categoryNameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/
 
-  // Allow only letters and spaces
-  const categoryNameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/
+    // Check special characters and numbers
+    if (!categoryNameRegex.test(trimmedName)) {
+      window.alert('Invalid category name! Only letters and spaces are allowed.')
+      return
+    }
 
-  // Check special characters and numbers
-  if (!categoryNameRegex.test(trimmedName)) {
-    window.alert(
-      'Invalid category name! Only letters and spaces are allowed.'
-    )
-    return
-  }
+    // Category name is valid
+    setIsSubmitting(true)
 
-  // Category name is valid
-  setIsSubmitting(true)
-
-  try {
-    // KEEP YOUR EXISTING API CODE FROM HERE
-
-
-
+    try {
+      // KEEP YOUR EXISTING API CODE FROM HERE
 
       if (editingCategory) {
         await updateCategory(editingCategory.id, {
@@ -1006,8 +1000,6 @@ const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
                       setFormNameError('')
                     }
                   }}
-
-
 
                   placeholder="e.g. Electrician, Carpentry"
                   className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
