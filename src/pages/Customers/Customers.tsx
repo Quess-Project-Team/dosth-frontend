@@ -7,9 +7,11 @@ import {
   fetchCustomerPage,
   fetchCustomerSummary,
   getCustomerErrorMessage,
+  getCustomerFieldErrors,
   unblockCustomer,
   updateCustomer,
 } from '../../services/customerService'
+import { validateCustomerPhone } from '../../utils/validators'
 
 type CustomerStatusFilter = 'ALL' | CustomerStatus
 
@@ -86,6 +88,7 @@ export default function Customers() {
   const [editSubmitting, setEditSubmitting] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
+  const [editPhoneError, setEditPhoneError] = useState<string | null>(null)
 
   // Add customer notice modal
   const [showAddModal, setShowAddModal] = useState(false)
@@ -201,6 +204,7 @@ export default function Customers() {
 
     setEditError(null)
     setEmailError(null)
+    setEditPhoneError(null)
   }
 
   // Close edit modal.
@@ -210,6 +214,7 @@ export default function Customers() {
     setEditCustomer(null)
     setEditError(null)
     setEmailError(null)
+    setEditPhoneError(null)
   }
 
   // Save edited customer.
@@ -220,6 +225,7 @@ export default function Customers() {
 
     setEditError(null)
     setEmailError(null)
+    setEditPhoneError(null)
 
     const trimmedName = editForm.fullName.trim()
     const trimmedEmail = editForm.email.trim().toLowerCase()
@@ -227,6 +233,12 @@ export default function Customers() {
 
     if (!trimmedName || !trimmedEmail || !trimmedPhone) {
       setEditError('All fields are required.')
+      return
+    }
+
+    const phoneValidationError = validateCustomerPhone(trimmedPhone)
+    if (phoneValidationError) {
+      setEditPhoneError(phoneValidationError)
       return
     }
 
@@ -251,17 +263,26 @@ export default function Customers() {
 
       setEditCustomer(null)
       setEmailError(null)
+      setEditPhoneError(null)
       setEditError(null)
 
       setNotice(`${updated.fullName}'s profile updated successfully.`)
 
       void loadData()
     } catch (err) {
-      // Special handling for duplicate email.
-      if (isDuplicateEmailError(err)) {
-        setEmailError('Email address is already registered')
+      const fieldErrors = getCustomerFieldErrors(err)
+      const message = getCustomerErrorMessage(err)
+
+      if (fieldErrors.email) {
+        setEmailError(fieldErrors.email)
+      } else if (isDuplicateEmailError(err)) {
+        setEmailError(message)
+      } else if (fieldErrors.phone) {
+        setEditPhoneError(fieldErrors.phone)
+      } else if (message === 'This mobile number is already registered.') {
+        setEditPhoneError(message)
       } else {
-        setEditError(getCustomerErrorMessage(err))
+        setEditError(message)
       }
     } finally {
       setEditSubmitting(false)
@@ -661,21 +682,31 @@ export default function Customers() {
                 >
                   Phone Number
                 </label>
-
                 <input
                   id="edit-customer-phone"
                   type="tel"
                   required
+                  aria-invalid={Boolean(editPhoneError)}
                   value={editForm.phone}
-                  onChange={(event) =>
+                  onChange={(event) => {
                     setEditForm((previous) => ({
                       ...previous,
                       phone: event.target.value,
                     }))
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                    if (editPhoneError) setEditPhoneError(null)
+                  }}
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
+                    editPhoneError
+                      ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 focus:border-blue-500 focus:ring-blue-100'
+                  }`}
                   disabled={editSubmitting}
                 />
+                {editPhoneError && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {editPhoneError}
+                  </p>
+                )}
               </div>
 
               <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">

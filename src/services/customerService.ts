@@ -13,10 +13,38 @@ import {
   mapCustomerSummaryResponse,
 } from './customerMapper'
 
+export interface CustomerFieldError {
+  field: string
+  message: string
+}
+
+export function getCustomerFieldErrors(error: unknown): Record<string, string> {
+  const result: Record<string, string> = {}
+  if (!axios.isAxiosError(error)) return result
+
+  const data = error.response?.data as Record<string, unknown> | undefined
+  if (!data || typeof data !== 'object') return result
+
+  if (Array.isArray(data.fieldErrors)) {
+    for (const item of data.fieldErrors) {
+      if (
+        item &&
+        typeof item === 'object' &&
+        typeof (item as CustomerFieldError).field === 'string' &&
+        typeof (item as CustomerFieldError).message === 'string'
+      ) {
+        result[(item as CustomerFieldError).field] = (item as CustomerFieldError).message
+      }
+    }
+  }
+  return result
+}
+
 export function getCustomerErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
     const data = error.response?.data as Record<string, unknown> | string | undefined
+    const fieldErrors = getCustomerFieldErrors(error)
 
     let serverMessage = ''
     let errorCode = ''
@@ -34,7 +62,8 @@ export function getCustomerErrorMessage(error: unknown): string {
       return 'Email address is already registered'
     }
     if (status === 400) {
-      return serverMessage || 'Invalid customer data provided.'
+      const firstFieldMsg = Object.values(fieldErrors)[0]
+      return firstFieldMsg || serverMessage || 'Invalid customer data provided.'
     }
     if (status === 401) {
       return 'Session expired. Please sign in again.'
@@ -46,6 +75,9 @@ export function getCustomerErrorMessage(error: unknown): string {
       return serverMessage || 'Customer record not found.'
     }
     if (status === 409) {
+      if (/phone/i.test(serverMessage)) {
+        return 'This mobile number is already registered.'
+      }
       return serverMessage || 'Conflict updating customer. Email or phone may already exist.'
     }
     if (status && status >= 500) {
