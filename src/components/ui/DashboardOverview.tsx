@@ -21,7 +21,17 @@ import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recha
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
-const COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626', '#64748B']
+const COLORS = [
+  '#F59E0B',
+  '#2563EB',
+  '#8B5CF6',
+  '#16A34A',
+  '#DC2626',
+  '#64748B',
+  '#0891B2',
+  '#DB2777',
+  '#65A30D',
+]
 
 interface StatCardProps {
   title: string
