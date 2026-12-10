@@ -1,5 +1,7 @@
 export const ROUTE_PATHS = {
   login: '/login',
+  termsAndConditions: '/terms-and-conditions',
+  privacyPolicy: '/privacy-policy',
   dashboard: '/dashboard',
   kyc: '/kyc',
   helpers: '/helpers',
