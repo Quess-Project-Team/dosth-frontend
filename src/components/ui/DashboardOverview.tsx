@@ -22,18 +22,20 @@ import { getAdminDashboard } from '../../services/dashboardService'
 import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
 const STATUS_COLORS: Record<string, string> = {
-  REQUESTED: '#F59E0B',
-  PENDING: '#FACC15',
-  ACCEPTED: '#0891B2',
-  CONFIRMED: '#2563EB',
-  IN_PROGRESS: '#8B5CF6',
-  COMPLETED: '#16A34A',
-  CANCELLED: '#DC2626',
-  REJECTED: '#DB2777',
-  EXPIRED: '#64748B',
+  REQUESTED: '#E63946',
+  PENDING: '#F4A261',
+  ACCEPTED: '#2A9D8F',
+  CONFIRMED: '#4361EE',
+  IN_PROGRESS: '#9B5DE5',
+  COMPLETED: '#52B788',
+  CANCELLED: '#F15BB5',
+  REJECTED: '#6C757D',
+  EXPIRED: '#E9C46A',
+  NO_HELPER: '#00B4D8',
+  ASSIGNED: '#8D5524',
 }
 
-const FALLBACK_COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626', '#64748B']
+const STATUS_PALETTE = Object.values(STATUS_COLORS)
 
 interface StatCardProps {
   title: string
@@ -107,23 +109,59 @@ export default function DashboardOverview() {
   }, [dateRangeDays])
 
   // Booking status distribution
-  const bookingStatusData = data?.bookings?.byStatus
-    ? Object.entries(data.bookings.byStatus).map(([status, count]) => ({
-        key: status.toUpperCase(),
-        name: status.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
-        value: Number(count),
-      }))
+  const bookingStatusEntries: [string, number][] = data?.bookings?.byStatus
+    ? Object.entries(data.bookings.byStatus)
     : [
-        { key: 'REQUESTED', name: 'Requested', value: 0 },
-        { key: 'PENDING', name: 'Pending', value: 0 },
-        { key: 'ACCEPTED', name: 'Accepted', value: 0 },
-        { key: 'CONFIRMED', name: 'Confirmed', value: 0 },
-        { key: 'IN_PROGRESS', name: 'In Progress', value: 0 },
-        { key: 'COMPLETED', name: 'Completed', value: 0 },
-        { key: 'CANCELLED', name: 'Cancelled', value: 0 },
-        { key: 'REJECTED', name: 'Rejected', value: 0 },
-        { key: 'EXPIRED', name: 'Expired', value: 0 },
+        ['REQUESTED', 0],
+        ['PENDING', 0],
+        ['ACCEPTED', 0],
+        ['CONFIRMED', 0],
+        ['IN_PROGRESS', 0],
+        ['COMPLETED', 0],
+        ['CANCELLED', 0],
+        ['REJECTED', 0],
+        ['EXPIRED', 0],
       ]
+
+  const reservedStatusColors = new Set(
+    bookingStatusEntries
+      .map(
+        ([status]) =>
+          STATUS_COLORS[
+            status
+              .trim()
+              .toUpperCase()
+              .replace(/[\s-]+/g, '_')
+          ],
+      )
+      .filter((color): color is string => Boolean(color)),
+  )
+  const usedStatusColors = new Set<string>()
+  const bookingStatusData = bookingStatusEntries.map(([status, count], index) => {
+    const key = status
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_')
+    const color =
+      STATUS_COLORS[key] ??
+      STATUS_PALETTE.find(
+        (candidate) => !reservedStatusColors.has(candidate) && !usedStatusColors.has(candidate),
+      ) ??
+      `hsl(${(index * 137.508) % 360} 65% 45%)`
+
+    usedStatusColors.add(color)
+
+    return {
+      key,
+      name: status
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+      value: Number(count),
+      color,
+    }
+  })
 
   // Dashboard statistics
   const stats = [
@@ -401,13 +439,8 @@ export default function DashboardOverview() {
                   stroke="transparent"
                   strokeWidth={2}
                 >
-                  {bookingStatusData.map((entry, index) => (
-                    <Cell
-                      key={entry.key}
-                      fill={
-                        STATUS_COLORS[entry.key] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length]
-                      }
-                    />
+                  {bookingStatusData.map((entry) => (
+                    <Cell key={entry.key} fill={entry.color} />
                   ))}
                 </Pie>
 
@@ -424,6 +457,20 @@ export default function DashboardOverview() {
                 />
 
                 <Legend
+                  content={() => (
+                    <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                      {bookingStatusData.map((entry) => (
+                        <span key={entry.key} className="inline-flex items-center gap-1">
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: entry.color }}
+                          />
+                          {entry.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   wrapperStyle={{
                     fontSize: '11px',
                     color: 'var(--dashboard-legend-text)',
