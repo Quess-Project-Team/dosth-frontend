@@ -29,3 +29,24 @@ export function validateCustomerPhone(raw: string): string | null {
 
   return 'Enter a valid mobile number.'
 }
+
+const CUSTOMER_FULL_NAME_REGEX = /^[A-Za-z]+(?: [A-Za-z]+)*$/
+
+export function normalizeCustomerFullName(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ')
+}
+
+/**
+ * Validates customer full name to allow English alphabets and spaces only (2-150 chars).
+ * Returns null when valid, or a user-facing validation message when invalid.
+ */
+export function validateCustomerFullName(raw: string): string | null {
+  const collapsed = normalizeCustomerFullName(raw)
+  if (!collapsed) {
+    return 'Full name is required.'
+  }
+  if (collapsed.length < 2 || collapsed.length > 150 || !CUSTOMER_FULL_NAME_REGEX.test(collapsed)) {
+    return 'Full name must contain alphabets only.'
+  }
+  return null
+}
