@@ -34,6 +34,7 @@ import {
   getHelperErrorMessage,
   updateHelper,
 } from '../../services/helperService'
+import { isActiveApprovedHelper } from '../../services/helperMapper'
 
 const AVATAR_COLORS = [
   'bg-blue-500',
@@ -662,9 +663,7 @@ export default function HelperManagement() {
   // Stats calculation
   const stats = useMemo(() => {
     const total = helpers.length
-    const approved = helpers.filter(
-      (h) => h.approvalStatus === 'APPROVED' && !h.isDeactivated,
-    ).length
+    const approved = helpers.filter(isActiveApprovedHelper).length
     const deactivated = helpers.filter(
       (h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED',
     ).length
@@ -695,7 +694,7 @@ export default function HelperManagement() {
       if (statusFilter === 'DEACTIVATED') {
         list = list.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
       } else if (statusFilter === 'APPROVED') {
-        list = list.filter((h) => h.approvalStatus === 'APPROVED' && !h.isDeactivated)
+        list = list.filter(isActiveApprovedHelper)
       } else {
         list = list.filter((h) => h.approvalStatus === statusFilter && !h.isDeactivated)
       }
@@ -715,7 +714,7 @@ export default function HelperManagement() {
   const statusCounts = useMemo(() => {
     return {
       ALL: helpers.length,
-      APPROVED: helpers.filter((h) => h.approvalStatus === 'APPROVED' && !h.isDeactivated).length,
+      APPROVED: helpers.filter(isActiveApprovedHelper).length,
       PENDING: helpers.filter((h) => h.approvalStatus === 'PENDING' && !h.isDeactivated).length,
       DEACTIVATED: helpers.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
         .length,

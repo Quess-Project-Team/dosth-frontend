@@ -2,6 +2,10 @@ import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
 
 type RawRecord = Record<string, unknown>
 
+export function isActiveApprovedHelper(helper: AdminHelper): boolean {
+  return helper.accountStatus === 'ACTIVE' && helper.approvalStatus === 'APPROVED'
+}
+
 function extractCategories(raw: unknown): string[] {
   if (Array.isArray(raw)) {
     return raw

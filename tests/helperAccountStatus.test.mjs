@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mapHelperResponse } from '../src/services/helperMapper.ts'
+import { isActiveApprovedHelper, mapHelperResponse } from '../src/services/helperMapper.ts'
 
 test('account status mapping preserves account/approval independence', () => {
   for (const status of ['ACTIVE', 'SUSPENDED', 'DEACTIVATED']) {
@@ -9,13 +9,16 @@ test('account status mapping preserves account/approval independence', () => {
       assert.equal(helper.accountStatus, status)
       assert.equal(helper.approvalStatus, approval)
       assert.equal(helper.isDeactivated, status === 'DEACTIVATED')
+      assert.equal(isActiveApprovedHelper(helper), status === 'ACTIVE' && approval === 'APPROVED')
     }
   }
 })
 
 test('missing account status never grants ACTIVE status to an approved profile', () => {
   for (const raw of [null, {}, { approval_status: 'APPROVED' }, { account_status: ' ' }]) {
-    assert.equal(mapHelperResponse(raw).accountStatus, 'UNKNOWN')
+    const helper = mapHelperResponse(raw)
+    assert.equal(helper.accountStatus, 'UNKNOWN')
+    assert.equal(isActiveApprovedHelper(helper), false)
   }
 })
 
