@@ -262,6 +262,7 @@ export default function Categories() {
     e.preventDefault()
 
     const trimmedName = formName.trim()
+
     if (!trimmedName) {
       setNotice('Please enter a category name.')
       return
