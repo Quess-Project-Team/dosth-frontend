@@ -1,6 +1,5 @@
 import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
 
-
 type RawRecord = Record<string, unknown>
 
 function extractCategories(raw: unknown): string[] {
