@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAdminAuthenticated } = useAuthContext()
   const location = useLocation()
 
-  if (!isAdminAuthenticated) {
+  if (!isAdminAuthenticated && !import.meta.env.DEV) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 
