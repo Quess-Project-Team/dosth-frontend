@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+// import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type SubmitEvent } from 'react'
+
 import {
   Sparkles,
   Zap,
@@ -25,7 +27,9 @@ import {
   AlertCircle,
   Trash2,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { CategoryStatusFilter, ServiceCategory } from '../../types/category.types'
+import { ROUTE_PATHS } from '../../routes/routePaths'
 import {
   fetchCategories,
   createCategory,
@@ -68,11 +72,17 @@ export default function Categories() {
 
   // Form state
   const [formName, setFormName] = useState('')
+
+  const [formNameError, setFormNameError] = useState('')
+
   const [formDesc, setFormDesc] = useState('')
+
   const [formRate, setFormRate] = useState<number>(350)
   const [formMinHours, setFormMinHours] = useState<number>(1)
   const [formCommission, setFormCommission] = useState<number>(15)
   const [formActive, setFormActive] = useState(true)
+
+  const [acceptPolicies, setAcceptPolicies] = useState(false)
 
   const loadData = async () => {
     setLoading(true)
@@ -139,11 +149,16 @@ export default function Categories() {
   const openAddModal = () => {
     setEditingCategory(null)
     setFormName('')
+
+    setFormNameError('')
+
     setFormDesc('')
     setFormRate(350)
     setFormMinHours(1)
     setFormCommission(15)
     setFormActive(true)
+    setAcceptPolicies(false)
+    setNotice(null)
     setIsModalOpen(true)
   }
 
@@ -151,11 +166,16 @@ export default function Categories() {
   const openEditModal = (cat: ServiceCategory) => {
     setEditingCategory(cat)
     setFormName(cat.name)
+
+    setFormNameError('')
+
     setFormDesc(cat.description)
     setFormRate(cat.baseHourlyRate)
     setFormMinHours(cat.minimumHours)
     setFormCommission(cat.commissionPercent)
     setFormActive(cat.active)
+    setAcceptPolicies(false)
+    setNotice(null)
     setIsModalOpen(true)
   }
 
@@ -203,14 +223,72 @@ export default function Categories() {
   }
 
   // Save Category Form (Add / Edit)
-  const handleSubmit = async (e: FormEvent) => {
+  // const handleSubmit = async (e: FormEvent) => {
+
+  //   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+  //     e.preventDefault()
+
+  //     // if (!formName.trim()) return
+  //     if (!formName.trim()) {
+  //   setFormNameError('Category name is required')
+  //   return
+  // }
+
+  //     setIsSubmitting(true)
+
+  // const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+  //   e.preventDefault()
+
+  //   const trimmedName = formName.trim()
+
+  //   // Check empty category name
+  //   if (!trimmedName) {
+  //     setFormNameError('Category name is required')
+  //     return
+  //   }
+
+  //   // Check category name contains only letters and spaces
+  //   if (!/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(trimmedName)) {
+  //     setFormNameError('Category name can contain only letters and spaces')
+  //     return
+  //   }
+
+  //   setFormNameError('')
+  //   setIsSubmitting(true)
+
+  //   try {
+
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    if (!formName.trim()) return
+    const trimmedName = formName.trim()
 
+    if (!trimmedName) {
+      setNotice('Please enter a category name.')
+      return
+    }
+
+    if (!acceptPolicies) {
+      setNotice('Please accept the Terms & Conditions and Privacy Policy before continuing.')
+      return
+    }
+
+    // Allow only letters and spaces
+    const categoryNameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/
+
+    // Check special characters and numbers
+    if (!categoryNameRegex.test(trimmedName)) {
+      window.alert('Invalid category name! Only letters and spaces are allowed.')
+      return
+    }
+
+    // Category name is valid
     setIsSubmitting(true)
+    setNotice(null)
 
     try {
+      // KEEP YOUR EXISTING API CODE FROM HERE
+
       if (editingCategory) {
         await updateCategory(editingCategory.id, {
           name: formName.trim(),
@@ -246,6 +324,7 @@ export default function Categories() {
 
       await loadData()
       setIsModalOpen(false)
+      setAcceptPolicies(false)
     } catch (err: unknown) {
       const msg =
         err && typeof err === 'object' && 'message' in err
@@ -878,8 +957,12 @@ export default function Categories() {
               </h2>
 
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={() => {
+                  setIsModalOpen(false)
+                  setAcceptPolicies(false)
+                }}
                 className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
+                aria-label="Close category modal"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -891,14 +974,56 @@ export default function Categories() {
                   Category Name *
                 </label>
 
-                <input
+                {/* <input
                   type="text"
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Electrician, Carpentry"
                   className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                /> */}
+
+                {/* <input
+                    type="text"
+                    required
+                    value={formName}
+                    onChange={(e) => {
+                    setFormName(e.target.value)
+                     setFormNameError('')
+                       }}
+                      placeholder="e.g. Electrician, Carpentry"
+                      className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                       />
+
+{formNameError && (
+  <p className="mt-1 text-xs text-red-600">
+    {formNameError}
+  </p>
+)} */}
+
+                <input
+                  type="text"
+                  required
+                  value={formName}
+                  onChange={(e) => {
+                    const value = e.target.value
+
+                    setFormName(value)
+
+                    if (value === '') {
+                      setFormNameError('')
+                    } else if (!/^[A-Za-z ]*$/.test(value)) {
+                      setFormNameError('Category name can contain only letters and spaces')
+                    } else {
+                      setFormNameError('')
+                    }
+                  }}
+
+                  placeholder="e.g. Electrician, Carpentry"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 />
+
+                {formNameError && <p className="mt-1 text-xs text-red-600">{formNameError}</p>}
               </div>
 
               <div>
@@ -981,10 +1106,55 @@ export default function Categories() {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    id="accept-policies"
+                    checked={acceptPolicies}
+                    onChange={(e) => setAcceptPolicies(e.target.checked)}
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+
+                  <div className="text-xs leading-5 text-slate-600">
+                    <p>
+                      <label htmlFor="accept-policies">I agree to the </label>
+                      <Link
+                        to={ROUTE_PATHS.termsAndConditions}
+                        className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      >
+                        Terms &amp; Conditions
+                      </Link>
+                      <span> and </span>
+                      <Link
+                        to={ROUTE_PATHS.privacyPolicy}
+                        className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      >
+                        Privacy Policy
+                      </Link>
+                      <span>.</span>
+                    </p>
+                    <p id="policy-unavailable-note" className="mt-1 text-[11px] text-slate-500">
+                      The official policy documents have not been published in this app yet.
+                    </p>
+                  </div>
+                </div>
+
+                {!acceptPolicies && (
+                  <p className="mt-2 pl-6 text-[11px] text-slate-500">
+                    Please accept both policies before submitting the form.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+                    setIsModalOpen(false)
+                    setAcceptPolicies(false)
+                  }}
                   disabled={isSubmitting}
                   className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
@@ -993,8 +1163,8 @@ export default function Categories() {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  disabled={isSubmitting || !acceptPolicies}
+                  className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting
                     ? 'Saving...'

@@ -7,7 +7,7 @@ export interface DisputeRaisedBy {
 export interface DisputeListItem {
   id: number
   bookingId: number
-  status: 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'REJECTED' | string
+  status: 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'REJECTED' | string
   raisedBy: DisputeRaisedBy
   reasonSummary: string
   createdAt: string

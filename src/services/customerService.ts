@@ -47,15 +47,20 @@ export function getCustomerErrorMessage(error: unknown): string {
     const fieldErrors = getCustomerFieldErrors(error)
 
     let serverMessage = ''
+    let errorCode = ''
     if (typeof data === 'string') {
       serverMessage = data
     } else if (data && typeof data === 'object') {
+      errorCode = typeof data.code === 'string' ? data.code : ''
       serverMessage =
         (typeof data.message === 'string' ? data.message : '') ||
         (typeof data.error === 'string' ? data.error : '') ||
         (typeof data.detail === 'string' ? data.detail : '')
     }
 
+    if (status === 409 && errorCode === 'EMAIL_ALREADY_REGISTERED') {
+      return 'Email address is already registered'
+    }
     if (status === 400) {
       const firstFieldMsg = Object.values(fieldErrors)[0]
       return firstFieldMsg || serverMessage || 'Invalid customer data provided.'
@@ -95,6 +100,14 @@ export interface FetchCustomersParams {
   direction?: 'ASC' | 'DESC'
 }
 
+export interface CustomerPage {
+  customers: Customer[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
 // ─── API068: GET /api/v1/admin/customers ──────────────────────────────────────
 export async function fetchCustomers(params?: FetchCustomersParams): Promise<Customer[]> {
   const queryParams: Record<string, unknown> = {}
@@ -109,6 +122,53 @@ export async function fetchCustomers(params?: FetchCustomersParams): Promise<Cus
 
   const response = await axiosClient.get(ENDPOINTS.customers.list, { params: queryParams })
   return mapCustomersResponse(response.data)
+}
+
+export async function fetchCustomerPage(params?: FetchCustomersParams): Promise<CustomerPage> {
+  const page = params?.page ?? 0
+  const size = params?.size ?? 20
+  const queryParams: Record<string, unknown> = { page, size }
+  if (params?.search && params.search.trim()) queryParams.search = params.search.trim()
+  if (params?.status && params.status !== 'ALL') queryParams.status = params.status
+  if (params?.registeredFrom) queryParams.registeredFrom = params.registeredFrom
+  if (params?.registeredTo) queryParams.registeredTo = params.registeredTo
+  if (params?.sortBy) queryParams.sortBy = params.sortBy
+  if (params?.direction) queryParams.direction = params.direction
+
+  const response = await axiosClient.get<unknown>(ENDPOINTS.customers.list, {
+    params: queryParams,
+  })
+  const responseData = response.data
+  const pageData =
+    responseData &&
+    typeof responseData === 'object' &&
+    'data' in responseData &&
+    responseData.data &&
+    typeof responseData.data === 'object'
+      ? responseData.data
+      : responseData
+  const pageRecord =
+    pageData && typeof pageData === 'object' && !Array.isArray(pageData)
+      ? (pageData as Record<string, unknown>)
+      : {}
+  const customers = mapCustomersResponse(pageData)
+  const rawTotal = Number(pageRecord.totalElements ?? customers.length)
+  const rawPage = Number(pageRecord.number ?? pageRecord.page ?? pageRecord.currentPage ?? page)
+  const rawSize = Number(pageRecord.size ?? size)
+  const rawTotalPages = Number(pageRecord.totalPages)
+  const totalElements = Number.isFinite(rawTotal) && rawTotal >= 0 ? rawTotal : customers.length
+  const pageSize = Number.isFinite(rawSize) && rawSize > 0 ? rawSize : size
+
+  return {
+    customers,
+    page: Number.isFinite(rawPage) && rawPage >= 0 ? rawPage : page,
+    size: pageSize,
+    totalElements,
+    totalPages:
+      Number.isFinite(rawTotalPages) && rawTotalPages >= 0
+        ? rawTotalPages
+        : Math.ceil(totalElements / pageSize),
+  }
 }
 
 // ─── API069: GET /api/v1/admin/customers/summary ──────────────────────────────
