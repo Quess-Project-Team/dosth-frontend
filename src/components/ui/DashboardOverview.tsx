@@ -24,7 +24,21 @@ import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recha
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
-const COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626', '#64748B']
+const STATUS_COLORS: Record<string, string> = {
+  REQUESTED: '#E63946',
+  PENDING: '#F4A261',
+  ACCEPTED: '#2A9D8F',
+  CONFIRMED: '#4361EE',
+  IN_PROGRESS: '#9B5DE5',
+  COMPLETED: '#52B788',
+  CANCELLED: '#D63384',
+  REJECTED: '#6C757D',
+  EXPIRED: '#E9C46A',
+  NO_HELPER: '#00B4D8',
+  ASSIGNED: '#8D5524',
+}
+
+const STATUS_PALETTE = Object.values(STATUS_COLORS)
 
 interface StatCardProps {
   title: string
@@ -105,18 +119,59 @@ export default function DashboardOverview() {
   }, [dateRangeDays])
 
   // Booking status distribution
-  const bookingStatusData = data?.bookings?.byStatus
-    ? Object.entries(data.bookings.byStatus).map(([status, count]) => ({
-        name: status.replace(/_/g, ' '),
-        value: Number(count),
-      }))
+  const bookingStatusEntries: [string, number][] = data?.bookings?.byStatus
+    ? Object.entries(data.bookings.byStatus)
     : [
-        { name: 'Pending', value: 0 },
-        { name: 'Confirmed', value: 0 },
-        { name: 'Ongoing', value: 0 },
-        { name: 'Completed', value: 0 },
-        { name: 'Cancelled', value: 0 },
+        ['REQUESTED', 0],
+        ['PENDING', 0],
+        ['ACCEPTED', 0],
+        ['CONFIRMED', 0],
+        ['IN_PROGRESS', 0],
+        ['COMPLETED', 0],
+        ['CANCELLED', 0],
+        ['REJECTED', 0],
+        ['EXPIRED', 0],
       ]
+
+  const reservedStatusColors = new Set(
+    bookingStatusEntries
+      .map(
+        ([status]) =>
+          STATUS_COLORS[
+            status
+              .trim()
+              .toUpperCase()
+              .replace(/[\s-]+/g, '_')
+          ],
+      )
+      .filter((color): color is string => Boolean(color)),
+  )
+  const usedStatusColors = new Set<string>()
+  const bookingStatusData = bookingStatusEntries.map(([status, count], index) => {
+    const key = status
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_')
+    const color =
+      STATUS_COLORS[key] ??
+      STATUS_PALETTE.find(
+        (candidate) => !reservedStatusColors.has(candidate) && !usedStatusColors.has(candidate),
+      ) ??
+      `hsl(${(index * 137.508) % 360} 65% 45%)`
+
+    usedStatusColors.add(color)
+
+    return {
+      key,
+      name: status
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+      value: Number(count),
+      color,
+    }
+  })
 
   // Calculate Approved Helpers
   const approvedHelpers = helpers.filter((helper) => helper.approvalStatus === 'APPROVED').length
@@ -140,33 +195,16 @@ export default function DashboardOverview() {
     },
     {
       title: 'Verified Helpers',
-      // value: data?.helpers?.byApprovalStatus?.['APPROVED'] ?? 0,
       value: approvedHelpers,
       icon: ShieldCheck,
       color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     },
-
-    // {
-    //   title: 'Approved Helpers',
-    //   value: approvedHelpers,
-    //   icon: ShieldCheck,
-    //   color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
-    // },
-
     {
       title: 'Pending KYC',
       value: data ? data.kyc.pendingReview + data.kyc.inReview : 0,
       icon: Clock,
       color: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400',
     },
-    // {
-    //   title: 'Active Helpers',
-    //   // value: data ? data.helpers.activeAccounts : 0,
-    //   value: activeHelpers,
-    //   icon: Wifi,
-    //   color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-    // },
-
     {
       title: 'Active Helpers',
       value: activeHelpers,
@@ -418,8 +456,8 @@ export default function DashboardOverview() {
                   stroke="transparent"
                   strokeWidth={2}
                 >
-                  {bookingStatusData.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  {bookingStatusData.map((entry) => (
+                    <Cell key={entry.key} fill={entry.color} />
                   ))}
                 </Pie>
 
@@ -436,6 +474,20 @@ export default function DashboardOverview() {
                 />
 
                 <Legend
+                  content={() => (
+                    <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                      {bookingStatusData.map((entry) => (
+                        <span key={entry.key} className="inline-flex items-center gap-1">
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: entry.color }}
+                          />
+                          {entry.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   wrapperStyle={{
                     fontSize: '11px',
                     color: 'var(--dashboard-legend-text)',
