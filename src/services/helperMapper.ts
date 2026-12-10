@@ -35,7 +35,7 @@ export function mapHelperResponse(data: unknown): AdminHelper {
       id: '',
       fullName: '',
       approvalStatus: 'PENDING',
-      accountStatus: 'ACTIVE',
+      accountStatus: 'UNKNOWN',
       isDeactivated: false,
       ratingAverage: 0,
       ratingCount: 0,
@@ -79,7 +79,7 @@ export function mapHelperResponse(data: unknown): AdminHelper {
   const approvalStatus: HelperApprovalStatus = String(rawApproval).toUpperCase()
 
   const rawStatus = item.account_status ?? item.accountStatus ?? item.status
-  const statusStr = rawStatus != null ? String(rawStatus).toUpperCase() : ''
+  const statusStr = rawStatus != null ? String(rawStatus).trim().toUpperCase() : ''
 
   const isDeactivatedFlag =
     item.is_deactivated === true ||
@@ -88,7 +88,7 @@ export function mapHelperResponse(data: unknown): AdminHelper {
     statusStr === 'DEACTIVATED' ||
     approvalStatus === 'DEACTIVATED'
 
-  const accountStatus = isDeactivatedFlag ? 'DEACTIVATED' : statusStr || 'ACTIVE'
+  const accountStatus = isDeactivatedFlag ? 'DEACTIVATED' : statusStr || 'UNKNOWN'
 
   const rawRating =
     item.rating_average ??
