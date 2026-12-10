@@ -1,6 +1,19 @@
 import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
+import type { HelperMetrics } from '../types/dashboard.types'
 
 type RawRecord = Record<string, unknown>
+
+export function getHelperCount(value: unknown): number | '—' {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : '—'
+}
+
+export function mapHelperSummary(metrics: HelperMetrics | null | undefined) {
+  return {
+    total: getHelperCount(metrics?.total),
+    approved: getHelperCount(metrics?.activeApprovedHelpers),
+    deactivated: getHelperCount(metrics?.deactivatedHelpers),
+  }
+}
 
 export function isActiveApprovedHelper(helper: AdminHelper): boolean {
   return helper.accountStatus === 'ACTIVE' && helper.approvalStatus === 'APPROVED'
