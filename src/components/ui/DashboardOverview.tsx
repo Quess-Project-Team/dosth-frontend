@@ -19,6 +19,7 @@ import {
 import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 
 import { getAdminDashboard } from '../../services/dashboardService'
+import { mapDashboardHelperCounts } from '../../services/helperMapper'
 import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
 const COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626', '#64748B']
@@ -109,6 +110,7 @@ export default function DashboardOverview() {
       ]
 
   // Dashboard statistics
+  const helperCounts = mapDashboardHelperCounts(data?.helpers, data?.kyc)
   const stats = [
     {
       title: 'Total Customers',
@@ -118,25 +120,25 @@ export default function DashboardOverview() {
     },
     {
       title: 'Registered Helpers',
-      value: data ? data.helpers.total : 0,
+      value: helperCounts.total,
       icon: UserRoundCheck,
       color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
     },
     {
       title: 'Verified Helpers',
-      value: data?.helpers?.byApprovalStatus?.['APPROVED'] ?? 0,
+      value: helperCounts.verified,
       icon: ShieldCheck,
       color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     },
     {
       title: 'Pending KYC',
-      value: data ? data.kyc.pendingReview + data.kyc.inReview : 0,
+      value: helperCounts.pendingKyc,
       icon: Clock,
       color: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400',
     },
     {
       title: 'Active Helpers',
-      value: data ? data.helpers.activeAccounts : 0,
+      value: helperCounts.active,
       icon: Wifi,
       color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },

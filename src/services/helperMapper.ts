@@ -1,5 +1,5 @@
 import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
-import type { HelperMetrics } from '../types/dashboard.types'
+import type { HelperMetrics, KycMetrics } from '../types/dashboard.types'
 
 type RawRecord = Record<string, unknown>
 
@@ -12,6 +12,22 @@ export function mapHelperSummary(metrics: HelperMetrics | null | undefined) {
     total: getHelperCount(metrics?.total),
     approved: getHelperCount(metrics?.activeApprovedHelpers),
     deactivated: getHelperCount(metrics?.deactivatedHelpers),
+  }
+}
+
+export function mapDashboardHelperCounts(
+  metrics: HelperMetrics | null | undefined,
+  kyc: KycMetrics | null | undefined,
+) {
+  const pending = getHelperCount(kyc?.pendingReview)
+  const reviewing = getHelperCount(kyc?.inReview)
+  return {
+    total: getHelperCount(metrics?.total),
+    active: getHelperCount(metrics?.activeAccounts),
+    verified: getHelperCount(metrics?.byApprovalStatus?.APPROVED),
+    pendingKyc: getHelperCount(
+      typeof pending === 'number' && typeof reviewing === 'number' ? pending + reviewing : undefined,
+    ),
   }
 }
 
