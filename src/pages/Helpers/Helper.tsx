@@ -34,7 +34,9 @@ import {
   getHelperErrorMessage,
   updateHelper,
 } from '../../services/helperService'
-import { isActiveApprovedHelper } from '../../services/helperMapper'
+import { isActiveApprovedHelper, mapHelperSummary } from '../../services/helperMapper'
+import { getAdminDashboard } from '../../services/dashboardService'
+import type { HelperMetrics } from '../../types/dashboard.types'
 
 const AVATAR_COLORS = [
   'bg-blue-500',
@@ -629,6 +631,7 @@ function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function HelperManagement() {
   const [helpers, setHelpers] = useState<AdminHelper[]>([])
+  const [helperMetrics, setHelperMetrics] = useState<HelperMetrics | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -646,9 +649,21 @@ export default function HelperManagement() {
   const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
+    setHelperMetrics(null)
     try {
-      const data = await fetchHelpers()
-      setHelpers(data)
+      const [directory, dashboard] = await Promise.allSettled([fetchHelpers(), getAdminDashboard()])
+      const errors: string[] = []
+      if (directory.status === 'fulfilled') {
+        setHelpers(directory.value)
+      } else {
+        errors.push(getHelperErrorMessage(directory.reason))
+      }
+      if (dashboard.status === 'fulfilled') {
+        setHelperMetrics(dashboard.value.helpers)
+      } else {
+        errors.push(`Helper counts are unavailable. ${getHelperErrorMessage(dashboard.reason)}`)
+      }
+      if (errors.length) setError(errors.join(' '))
     } catch (err) {
       setError(getHelperErrorMessage(err))
     } finally {
@@ -662,18 +677,14 @@ export default function HelperManagement() {
 
   // Stats calculation
   const stats = useMemo(() => {
-    const total = helpers.length
-    const approved = helpers.filter(isActiveApprovedHelper).length
-    const deactivated = helpers.filter(
-      (h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED',
-    ).length
+    const { total, approved, deactivated } = mapHelperSummary(helperMetrics)
 
     const rated = helpers.filter((h) => h.ratingAverage > 0 || h.ratingCount > 0)
     const avgRating =
       rated.length > 0 ? rated.reduce((sum, h) => sum + h.ratingAverage, 0) / rated.length : 0
 
     return { total, approved, deactivated, avgRating }
-  }, [helpers])
+  }, [helpers, helperMetrics])
 
   // Filtered & Sorted
   const filtered = useMemo(() => {
@@ -713,13 +724,12 @@ export default function HelperManagement() {
   // Status Tab Counts
   const statusCounts = useMemo(() => {
     return {
-      ALL: helpers.length,
-      APPROVED: helpers.filter(isActiveApprovedHelper).length,
+      ALL: stats.total,
+      APPROVED: stats.approved,
       PENDING: helpers.filter((h) => h.approvalStatus === 'PENDING' && !h.isDeactivated).length,
-      DEACTIVATED: helpers.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
-        .length,
+      DEACTIVATED: stats.deactivated,
     }
-  }, [helpers])
+  }, [helpers, stats.total, stats.approved, stats.deactivated])
 
   const openDetail = (helper: AdminHelper) => {
     setDetailHelperInitial(helper)
