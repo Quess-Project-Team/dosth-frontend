@@ -21,17 +21,19 @@ import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recha
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
-const COLORS = [
-  '#F59E0B',
-  '#2563EB',
-  '#8B5CF6',
-  '#16A34A',
-  '#DC2626',
-  '#64748B',
-  '#0891B2',
-  '#DB2777',
-  '#65A30D',
-]
+const STATUS_COLORS: Record<string, string> = {
+  REQUESTED: '#F59E0B',
+  PENDING: '#FACC15',
+  ACCEPTED: '#0891B2',
+  CONFIRMED: '#2563EB',
+  IN_PROGRESS: '#8B5CF6',
+  COMPLETED: '#16A34A',
+  CANCELLED: '#DC2626',
+  REJECTED: '#DB2777',
+  EXPIRED: '#64748B',
+}
+
+const FALLBACK_COLORS = ['#F59E0B', '#2563EB', '#8B5CF6', '#16A34A', '#DC2626', '#64748B']
 
 interface StatCardProps {
   title: string
@@ -107,15 +109,20 @@ export default function DashboardOverview() {
   // Booking status distribution
   const bookingStatusData = data?.bookings?.byStatus
     ? Object.entries(data.bookings.byStatus).map(([status, count]) => ({
-        name: status.replace(/_/g, ' '),
+        key: status.toUpperCase(),
+        name: status.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
         value: Number(count),
       }))
     : [
-        { name: 'Pending', value: 0 },
-        { name: 'Confirmed', value: 0 },
-        { name: 'Ongoing', value: 0 },
-        { name: 'Completed', value: 0 },
-        { name: 'Cancelled', value: 0 },
+        { key: 'REQUESTED', name: 'Requested', value: 0 },
+        { key: 'PENDING', name: 'Pending', value: 0 },
+        { key: 'ACCEPTED', name: 'Accepted', value: 0 },
+        { key: 'CONFIRMED', name: 'Confirmed', value: 0 },
+        { key: 'IN_PROGRESS', name: 'In Progress', value: 0 },
+        { key: 'COMPLETED', name: 'Completed', value: 0 },
+        { key: 'CANCELLED', name: 'Cancelled', value: 0 },
+        { key: 'REJECTED', name: 'Rejected', value: 0 },
+        { key: 'EXPIRED', name: 'Expired', value: 0 },
       ]
 
   // Dashboard statistics
@@ -395,7 +402,12 @@ export default function DashboardOverview() {
                   strokeWidth={2}
                 >
                   {bookingStatusData.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                    <Cell
+                      key={entry.key}
+                      fill={
+                        STATUS_COLORS[entry.key] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length]
+                      }
+                    />
                   ))}
                 </Pie>
 

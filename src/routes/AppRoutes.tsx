@@ -108,6 +108,10 @@ export default function AppRoutes() {
           element={<Navigate to={ROUTE_PATHS.notifications} replace />}
         />
         <Route
+          path={ROUTE_PATHS.notificationsActivityPath}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
+        <Route
           path={ROUTE_PATHS.notification}
           element={<Navigate to={ROUTE_PATHS.notifications} replace />}
         />

@@ -16,5 +16,6 @@ export const ROUTE_PATHS = {
   settings: '/settings',
   notifications: '/notifications',
   notificationsActivity: '/notifications-activity',
+  notificationsActivityPath: '/notifications/activity',
   notification: '/notification',
 } as const
