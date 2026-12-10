@@ -19,6 +19,7 @@ import {
 import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 
 import { getAdminDashboard } from '../../services/dashboardService'
+import { mapDashboardHelperCounts } from '../../services/helperMapper'
 import type { AdminDashboardResponse } from '../../types/dashboard.types'
 
 const STATUS_COLORS: Record<string, string> = {
@@ -68,10 +69,6 @@ function formatDate(date: Date): string {
   const d = String(date.getDate()).padStart(2, '0')
 
   return `${y}-${m}-${d}`
-}
-
-function getDashboardCount(value: unknown): number | '—' {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : '—'
 }
 
 export default function DashboardOverview() {
@@ -168,20 +165,8 @@ export default function DashboardOverview() {
     }
   })
 
-  const pendingKycCount = getDashboardCount(data?.kyc?.pendingReview)
-  const inReviewKycCount = getDashboardCount(data?.kyc?.inReview)
-  const helperCounts = {
-    total: getDashboardCount(data?.helpers?.total),
-    active: getDashboardCount(data?.helpers?.activeAccounts),
-    verified: getDashboardCount(data?.helpers?.byApprovalStatus?.APPROVED),
-    pendingKyc: getDashboardCount(
-      typeof pendingKycCount === 'number' && typeof inReviewKycCount === 'number'
-        ? pendingKycCount + inReviewKycCount
-        : undefined,
-    ),
-  }
-
   // Dashboard statistics
+  const helperCounts = mapDashboardHelperCounts(data?.helpers, data?.kyc)
   const stats = [
     {
       title: 'Total Customers',
