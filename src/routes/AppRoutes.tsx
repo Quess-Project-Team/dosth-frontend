@@ -103,6 +103,18 @@ export default function AppRoutes() {
 
         {/* Notifications & Activity */}
         <Route path={ROUTE_PATHS.notifications} element={appPage(<Notifications />)} />
+        <Route
+          path={ROUTE_PATHS.notificationsActivity}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
+        <Route
+          path={ROUTE_PATHS.notificationsActivityPath}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
+        <Route
+          path={ROUTE_PATHS.notification}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
 
         {/* Audit Logs */}
         <Route path={ROUTE_PATHS.auditLogs} element={appPage(<AuditLogs />)} />
