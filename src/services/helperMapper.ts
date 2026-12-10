@@ -1,5 +1,5 @@
 import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
-import type { HelperMetrics, KycMetrics } from '../types/dashboard.types'
+
 
 type RawRecord = Record<string, unknown>
 
@@ -195,4 +195,56 @@ export function mapHelpersResponse(data: unknown): AdminHelper[] {
   }
 
   return []
+}
+
+// Safely convert API count values into numbers
+function getHelperCount(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value
+  }
+
+  if (typeof value === 'string' && value.trim() !== '') {
+    const count = Number(value)
+    return Number.isFinite(count) ? count : 0
+  }
+
+  return 0
+}
+
+// Safely read API objects
+function getHelperRecord(value: unknown): RawRecord {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as RawRecord) : {}
+}
+
+// Dashboard helper statistics
+export function mapDashboardHelperCounts(metrics: unknown, kyc: unknown) {
+  const helperMetrics = getHelperRecord(metrics)
+  const kycMetrics = getHelperRecord(kyc)
+  const approvalStatus = getHelperRecord(helperMetrics.byApprovalStatus)
+
+  const pending = getHelperCount(kycMetrics.pendingReview)
+  const reviewing = getHelperCount(kycMetrics.inReview)
+
+  return {
+    total: getHelperCount(helperMetrics.total),
+    active: getHelperCount(helperMetrics.activeAccounts),
+    verified: getHelperCount(approvalStatus.APPROVED),
+    pendingKyc: pending + reviewing,
+  }
+}
+
+// Helper summary statistics
+export function mapHelperSummary(metrics: unknown) {
+  const helperMetrics = getHelperRecord(metrics)
+
+  return {
+    total: getHelperCount(helperMetrics.total),
+    approved: getHelperCount(helperMetrics.activeApprovedHelpers),
+    deactivated: getHelperCount(helperMetrics.deactivatedHelpers),
+  }
+}
+
+// Check whether a helper is both active and approved
+export function isActiveApprovedHelper(helper: AdminHelper): boolean {
+  return helper.accountStatus === 'ACTIVE' && helper.approvalStatus === 'APPROVED'
 }
