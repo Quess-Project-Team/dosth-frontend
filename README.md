@@ -12,9 +12,10 @@ npm run dev
 ```
 
 Copy `.env.example` to `.env.development` and set `VITE_API_BASE_URL` before
-starting the app. For local development, use `http://localhost:8080`. The
-frontend appends endpoint paths under `/api/v1`; do not include that path in the
-base URL.
+starting the app. For local development, use `http://localhost:8080`. Vite
+proxies `/api` requests to this backend, avoiding browser CORS during local
+development. The frontend appends endpoint paths under `/api/v1`; do not include
+that path in the base URL.
 
 ## Scripts
 
@@ -47,11 +48,11 @@ src/
   utils/        Formatting, validation, and token storage
 ```
 
-The application includes the admin login, user-management, dashboard, and KYC
-verification screens. Dashboard, KYC, and user-management routes are available
-without authentication in Vite development mode for preview; production keeps
-these routes protected for admins. Other sidebar entries are placeholders and
-remain disabled.
+The root route (`/`) opens the admin login page when signed out and redirects
+authenticated admins to `/dashboard`. Admin pages, including `/dashboard`, can
+be previewed without authentication in Vite development mode; production keeps
+them protected for admins. Other sidebar entries are placeholders and remain
+disabled.
 
 ## API configuration
 
@@ -62,8 +63,9 @@ outside local development. Only localhost may use HTTP during development.
 
 Vite embeds `VITE_` variables in the frontend bundle. Never put backend secrets,
 database credentials, JWT signing keys, TOTP encryption keys, or other credentials
-in these variables. Configure the backend to allow the exact frontend origin
-through CORS; use explicit origins and the minimum required methods and headers.
+in these variables. For deployed frontends, configure the backend to allow the
+exact frontend origin through CORS; use explicit origins and the minimum required
+methods and headers.
 
 The endpoint paths are centralized in `src/api/endpoints.ts`. Admin
 authentication follows the backend DTOs: password login returns a challenge and

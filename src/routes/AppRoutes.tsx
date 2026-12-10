@@ -7,6 +7,7 @@ import DashboardLayout from '../components/layout/DashboardLayout'
 
 import Dashboard from '../pages/Dashboard/Dashboard'
 import Login from '../pages/Auth/Login'
+import PolicyDocument from '../pages/PolicyDocument/PolicyDocument'
 import Customers from '../pages/Customers/Customers'
 import KycVerification from '../pages/Helpers/KycVerification'
 import HelperManagement from '../pages/Helpers/Helper'
@@ -48,6 +49,14 @@ export default function AppRoutes() {
       <Routes>
         {/* Authentication */}
         <Route path={ROUTE_PATHS.login} element={<Login />} />
+        <Route
+          path={ROUTE_PATHS.termsAndConditions}
+          element={<PolicyDocument title="Terms & Conditions" />}
+        />
+        <Route
+          path={ROUTE_PATHS.privacyPolicy}
+          element={<PolicyDocument title="Privacy Policy" />}
+        />
 
         {/* Root Redirect */}
         <Route path="/" element={<RootRedirect />} />
@@ -94,6 +103,18 @@ export default function AppRoutes() {
 
         {/* Notifications & Activity */}
         <Route path={ROUTE_PATHS.notifications} element={appPage(<Notifications />)} />
+        <Route
+          path={ROUTE_PATHS.notificationsActivity}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
+        <Route
+          path={ROUTE_PATHS.notificationsActivityPath}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
+        <Route
+          path={ROUTE_PATHS.notification}
+          element={<Navigate to={ROUTE_PATHS.notifications} replace />}
+        />
 
         {/* Audit Logs */}
         <Route path={ROUTE_PATHS.auditLogs} element={appPage(<AuditLogs />)} />

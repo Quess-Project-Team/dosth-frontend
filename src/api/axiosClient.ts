@@ -55,7 +55,7 @@ axiosClient.interceptors.response.use(
       const refreshToken = tokenStorage.getRefreshToken()
       if (!refreshToken) {
         tokenStorage.clear()
-        if (!window.location.pathname.includes('/login')) {
+        if (!import.meta.env.DEV && !window.location.pathname.includes('/login')) {
           window.location.href = '/login'
         }
         return Promise.reject(error)
@@ -87,14 +87,14 @@ axiosClient.interceptors.response.use(
         return axiosClient.request(request)
       } catch (refreshError) {
         tokenStorage.clear()
-        if (!window.location.pathname.includes('/login')) {
+        if (!import.meta.env.DEV && !window.location.pathname.includes('/login')) {
           window.location.href = '/login'
         }
         return Promise.reject(refreshError)
       }
     }
 
-    if (isUnauthorized && !window.location.pathname.includes('/login')) {
+    if (isUnauthorized && !import.meta.env.DEV && !window.location.pathname.includes('/login')) {
       tokenStorage.clear()
       window.location.href = '/login'
     }

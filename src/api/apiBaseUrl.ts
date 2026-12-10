@@ -29,4 +29,4 @@ if (apiBaseUrl.protocol !== 'https:' && !(import.meta.env.MODE === 'development'
   throw new Error('VITE_API_BASE_URL must use HTTPS outside local development.')
 }
 
-export const API_BASE_URL = apiBaseUrl.origin
+export const API_BASE_URL = import.meta.env.DEV ? '' : apiBaseUrl.origin

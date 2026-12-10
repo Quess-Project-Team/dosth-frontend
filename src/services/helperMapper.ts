@@ -3,29 +3,6 @@ import type { HelperMetrics, KycMetrics } from '../types/dashboard.types'
 
 type RawRecord = Record<string, unknown>
 
-export function getHelperCount(value: unknown): number | '—' {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : '—'
-}
-
-export function mapDashboardHelperCounts(
-  metrics: HelperMetrics | null | undefined,
-  kyc: KycMetrics | null | undefined,
-) {
-  const pending = getHelperCount(kyc?.pendingReview)
-  const reviewing = getHelperCount(kyc?.inReview)
-
-  return {
-    total: getHelperCount(metrics?.total),
-    active: getHelperCount(metrics?.activeAccounts),
-    verified: getHelperCount(metrics?.byApprovalStatus?.APPROVED),
-    pendingKyc: getHelperCount(
-      typeof pending === 'number' && typeof reviewing === 'number'
-        ? pending + reviewing
-        : undefined,
-    ),
-  }
-}
-
 function extractCategories(raw: unknown): string[] {
   if (Array.isArray(raw)) {
     return raw
