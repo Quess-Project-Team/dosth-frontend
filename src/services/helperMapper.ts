@@ -1,6 +1,41 @@
 import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
+import type { HelperMetrics, KycMetrics } from '../types/dashboard.types'
 
 type RawRecord = Record<string, unknown>
+
+export function getHelperCount(value: unknown): number | '—' {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : '—'
+}
+
+export function mapHelperSummary(metrics: HelperMetrics | null | undefined) {
+  return {
+    total: getHelperCount(metrics?.total),
+    approved: getHelperCount(metrics?.activeApprovedHelpers),
+    deactivated: getHelperCount(metrics?.deactivatedHelpers),
+  }
+}
+
+export function mapDashboardHelperCounts(
+  metrics: HelperMetrics | null | undefined,
+  kyc: KycMetrics | null | undefined,
+) {
+  const pending = getHelperCount(kyc?.pendingReview)
+  const reviewing = getHelperCount(kyc?.inReview)
+  return {
+    total: getHelperCount(metrics?.total),
+    active: getHelperCount(metrics?.activeAccounts),
+    verified: getHelperCount(metrics?.byApprovalStatus?.APPROVED),
+    pendingKyc: getHelperCount(
+      typeof pending === 'number' && typeof reviewing === 'number'
+        ? pending + reviewing
+        : undefined,
+    ),
+  }
+}
+
+export function isActiveApprovedHelper(helper: AdminHelper): boolean {
+  return helper.accountStatus === 'ACTIVE' && helper.approvalStatus === 'APPROVED'
+}
 
 function extractCategories(raw: unknown): string[] {
   if (Array.isArray(raw)) {
@@ -35,7 +70,7 @@ export function mapHelperResponse(data: unknown): AdminHelper {
       id: '',
       fullName: '',
       approvalStatus: 'PENDING',
-      accountStatus: 'ACTIVE',
+      accountStatus: 'UNKNOWN',
       isDeactivated: false,
       ratingAverage: 0,
       ratingCount: 0,
@@ -79,7 +114,7 @@ export function mapHelperResponse(data: unknown): AdminHelper {
   const approvalStatus: HelperApprovalStatus = String(rawApproval).toUpperCase()
 
   const rawStatus = item.account_status ?? item.accountStatus ?? item.status
-  const statusStr = rawStatus != null ? String(rawStatus).toUpperCase() : ''
+  const statusStr = rawStatus != null ? String(rawStatus).trim().toUpperCase() : ''
 
   const isDeactivatedFlag =
     item.is_deactivated === true ||
@@ -88,7 +123,7 @@ export function mapHelperResponse(data: unknown): AdminHelper {
     statusStr === 'DEACTIVATED' ||
     approvalStatus === 'DEACTIVATED'
 
-  const accountStatus = isDeactivatedFlag ? 'DEACTIVATED' : statusStr || 'ACTIVE'
+  const accountStatus = isDeactivatedFlag ? 'DEACTIVATED' : statusStr || 'UNKNOWN'
 
   const rawRating =
     item.rating_average ??
