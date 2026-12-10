@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
+import { fetchHelpers } from '../../services/helperService'
+import type { AdminHelper } from '../../types/helper.types'
+
 import {
   Users,
   UserRoundCheck,
@@ -59,6 +62,9 @@ function formatDate(date: Date): string {
 export default function DashboardOverview() {
   const [dateRangeDays, setDateRangeDays] = useState('30')
   const [data, setData] = useState<AdminDashboardResponse | null>(null)
+
+  const [helpers, setHelpers] = useState<AdminHelper[]>([])
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -78,6 +84,10 @@ export default function DashboardOverview() {
       const res = await getAdminDashboard(fromStr, toStr)
 
       setData(res)
+
+      // Fetch helper details from Helper Management API
+      const helperList = await fetchHelpers()
+      setHelpers(helperList)
     } catch (err: unknown) {
       const message =
         err && typeof err === 'object' && 'message' in err
@@ -108,6 +118,12 @@ export default function DashboardOverview() {
         { name: 'Cancelled', value: 0 },
       ]
 
+  // Calculate Approved Helpers
+  const approvedHelpers = helpers.filter((helper) => helper.approvalStatus === 'APPROVED').length
+
+  // Calculate Active Helpers
+  const activeHelpers = helpers.filter((helper) => helper.accountStatus === 'ACTIVE').length
+
   // Dashboard statistics
   const stats = [
     {
@@ -124,22 +140,40 @@ export default function DashboardOverview() {
     },
     {
       title: 'Verified Helpers',
-      value: data?.helpers?.byApprovalStatus?.['APPROVED'] ?? 0,
+      // value: data?.helpers?.byApprovalStatus?.['APPROVED'] ?? 0,
+      value: approvedHelpers,
       icon: ShieldCheck,
       color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     },
+
+    // {
+    //   title: 'Approved Helpers',
+    //   value: approvedHelpers,
+    //   icon: ShieldCheck,
+    //   color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
+    // },
+
     {
       title: 'Pending KYC',
       value: data ? data.kyc.pendingReview + data.kyc.inReview : 0,
       icon: Clock,
       color: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400',
     },
+    // {
+    //   title: 'Active Helpers',
+    //   // value: data ? data.helpers.activeAccounts : 0,
+    //   value: activeHelpers,
+    //   icon: Wifi,
+    //   color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
+    // },
+
     {
       title: 'Active Helpers',
-      value: data ? data.helpers.activeAccounts : 0,
+      value: activeHelpers,
       icon: Wifi,
       color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },
+
     {
       title: 'Active Bookings',
       value:
