@@ -10,6 +10,11 @@ export interface HelperMetrics {
   byApprovalStatus: Record<string, number>
   activeAccounts: number
   newInRange: number
+  // Optional during rolling upgrades; absence must not be displayed as zero.
+  activeApprovedHelpers?: number
+  activePendingHelpers?: number
+  suspendedHelpers?: number
+  deactivatedHelpers?: number
 }
 
 export interface KycMetrics {
