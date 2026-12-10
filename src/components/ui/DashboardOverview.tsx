@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
-import { fetchHelpers } from '../../services/helperService'
-import type { AdminHelper } from '../../types/helper.types'
-
 import {
   Users,
   UserRoundCheck,
@@ -73,11 +70,13 @@ function formatDate(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
+function getDashboardCount(value: unknown): number | '—' {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : '—'
+}
+
 export default function DashboardOverview() {
   const [dateRangeDays, setDateRangeDays] = useState('30')
   const [data, setData] = useState<AdminDashboardResponse | null>(null)
-
-  const [helpers, setHelpers] = useState<AdminHelper[]>([])
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -98,10 +97,6 @@ export default function DashboardOverview() {
       const res = await getAdminDashboard(fromStr, toStr)
 
       setData(res)
-
-      // Fetch helper details from Helper Management API
-      const helperList = await fetchHelpers()
-      setHelpers(helperList)
     } catch (err: unknown) {
       const message =
         err && typeof err === 'object' && 'message' in err
@@ -173,11 +168,18 @@ export default function DashboardOverview() {
     }
   })
 
-  // Calculate Approved Helpers
-  const approvedHelpers = helpers.filter((helper) => helper.approvalStatus === 'APPROVED').length
-
-  // Calculate Active Helpers
-  const activeHelpers = helpers.filter((helper) => helper.accountStatus === 'ACTIVE').length
+  const pendingKycCount = getDashboardCount(data?.kyc?.pendingReview)
+  const inReviewKycCount = getDashboardCount(data?.kyc?.inReview)
+  const helperCounts = {
+    total: getDashboardCount(data?.helpers?.total),
+    active: getDashboardCount(data?.helpers?.activeAccounts),
+    verified: getDashboardCount(data?.helpers?.byApprovalStatus?.APPROVED),
+    pendingKyc: getDashboardCount(
+      typeof pendingKycCount === 'number' && typeof inReviewKycCount === 'number'
+        ? pendingKycCount + inReviewKycCount
+        : undefined,
+    ),
+  }
 
   // Dashboard statistics
   const stats = [
@@ -189,25 +191,25 @@ export default function DashboardOverview() {
     },
     {
       title: 'Registered Helpers',
-      value: data ? data.helpers.total : 0,
+      value: helperCounts.total,
       icon: UserRoundCheck,
       color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
     },
     {
       title: 'Verified Helpers',
-      value: approvedHelpers,
+      value: helperCounts.verified,
       icon: ShieldCheck,
       color: 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     },
     {
       title: 'Pending KYC',
-      value: data ? data.kyc.pendingReview + data.kyc.inReview : 0,
+      value: helperCounts.pendingKyc,
       icon: Clock,
       color: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400',
     },
     {
       title: 'Active Helpers',
-      value: activeHelpers,
+      value: helperCounts.active,
       icon: Wifi,
       color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },
