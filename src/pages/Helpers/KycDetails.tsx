@@ -208,20 +208,17 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
 
   const currentStatus = String(details?.status ?? application.status ?? '').toUpperCase()
 
+  // Check the actual KYC application status
+  // const isSubmitted = currentStatus === 'SUBMITTED'
 
-// Check the actual KYC application status
-const isSubmitted = currentStatus === 'SUBMITTED'
+  // const isInReview = currentStatus === 'IN_REVIEW'
 
-const isInReview = currentStatus === 'IN_REVIEW'
+  // Reviewer authorization must come from the backend/authentication data.
+  // const isAssignedReviewer = false
 
-// Reviewer authorization must come from the backend/authentication data.
-const isAssignedReviewer = false
-
-const canMakeDecision = isInReview && isAssignedReviewer
-
-
-
-
+  // const canMakeDecision = isInReview && isAssignedReviewer
+  // Check the actual KYC application status
+  // const isInReview = currentStatus === 'IN_REVIEW'
 
   const badgeStatus: KycStatus =
     currentStatus === 'APPROVED'

@@ -35,7 +35,6 @@ export function mapHelperResponse(data: unknown): AdminHelper {
       id: '',
       fullName: '',
       approvalStatus: 'PENDING',
-      // accountStatus: 'ACTIVE',
       accountStatus: 'UNKNOWN',
       isDeactivated: false,
       ratingAverage: 0,
@@ -79,35 +78,15 @@ export function mapHelperResponse(data: unknown): AdminHelper {
   const rawApproval = item.approval_status ?? item.approvalStatus ?? 'PENDING'
   const approvalStatus: HelperApprovalStatus = String(rawApproval).toUpperCase()
 
-  // const rawStatus = item.account_status ?? item.accountStatus ?? item.status
-  const rawStatus = item.account_status ?? item.accountStatus
-  const statusStr = rawStatus != null ? String(rawStatus).toUpperCase() : ''
-
-  //   const isDeactivatedFlag =
-  //     item.is_deactivated === true ||
-  //     item.isDeactivated === true ||
-  //     item.deactivated === true ||
-  //     statusStr === 'DEACTIVATED' ||
-  //     approvalStatus === 'DEACTIVATED'
-
-  //   // const accountStatus = isDeactivatedFlag ? 'DEACTIVATED' : statusStr || 'ACTIVE'
-
-  // const accountStatus = isDeactivatedFlag
-  //   ? 'DEACTIVATED'
-  //   : statusStr || 'UNKNOWN'
-
-  //   const rawRating =
-  //     item.rating_average ??
-  //     item.ratingAverage ??
-  //     item.rating ??
-  //     item.avg_rating ??
-  //     item.averageRating
+  const rawStatus = item.account_status ?? item.accountStatus ?? item.status
+  const statusStr = rawStatus != null ? String(rawStatus).trim().toUpperCase() : ''
 
   const isDeactivatedFlag =
     item.is_deactivated === true ||
     item.isDeactivated === true ||
     item.deactivated === true ||
-    statusStr === 'DEACTIVATED'
+    statusStr === 'DEACTIVATED' ||
+    approvalStatus === 'DEACTIVATED'
 
   const accountStatus = isDeactivatedFlag ? 'DEACTIVATED' : statusStr || 'UNKNOWN'
 
@@ -117,7 +96,6 @@ export function mapHelperResponse(data: unknown): AdminHelper {
     item.rating ??
     item.avg_rating ??
     item.averageRating
-
   const ratingAverage = rawRating != null ? Number(rawRating) || 0 : 0
 
   const rawRatingCount =
