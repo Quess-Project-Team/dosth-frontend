@@ -26,7 +26,9 @@ export function mapDashboardHelperCounts(
     active: getHelperCount(metrics?.activeAccounts),
     verified: getHelperCount(metrics?.byApprovalStatus?.APPROVED),
     pendingKyc: getHelperCount(
-      typeof pending === 'number' && typeof reviewing === 'number' ? pending + reviewing : undefined,
+      typeof pending === 'number' && typeof reviewing === 'number'
+        ? pending + reviewing
+        : undefined,
     ),
   }
 }

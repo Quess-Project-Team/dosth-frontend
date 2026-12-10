@@ -5,7 +5,11 @@ import { isActiveApprovedHelper, mapHelperResponse } from '../src/services/helpe
 test('account status mapping preserves account/approval independence', () => {
   for (const status of ['ACTIVE', 'SUSPENDED', 'DEACTIVATED']) {
     for (const approval of ['APPROVED', 'PENDING_APPROVAL', 'REJECTED', 'SUSPENDED']) {
-      const helper = mapHelperResponse({ user_id: 1, account_status: ` ${status.toLowerCase()} `, approval_status: approval })
+      const helper = mapHelperResponse({
+        user_id: 1,
+        account_status: ` ${status.toLowerCase()} `,
+        approval_status: approval,
+      })
       assert.equal(helper.accountStatus, status)
       assert.equal(helper.approvalStatus, approval)
       assert.equal(helper.isDeactivated, status === 'DEACTIVATED')
