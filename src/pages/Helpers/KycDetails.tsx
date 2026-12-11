@@ -84,21 +84,21 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
 
   const helperId = application.helper_id
 
-const currentStatus = details?.status ?? application.status
+  const currentStatus = details?.status ?? application.status
 
-const normalizedStatus = String(currentStatus ?? '').toUpperCase()
+  const normalizedStatus = String(currentStatus ?? '').toUpperCase()
 
-const isSubmitted = normalizedStatus === 'SUBMITTED'
-const isInReview = normalizedStatus === 'IN_REVIEW'
+  const isSubmitted = normalizedStatus === 'SUBMITTED'
+  const isInReview = normalizedStatus === 'IN_REVIEW'
 
-const badgeStatus: KycStatus =
-  normalizedStatus === 'DRAFT' ||
-  normalizedStatus === 'SUBMITTED' ||
-  normalizedStatus === 'IN_REVIEW' ||
-  normalizedStatus === 'APPROVED' ||
-  normalizedStatus === 'REJECTED'
-    ? (normalizedStatus as KycStatus)
-    : 'SUBMITTED'
+  const badgeStatus: KycStatus =
+    normalizedStatus === 'DRAFT' ||
+    normalizedStatus === 'SUBMITTED' ||
+    normalizedStatus === 'IN_REVIEW' ||
+    normalizedStatus === 'APPROVED' ||
+    normalizedStatus === 'REJECTED'
+      ? (normalizedStatus as KycStatus)
+      : 'SUBMITTED'
 
   // const currentStatus = details?.status ?? application.status
 
@@ -353,22 +353,22 @@ const badgeStatus: KycStatus =
   // const documents = details?.documents ?? []
   // const currentStatus = details?.status ?? application.status
 
-//   const currentStatus = details?.status ?? application.status
+  //   const currentStatus = details?.status ?? application.status
 
-// const normalizedStatus = String(currentStatus ?? '').toUpperCase()
+  // const normalizedStatus = String(currentStatus ?? '').toUpperCase()
 
-// const isSubmitted = normalizedStatus === 'SUBMITTED'
-// const isInReview = normalizedStatus === 'IN_REVIEW'
+  // const isSubmitted = normalizedStatus === 'SUBMITTED'
+  // const isInReview = normalizedStatus === 'IN_REVIEW'
 
-// const badgeStatus: KycStatus =
-//   normalizedStatus === 'DRAFT' ||
-//   normalizedStatus === 'SUBMITTED' ||
-//   normalizedStatus === 'IN_REVIEW' ||
-//   normalizedStatus === 'APPROVED' ||
-//   normalizedStatus === 'REJECTED'
-//     ? normalizedStatus
-//     : 'SUBMITTED'
-const documents = details?.documents ?? []
+  // const badgeStatus: KycStatus =
+  //   normalizedStatus === 'DRAFT' ||
+  //   normalizedStatus === 'SUBMITTED' ||
+  //   normalizedStatus === 'IN_REVIEW' ||
+  //   normalizedStatus === 'APPROVED' ||
+  //   normalizedStatus === 'REJECTED'
+  //     ? normalizedStatus
+  //     : 'SUBMITTED'
+  const documents = details?.documents ?? []
   return (
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-3">
@@ -654,5 +654,3 @@ const documents = details?.documents ?? []
     </>
   )
 }
-
- 
