@@ -2,6 +2,7 @@ export type BookingStatus = 'Pending' | 'Approved' | 'Rejected' | 'Completed'
 
 export interface Booking {
   id: string
+  categoryId?: string
   customerName: string
   helperName: string
   service: string

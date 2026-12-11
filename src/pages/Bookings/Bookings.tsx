@@ -7,12 +7,19 @@ import BookingFilters from '../../components/bookings/BookingFilters'
 import BookingTable from '../../components/bookings/BookingTable'
 
 import { getBookings } from '../../services/bookingService'
+import { fetchCategories } from '../../services/categoryService'
 import type { Booking } from '../../types/booking.types'
+import type { ServiceCategory } from '../../types/category.types'
+import { isValidCalendarDate } from '../../utils/calendarDate'
+import { matchesBookingDate, matchesBookingService } from '../../utils/bookingFilters'
 
 export function Bookings() {
   const navigate = useNavigate()
 
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>([])
+  const [servicesLoading, setServicesLoading] = useState(true)
+  const [servicesError, setServicesError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,14 +27,20 @@ export function Bookings() {
   const [status, setStatus] = useState('All')
   const [service, setService] = useState('All')
   const [date, setDate] = useState('')
+  const [dateError, setDateError] = useState<string | null>(null)
 
-  const fetchBookingsList = async () => {
+  const [appliedSearch, setAppliedSearch] = useState('')
+  const [appliedStatus, setAppliedStatus] = useState('All')
+  const [appliedService, setAppliedService] = useState('All')
+  const [appliedDate, setAppliedDate] = useState('')
+
+  const fetchBookingsList = async (query = appliedSearch) => {
     setLoading(true)
     setError(null)
 
     try {
       const res = await getBookings({
-        q: search.trim() || undefined,
+        q: query.trim() || undefined,
         size: 100,
       })
 
@@ -44,24 +57,79 @@ export function Bookings() {
     }
   }
 
+  const fetchServiceCategories = async () => {
+    setServicesLoading(true)
+    setServicesError(null)
+
+    try {
+      const categories = await fetchCategories({ active: 'true' })
+      setServiceCategories(categories.filter((category) => category.active))
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : 'Failed to load active service categories.'
+
+      setServicesError(message)
+    } finally {
+      setServicesLoading(false)
+    }
+  }
+
+  const handleDateChange = (value: string, isInvalidInput = false) => {
+    if (isInvalidInput) {
+      setDate('')
+      setDateError('Enter a valid calendar date.')
+      return
+    }
+
+    if (!value) {
+      setDate('')
+      setDateError(null)
+      return
+    }
+
+    if (!isValidCalendarDate(value)) {
+      setDate('')
+      setDateError('Enter a valid calendar date.')
+      return
+    }
+
+    setDate(value)
+    setDateError(null)
+  }
+
+  const applyFilters = () => {
+    if (dateError || (date && !isValidCalendarDate(date))) {
+      if (!dateError) setDateError('Enter a valid calendar date.')
+      return
+    }
+
+    setAppliedSearch(search)
+    setAppliedStatus(status)
+    setAppliedService(service)
+    setAppliedDate(date)
+  }
+
   useEffect(() => {
-    fetchBookingsList()
+    void fetchBookingsList()
+    void fetchServiceCategories()
   }, [])
 
   // Search and filter bookings
   const filteredBookings = useMemo(() => {
     return bookings.filter((booking) => {
       const matchesSearch =
-        booking.id.toLowerCase().includes(search.toLowerCase()) ||
-        booking.customerName.toLowerCase().includes(search.toLowerCase())
+        booking.id.toLowerCase().includes(appliedSearch.toLowerCase()) ||
+        booking.customerName.toLowerCase().includes(appliedSearch.toLowerCase())
 
-      const matchesStatus = status === 'All' || booking.status === status
-      const matchesService = service === 'All' || booking.service === service
-      const matchesDate = !date || booking.bookingDate === date
+      const matchesStatus = appliedStatus === 'All' || booking.status === appliedStatus
+      const matchesService = matchesBookingService(booking.categoryId, appliedService)
+      const matchesDate = matchesBookingDate(booking.bookingDate, appliedDate)
 
       return matchesSearch && matchesStatus && matchesService && matchesDate
     })
-  }, [bookings, search, status, service, date])
+  }, [bookings, appliedSearch, appliedStatus, appliedService, appliedDate])
 
   return (
     <div className="bookings-page min-h-full space-y-6 bg-[#f7f6ff] p-4 text-gray-800 md:p-6">
@@ -80,7 +148,7 @@ export function Bookings() {
 
         <button
           type="button"
-          onClick={fetchBookingsList}
+          onClick={() => void fetchBookingsList()}
           disabled={loading}
           className="flex items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-purple-700 shadow-sm hover:bg-purple-50 disabled:opacity-50"
         >
@@ -97,7 +165,7 @@ export function Bookings() {
 
           <button
             type="button"
-            onClick={fetchBookingsList}
+            onClick={() => void fetchBookingsList()}
             className="ml-auto font-semibold underline"
           >
             Retry
@@ -114,10 +182,16 @@ export function Bookings() {
         status={status}
         service={service}
         date={date}
+        serviceCategories={serviceCategories}
+        servicesLoading={servicesLoading}
+        servicesError={servicesError}
+        dateError={dateError}
         onSearchChange={setSearch}
         onStatusChange={setStatus}
         onServiceChange={setService}
-        onDateChange={setDate}
+        onDateChange={handleDateChange}
+        onApplyFilters={applyFilters}
+        onRetryServices={() => void fetchServiceCategories()}
       />
 
       {/* Booking Table */}

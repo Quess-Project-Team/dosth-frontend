@@ -1,6 +1,7 @@
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
 import type { Booking, BookingStatus } from '../types/booking.types'
+import { getCalendarDateFromTimestamp } from '../utils/calendarDate'
 
 export interface BackendBookingListItem {
   id: number
@@ -88,12 +89,16 @@ export function mapBackendStatusToBookingStatus(backendStatus: string): BookingS
 }
 
 export function mapBackendListItemToBooking(item: BackendBookingListItem): Booking {
-  const dateObj = new Date(item.scheduledAt || item.createdAt)
+  const bookingDateSource = item.scheduledAt || item.createdAt
+  const dateObj = new Date(bookingDateSource)
   const isValidDate = !isNaN(dateObj.getTime())
+  const sourceDate = getCalendarDateFromTimestamp(bookingDateSource)
 
-  const bookingDate = isValidDate
-    ? dateObj.toISOString().slice(0, 10)
-    : new Date().toISOString().slice(0, 10)
+  const bookingDate = sourceDate
+    ? sourceDate
+    : isValidDate
+      ? dateObj.toISOString().slice(0, 10)
+      : new Date().toISOString().slice(0, 10)
 
   const bookingTime = isValidDate
     ? dateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
@@ -106,6 +111,7 @@ export function mapBackendListItemToBooking(item: BackendBookingListItem): Booki
 
   return {
     id: String(item.id),
+    categoryId: item.category ? String(item.category.id) : undefined,
     customerName: item.customer?.fullName || 'Anonymous Customer',
     helperName: item.helper?.fullName || 'Not Assigned',
     service: item.category?.name || 'General Help',
