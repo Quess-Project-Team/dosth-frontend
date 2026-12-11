@@ -74,6 +74,7 @@ function formatDate(date: Date): string {
 export default function DashboardOverview() {
   const [dateRangeDays, setDateRangeDays] = useState('30')
   const [data, setData] = useState<AdminDashboardResponse | null>(null)
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -197,6 +198,7 @@ export default function DashboardOverview() {
       icon: Wifi,
       color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
     },
+
     {
       title: 'Active Bookings',
       value:
