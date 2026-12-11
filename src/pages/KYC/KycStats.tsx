@@ -81,7 +81,11 @@ export default function KycStats({ applications }: KycStatsProps) {
   const total = applications.length
 
   // Count applications according to their status
-  const pending = applications.filter((item) => item.status === 'PENDING_APPROVAL').length
+  // const pending = applications.filter((item) => item.status === 'PENDING_APPROVAL').length
+
+  const pending = applications.filter(
+    (item) => item.status === 'SUBMITTED' || item.status === 'IN_REVIEW',
+  ).length
 
   const approved = applications.filter((item) => item.status === 'APPROVED').length
 

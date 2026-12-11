@@ -267,10 +267,21 @@ function extractApplications(response: unknown): KycApplication[] {
 
     const rawStatus = getString(item.status).toUpperCase()
 
+    // const status: KycApplication['status'] =
+    //   rawStatus === 'APPROVED' || rawStatus === 'REJECTED' || rawStatus === 'PENDING_APPROVAL'
+    //     ? rawStatus
+    //     : 'PENDING_APPROVAL'
+
     const status: KycApplication['status'] =
-      rawStatus === 'APPROVED' || rawStatus === 'REJECTED' || rawStatus === 'PENDING_APPROVAL'
-        ? rawStatus
-        : 'PENDING_APPROVAL'
+      rawStatus === 'APPROVED'
+        ? 'APPROVED'
+        : rawStatus === 'REJECTED'
+          ? 'REJECTED'
+          : rawStatus === 'DRAFT'
+            ? 'DRAFT'
+            : rawStatus === 'IN_REVIEW'
+              ? 'IN_REVIEW'
+              : 'SUBMITTED'
 
     return {
       helper_id: getString(item.helper_id),

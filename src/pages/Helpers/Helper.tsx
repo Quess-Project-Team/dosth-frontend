@@ -676,15 +676,105 @@ export default function HelperManagement() {
   }, [loadData])
 
   // Stats calculation
-  const stats = useMemo(() => {
-    const { total, approved, deactivated } = mapHelperSummary(helperMetrics)
+  // const stats = useMemo(() => {
+  //   const { total, approved, deactivated } = mapHelperSummary(helperMetrics)
 
-    const rated = helpers.filter((h) => h.ratingAverage > 0 || h.ratingCount > 0)
-    const avgRating =
-      rated.length > 0 ? rated.reduce((sum, h) => sum + h.ratingAverage, 0) / rated.length : 0
+  //   const rated = helpers.filter((h) => h.ratingAverage > 0 || h.ratingCount > 0)
+  //   const avgRating =
+  //     rated.length > 0 ? rated.reduce((sum, h) => sum + h.ratingAverage, 0) / rated.length : 0
 
-    return { total, approved, deactivated, avgRating }
+  //   return { total, approved, deactivated, avgRating }
+  // }, [helpers, helperMetrics])
+
+  useEffect(() => {
+    console.log('HELPER DIRECTORY:', helpers)
+    console.log('DASHBOARD METRICS:', helperMetrics)
+    console.log('MAPPED DASHBOARD:', mapHelperSummary(helperMetrics))
   }, [helpers, helperMetrics])
+
+  // Stats calculation
+  const stats = useMemo(() => {
+    // Total registered helpers
+    const total = helpers.length
+
+    // Active and approved helpers
+    const approved = helpers.filter((helper) => {
+      return (
+        isActiveApprovedHelper(helper) &&
+        !helper.isDeactivated &&
+        helper.accountStatus !== 'DEACTIVATED'
+      )
+    }).length
+
+    // Deactivated helpers
+    const deactivated = helpers.filter((helper) => {
+      return helper.isDeactivated === true || helper.accountStatus?.toUpperCase() === 'DEACTIVATED'
+    }).length
+
+    // Average rating
+    const rated = helpers.filter((helper) => helper.ratingAverage > 0 || helper.ratingCount > 0)
+
+    const avgRating =
+      rated.length > 0
+        ? rated.reduce((sum, helper) => sum + helper.ratingAverage, 0) / rated.length
+        : 0
+
+    return {
+      total,
+      approved,
+      deactivated,
+      avgRating,
+    }
+  }, [helpers])
+
+  // // Stats calculation
+  // const stats = useMemo(() => {
+  //   // Calculate counts directly from helper directory
+  //   const totalFromHelpers = helpers.length
+
+  //   const approvedFromHelpers = helpers.filter(
+  //     (helper) => isActiveApprovedHelper(helper)
+  //   ).length
+
+  //   const deactivatedFromHelpers = helpers.filter(
+  //     (helper) =>
+  //       helper.isDeactivated ||
+  //       helper.accountStatus === 'DEACTIVATED'
+  //   ).length
+
+  //   // Use dashboard metrics when available.
+  //   // Otherwise, calculate counts from the helper directory.
+  //   const dashboardStats = mapHelperSummary(helperMetrics)
+
+  //   const total = helperMetrics
+  //     ? dashboardStats.total
+  //     : totalFromHelpers
+
+  //   const approved = helperMetrics
+  //     ? dashboardStats.approved
+  //     : approvedFromHelpers
+
+  //   const deactivated = helperMetrics
+  //     ? dashboardStats.deactivated
+  //     : deactivatedFromHelpers
+
+  //   const rated = helpers.filter(
+  //     (helper) => helper.ratingAverage > 0 || helper.ratingCount > 0
+  //   )
+
+  //   const avgRating =
+  //     rated.length > 0
+  //       ? rated.reduce((sum, helper) => sum + helper.ratingAverage, 0) /
+  //         rated.length
+  //       : 0
+
+  //   return {
+  //     total,
+  //     approved,
+  //     deactivated,
+  //     avgRating,
+  //   }
+  // }, [helpers, helperMetrics])
 
   // Filtered & Sorted
   const filtered = useMemo(() => {
@@ -722,14 +812,28 @@ export default function HelperManagement() {
   }, [helpers, search, statusFilter, sortBy])
 
   // Status Tab Counts
+  //       const statusCounts = useMemo(() => {
+  //   return {
+  //     ALL: stats.total,
+  //     APPROVED: stats.approved,
+  //     PENDING: helpers.filter((h) => h.approvalStatus === 'PENDING' && !h.isDeactivated).length,
+  //     DEACTIVATED: stats.deactivated,
+  //   }
+  // }, [helpers, stats.total, stats.approved, stats.deactivated])
+
   const statusCounts = useMemo(() => {
     return {
       ALL: stats.total,
       APPROVED: stats.approved,
-      PENDING: helpers.filter((h) => h.approvalStatus === 'PENDING' && !h.isDeactivated).length,
+      PENDING: helpers.filter(
+        (helper) =>
+          helper.approvalStatus?.toUpperCase() === 'PENDING' &&
+          !helper.isDeactivated &&
+          helper.accountStatus !== 'DEACTIVATED',
+      ).length,
       DEACTIVATED: stats.deactivated,
     }
-  }, [helpers, stats.total, stats.approved, stats.deactivated])
+  }, [helpers, stats])
 
   const openDetail = (helper: AdminHelper) => {
     setDetailHelperInitial(helper)

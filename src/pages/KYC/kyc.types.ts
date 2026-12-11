@@ -57,7 +57,8 @@
 //   applications: KycApplication[]
 // }
 
-export type KycStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED'
+// export type KycStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED'
+export type KycStatus = 'DRAFT' | 'SUBMITTED' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED'
 
 export interface KycDocument {
   document_id: string
@@ -93,13 +94,31 @@ export interface KycReviewRequest {
   submission_number: number
 }
 
+// export interface KycDecisionRequest {
+//   expected_version: number
+//   submission_number: number
+//   decision: 'APPROVED' | 'REJECTED'
+//   remarks: string
+//   document_decisions: Record<string, unknown>
+//   correction_fields: unknown[]
+// }
+
+// export interface KycDecisionRequest {
+//   decision: 'APPROVED' | 'REJECTED'
+//   remarks: string
+// }
+
 export interface KycDecisionRequest {
   expected_version: number
   submission_number: number
   decision: 'APPROVED' | 'REJECTED'
   remarks: string
-  document_decisions: Record<string, unknown>
-  correction_fields: unknown[]
+  document_decisions: {
+    document_id: number
+    status: 'APPROVED' | 'REJECTED'
+    reason: string | null
+  }[]
+  correction_fields: string[]
 }
 
 export interface KycFiltersProps {
