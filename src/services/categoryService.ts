@@ -1,6 +1,7 @@
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
 import type { CategoryRate, ServiceCategory } from '../types/category.types'
+import { getApiErrorMessage } from '../utils/apiError'
 
 export interface BackendCategoryResponse {
   id: number
@@ -87,14 +88,15 @@ export async function createCategory(payload: {
   hourlyRate?: number
   minimumHours?: number
   commissionPercent?: number
-}): Promise<ServiceCategory> {
+}): Promise<ServiceCategory & { ratePublishError?: string }> {
   const response = await axiosClient.post<BackendCategoryResponse>(ENDPOINTS.categories.create, {
     name: payload.name.trim(),
     description: payload.description?.trim() || undefined,
     active: payload.active ?? true,
   })
 
-  const created = mapBackendCategoryToServiceCategory(response.data)
+  const created: ServiceCategory & { ratePublishError?: string } =
+    mapBackendCategoryToServiceCategory(response.data)
 
   // If rate parameters provided, publish rate immediately
   if (payload.hourlyRate && payload.hourlyRate > 0) {
@@ -108,7 +110,7 @@ export async function createCategory(payload: {
       created.minimumHours = payload.minimumHours ?? 1
       created.commissionPercent = payload.commissionPercent ?? 15
     } catch (rateErr) {
-      console.warn('Category created, but publishing rate failed:', rateErr)
+      created.ratePublishError = getApiErrorMessage(rateErr, 'Could not save category pricing')
     }
   }
 

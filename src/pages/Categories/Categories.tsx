@@ -37,6 +37,7 @@ import {
   deleteCategory,
   publishCategoryRate,
 } from '../../services/categoryService'
+import { getApiErrorMessage } from '../../utils/apiError'
 
 const iconMap: Record<string, typeof Sparkles> = {
   Sparkles,
@@ -74,6 +75,7 @@ export default function Categories() {
   const [formName, setFormName] = useState('')
 
   const [formNameError, setFormNameError] = useState('')
+  const [formError, setFormError] = useState<string | null>(null)
 
   const [formDesc, setFormDesc] = useState('')
 
@@ -92,12 +94,7 @@ export default function Categories() {
       const data = await fetchCategories()
       setCategories(data)
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'message' in err
-          ? String((err as { message: unknown }).message)
-          : 'Failed to load categories'
-
-      setError(msg)
+      setError(getApiErrorMessage(err, 'Failed to load categories'))
     } finally {
       setLoading(false)
     }
@@ -151,6 +148,7 @@ export default function Categories() {
     setFormName('')
 
     setFormNameError('')
+    setFormError(null)
 
     setFormDesc('')
     setFormRate(350)
@@ -195,8 +193,14 @@ export default function Categories() {
       )
 
       setNotice(`Category "${target.name}" is now ${nextStatus ? 'active' : 'inactive'}.`)
-    } catch {
-      setNotice(`Failed to update status for "${target.name}".`)
+    } catch (err: unknown) {
+      const fallback = `Failed to update status for "${target.name}".`
+      const message = getApiErrorMessage(err, fallback)
+      setNotice(
+        message === fallback
+          ? fallback
+          : `Failed to update status for "${target.name}": ${message}`,
+      )
     }
   }
 
@@ -212,10 +216,7 @@ export default function Categories() {
       setCategories((prev) => prev.filter((item) => item.id !== category.id))
       setNotice(`Category "${category.name}" deleted successfully.`)
     } catch (err: unknown) {
-      const message =
-        err && typeof err === 'object' && 'message' in err
-          ? String((err as { message: unknown }).message)
-          : 'Could not delete category'
+      const message = getApiErrorMessage(err, 'Could not delete category')
       setError(`Could not delete "${category.name}": ${message}`)
     } finally {
       setDeletingCategoryId(null)
@@ -285,6 +286,7 @@ export default function Categories() {
     // Category name is valid
     setIsSubmitting(true)
     setNotice(null)
+    setFormError(null)
 
     try {
       // KEEP YOUR EXISTING API CODE FROM HERE
@@ -310,7 +312,7 @@ export default function Categories() {
 
         setNotice(`Category "${formName.trim()}" updated successfully.`)
       } else {
-        await createCategory({
+        const created = await createCategory({
           name: formName.trim(),
           description: formDesc.trim(),
           active: formActive,
@@ -319,19 +321,21 @@ export default function Categories() {
           commissionPercent: Number(formCommission),
         })
 
-        setNotice(`Category "${formName.trim()}" created successfully.`)
+        if (created.ratePublishError) {
+          setNotice(
+            `Category created, but its pricing was not saved: ${created.ratePublishError}. Edit the category to set the rate.`,
+          )
+        } else {
+          setNotice(`Category "${formName.trim()}" created successfully.`)
+        }
       }
 
       await loadData()
+      setFormError(null)
       setIsModalOpen(false)
       setAcceptPolicies(false)
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'message' in err
-          ? String((err as { message: unknown }).message)
-          : 'Could not save category'
-
-      setNotice(`Error: ${msg}`)
+      setFormError(getApiErrorMessage(err, 'Could not save category'))
     } finally {
       setIsSubmitting(false)
     }
@@ -960,6 +964,7 @@ export default function Categories() {
                 onClick={() => {
                   setIsModalOpen(false)
                   setAcceptPolicies(false)
+                  setFormError(null)
                 }}
                 className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
                 aria-label="Close category modal"
@@ -1009,6 +1014,7 @@ export default function Categories() {
                     const value = e.target.value
 
                     setFormName(value)
+                    setFormError(null)
 
                     if (value === '') {
                       setFormNameError('')
@@ -1032,7 +1038,10 @@ export default function Categories() {
                 <textarea
                   rows={2}
                   value={formDesc}
-                  onChange={(e) => setFormDesc(e.target.value)}
+                  onChange={(e) => {
+                    setFormDesc(e.target.value)
+                    setFormError(null)
+                  }}
                   placeholder="Summary of service tasks and scope..."
                   className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 />
@@ -1049,7 +1058,10 @@ export default function Categories() {
                     min={1}
                     required
                     value={formRate}
-                    onChange={(e) => setFormRate(Number(e.target.value))}
+                    onChange={(e) => {
+                      setFormRate(Number(e.target.value))
+                      setFormError(null)
+                    }}
                     className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
                   />
                 </div>
@@ -1063,7 +1075,10 @@ export default function Categories() {
                     step={0.5}
                     required
                     value={formMinHours}
-                    onChange={(e) => setFormMinHours(Number(e.target.value))}
+                    onChange={(e) => {
+                      setFormMinHours(Number(e.target.value))
+                      setFormError(null)
+                    }}
                     className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
                   />
                 </div>
@@ -1079,7 +1094,10 @@ export default function Categories() {
                     max={100}
                     required
                     value={formCommission}
-                    onChange={(e) => setFormCommission(Number(e.target.value))}
+                    onChange={(e) => {
+                      setFormCommission(Number(e.target.value))
+                      setFormError(null)
+                    }}
                     className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
                   />
                 </div>
@@ -1097,7 +1115,10 @@ export default function Categories() {
                   type="checkbox"
                   id="form-active"
                   checked={formActive}
-                  onChange={(e) => setFormActive(e.target.checked)}
+                  onChange={(e) => {
+                    setFormActive(e.target.checked)
+                    setFormError(null)
+                  }}
                   className="h-4 w-4 rounded border-slate-300 text-blue-600"
                 />
 
@@ -1112,7 +1133,10 @@ export default function Categories() {
                     type="checkbox"
                     id="accept-policies"
                     checked={acceptPolicies}
-                    onChange={(e) => setAcceptPolicies(e.target.checked)}
+                    onChange={(e) => {
+                      setAcceptPolicies(e.target.checked)
+                      setFormError(null)
+                    }}
                     required
                     className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
@@ -1148,12 +1172,15 @@ export default function Categories() {
                 )}
               </div>
 
+              {formError && <p className="mt-1 text-xs text-red-600">{formError}</p>}
+
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
                     setIsModalOpen(false)
                     setAcceptPolicies(false)
+                    setFormError(null)
                   }}
                   disabled={isSubmitting}
                   className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
