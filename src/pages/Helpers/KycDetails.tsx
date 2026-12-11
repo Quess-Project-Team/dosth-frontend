@@ -13,6 +13,8 @@ import {
 } from '../../services/kycService'
 
 // import type { KycApplication, KycDetailsResponse } from '../KYC/kyc.types'
+// import type { KycApplication, KycDetailsResponse, KycStatus } from '../KYC/kyc.types'
+
 import type { KycApplication, KycDetailsResponse, KycStatus } from '../KYC/kyc.types'
 
 interface Props {
@@ -82,6 +84,29 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
 
   const helperId = application.helper_id
 
+  const currentStatus = details?.status ?? application.status
+
+  const normalizedStatus = String(currentStatus ?? '').toUpperCase()
+
+  const isSubmitted = normalizedStatus === 'SUBMITTED'
+  const isInReview = normalizedStatus === 'IN_REVIEW'
+
+  const badgeStatus: KycStatus =
+    normalizedStatus === 'DRAFT' ||
+    normalizedStatus === 'SUBMITTED' ||
+    normalizedStatus === 'IN_REVIEW' ||
+    normalizedStatus === 'APPROVED' ||
+    normalizedStatus === 'REJECTED'
+      ? (normalizedStatus as KycStatus)
+      : 'SUBMITTED'
+
+  // const currentStatus = details?.status ?? application.status
+
+  // const normalizedStatus = String(currentStatus ?? '').toUpperCase()
+
+  // const isSubmitted = normalizedStatus === 'SUBMITTED'
+  // const isInReview = normalizedStatus === 'IN_REVIEW'
+
   // Load KYC details and review history.
   const loadDetails = useCallback(async () => {
     try {
@@ -121,9 +146,49 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
   }, [loadDetails])
 
   // Claim / start manual KYC review.
+  //   const handleClaim = async () => {
+
+  // if (processing) return
+
+  // if (!details || !isSubmitted) {
+  //   setError('This application is not available for claiming.')
+  //   return
+  // }
+
+  //     if (!details) {
+  //       setError('KYC details are not available.')
+  //       return
+  //     }
+
+  //     if (!Number.isFinite(details.version) || !Number.isFinite(details.submission_number)) {
+  //       setError('Version or submission number is missing from the backend response.')
+  //       return
+  //     }
+
+  //     try {
+  //       setProcessing(true)
+  //       setError('')
+
+  //       await claimKycReview(helperId, {
+  //         expected_version: details.version,
+  //         submission_number: details.submission_number,
+  //       })
+
+  //       await loadDetails()
+  //       onUpdated()
+  //     } catch (err) {
+  //       console.error('KYC claim error:', err)
+  //       setError(getKycErrorMessage(err, 'Unable to claim KYC review.'))
+  //     } finally {
+  //       setProcessing(false)
+  //     }
+  //   }
+
   const handleClaim = async () => {
-    if (!details) {
-      setError('KYC details are not available.')
+    if (processing) return
+
+    if (!details || !isSubmitted) {
+      setError('This application is not available for claiming.')
       return
     }
 
@@ -152,9 +217,75 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
   }
 
   // Approve or reject KYC application.
+  //   const handleDecision = async (decision: 'APPROVED' | 'REJECTED') => {
+
+  // if (processing) return
+
+  // if (!details || !isInReview) {
+  //   setError('This application is not currently under review.')
+  //   return
+  // }
+
+  //     if (!details) {
+  //       setError('KYC details are not available.')
+  //       return
+  //     }
+
+  //     if (!Number.isFinite(details.version) || !Number.isFinite(details.submission_number)) {
+  //       setError('Version or submission number is missing from the backend response.')
+  //       return
+  //     }
+
+  //     if (decision === 'REJECTED' && !remarks.trim()) {
+  //       setError('Please provide remarks before rejecting this application.')
+  //       return
+  //     }
+
+  //     const confirmed = window.confirm(
+  //       `Are you sure you want to ${decision.toLowerCase()} this application?`,
+  //     )
+
+  //     if (!confirmed) return
+
+  //     try {
+  //       setProcessing(true)
+  //       setError('')
+
+  //       // Apply the selected decision to each document returned by the API.
+  //       const documentDecisions: Record<string, string> = {}
+
+  //       details.documents?.forEach((doc) => {
+  //         documentDecisions[doc.document_type] = decision
+  //       })
+
+  //       await submitKycDecision(helperId, {
+  //         expected_version: details.version,
+  //         submission_number: details.submission_number,
+  //         decision,
+  //         remarks: remarks.trim(),
+  //         document_decisions: documentDecisions,
+  //         correction_fields: [],
+  //       })
+
+  //       // onUpdated()
+  //       // onClose()
+
+  // await loadDetails()
+  // onUpdated()
+
+  //     } catch (err) {
+  //       console.error('KYC decision error:', err)
+  //       setError(getKycErrorMessage(err, 'Unable to submit KYC decision.'))
+  //     } finally {
+  //       setProcessing(false)
+  //     }
+  //   }
+
   const handleDecision = async (decision: 'APPROVED' | 'REJECTED') => {
-    if (!details) {
-      setError('KYC details are not available.')
+    if (processing) return
+
+    if (!details || !isInReview) {
+      setError('This application is not currently under review.')
       return
     }
 
@@ -163,8 +294,13 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
       return
     }
 
-    if (decision === 'REJECTED' && !remarks.trim()) {
-      setError('Please provide remarks before rejecting this application.')
+    // if (decision === 'REJECTED' && !remarks.trim()) {
+    //   setError('Please provide remarks before rejecting this application.')
+    //   return
+    // }
+
+    if (!remarks.trim()) {
+      setError('Please provide review remarks before submitting the decision.')
       return
     }
 
@@ -178,12 +314,17 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
       setProcessing(true)
       setError('')
 
-      // Apply the selected decision to each document returned by the API.
-      const documentDecisions: Record<string, string> = {}
+      // const documentDecisions: Record<string, string> = {}
 
-      details.documents?.forEach((doc) => {
-        documentDecisions[doc.document_type] = decision
-      })
+      // details.documents?.forEach((doc) => {
+      //   documentDecisions[doc.document_type] = decision
+      // })
+
+      const documentDecisions = details.documents.map((doc) => ({
+        document_id: Number(doc.document_id),
+        status: decision,
+        reason: decision === 'REJECTED' ? remarks.trim() : null,
+      }))
 
       await submitKycDecision(helperId, {
         expected_version: details.version,
@@ -194,8 +335,13 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
         correction_fields: [],
       })
 
+      //     await submitKycDecision(helperId, {
+      //   decision,
+      //   remarks: remarks.trim(),
+      // })
+
+      await loadDetails()
       onUpdated()
-      onClose()
     } catch (err) {
       console.error('KYC decision error:', err)
       setError(getKycErrorMessage(err, 'Unable to submit KYC decision.'))
@@ -204,44 +350,25 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
     }
   }
 
-  const documents = details?.documents ?? []
-
-  const currentStatus = String(details?.status ?? application.status ?? '').toUpperCase()
-
-  // Check the actual KYC application status
-  // const isSubmitted = currentStatus === 'SUBMITTED'
-
-  // const isInReview = currentStatus === 'IN_REVIEW'
-
-  // Reviewer authorization must come from the backend/authentication data.
-  // const isAssignedReviewer = false
-
-  // const canMakeDecision = isInReview && isAssignedReviewer
-  // Check the actual KYC application status
-  // const isInReview = currentStatus === 'IN_REVIEW'
-
-  const badgeStatus: KycStatus =
-    currentStatus === 'APPROVED'
-      ? 'APPROVED'
-      : currentStatus === 'REJECTED'
-        ? 'REJECTED'
-        : 'PENDING_APPROVAL'
-
   // const documents = details?.documents ?? []
-
   // const currentStatus = details?.status ?? application.status
 
-  // const currentStatus = String(details?.status ?? application.status ?? '').toUpperCase()
+  //   const currentStatus = details?.status ?? application.status
 
-  // Show Claim Review only when the KYC application is submitted.
-  // const canClaimReview = currentStatus === 'SUBMITTED'
+  // const normalizedStatus = String(currentStatus ?? '').toUpperCase()
 
-  // Temporary placeholder until we connect the actual reviewer ID.
-  // const isAssignedReviewer = false
+  // const isSubmitted = normalizedStatus === 'SUBMITTED'
+  // const isInReview = normalizedStatus === 'IN_REVIEW'
 
-  // const canMakeDecision =
-  //   currentStatus === 'IN_REVIEW' && isAssignedReviewer
-
+  // const badgeStatus: KycStatus =
+  //   normalizedStatus === 'DRAFT' ||
+  //   normalizedStatus === 'SUBMITTED' ||
+  //   normalizedStatus === 'IN_REVIEW' ||
+  //   normalizedStatus === 'APPROVED' ||
+  //   normalizedStatus === 'REJECTED'
+  //     ? normalizedStatus
+  //     : 'SUBMITTED'
+  const documents = details?.documents ?? []
   return (
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-3">
@@ -400,7 +527,7 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
               </div>
 
               {/* Approve / Reject Actions */}
-              {currentStatus === 'PENDING_APPROVAL' && (
+              {/* {currentStatus === 'PENDING_APPROVAL' && (
                 <div className="mt-6 border-t pt-5 dark:border-gray-700">
                   <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Review remarks (required for rejection)
@@ -438,6 +565,65 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
                     <button
                       type="button"
                       disabled={processing || loading}
+                      onClick={() => void handleDecision('REJECTED')}
+                      className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+                    >
+                      <XCircle size={16} />
+                      Reject
+                    </button>
+                  </div>
+
+                  {processing && <p className="mt-3 text-sm text-gray-500">Processing...</p>}
+                </div>
+              )}*/}
+
+              {/* KYC Review Actions */}
+
+              {/* Claim Review: only for SUBMITTED applications */}
+              {isSubmitted && (
+                <div className="mt-6 border-t pt-5 dark:border-gray-700">
+                  <button
+                    type="button"
+                    disabled={processing || loading}
+                    onClick={() => void handleClaim()}
+                    className="rounded-lg border px-4 py-2 text-sm text-gray-700 disabled:opacity-50 dark:border-gray-600 dark:text-white"
+                  >
+                    Claim Review
+                  </button>
+                </div>
+              )}
+
+              {/* Approve and Reject: only for IN_REVIEW applications */}
+              {isInReview && (
+                <div className="mt-6 border-t pt-5 dark:border-gray-700">
+                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {/* Review remarks (required for rejection) */}
+                    Review remarks (required for approval and rejection)
+                  </label>
+
+                  <textarea
+                    value={remarks}
+                    onChange={(event) => setRemarks(event.target.value)}
+                    placeholder="Enter review remarks or rejection reason..."
+                    rows={3}
+                    disabled={processing || loading}
+                    className="w-full rounded-lg border border-gray-300 bg-transparent p-3 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:text-white"
+                  />
+
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      disabled={processing || loading}
+                      onClick={() => void handleDecision('APPROVED')}
+                      className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+                    >
+                      <CheckCircle size={16} />
+                      Approve
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={processing || loading || !remarks.trim()}
                       onClick={() => void handleDecision('REJECTED')}
                       className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
                     >
