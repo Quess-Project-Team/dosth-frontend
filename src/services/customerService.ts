@@ -12,17 +12,29 @@ import {
   mapCustomersResponse,
   mapCustomerSummaryResponse,
 } from './customerMapper'
+import {
+  getCustomerDuplicateField as identifyCustomerDuplicateField,
+  getCustomerDuplicateMessage,
+  getCustomerServerMessage,
+} from '../utils/customerError'
 
 export interface CustomerFieldError {
   field: string
   message: string
 }
 
+function getCustomerResponseData(error: unknown): Record<string, unknown> | undefined {
+  if (!axios.isAxiosError(error)) return undefined
+
+  const data = error.response?.data
+  return data && typeof data === 'object' && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : undefined
+}
+
 export function getCustomerFieldErrors(error: unknown): Record<string, string> {
   const result: Record<string, string> = {}
-  if (!axios.isAxiosError(error)) return result
-
-  const data = error.response?.data as Record<string, unknown> | undefined
+  const data = getCustomerResponseData(error)
   if (!data || typeof data !== 'object') return result
 
   if (Array.isArray(data.fieldErrors)) {
@@ -40,6 +52,11 @@ export function getCustomerFieldErrors(error: unknown): Record<string, string> {
   return result
 }
 
+export function getCustomerDuplicateField(error: unknown) {
+  if (!axios.isAxiosError(error)) return null
+  return identifyCustomerDuplicateField(error.response?.status, error.response?.data)
+}
+
 export function getCustomerErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
@@ -47,20 +64,14 @@ export function getCustomerErrorMessage(error: unknown): string {
     const fieldErrors = getCustomerFieldErrors(error)
 
     let serverMessage = ''
-    let errorCode = ''
     if (typeof data === 'string') {
       serverMessage = data
     } else if (data && typeof data === 'object') {
-      errorCode = typeof data.code === 'string' ? data.code : ''
-      serverMessage =
-        (typeof data.message === 'string' ? data.message : '') ||
-        (typeof data.error === 'string' ? data.error : '') ||
-        (typeof data.detail === 'string' ? data.detail : '')
+      serverMessage = getCustomerServerMessage(data)
     }
 
-    if (status === 409 && errorCode === 'EMAIL_ALREADY_REGISTERED') {
-      return 'Email address is already registered'
-    }
+    const duplicateField = getCustomerDuplicateField(error)
+    if (duplicateField) return getCustomerDuplicateMessage(duplicateField)
     if (status === 400) {
       const firstFieldMsg = Object.values(fieldErrors)[0]
       return firstFieldMsg || serverMessage || 'Invalid customer data provided.'
@@ -75,9 +86,6 @@ export function getCustomerErrorMessage(error: unknown): string {
       return serverMessage || 'Customer record not found.'
     }
     if (status === 409) {
-      if (/phone/i.test(serverMessage)) {
-        return 'This mobile number is already registered.'
-      }
       return serverMessage || 'Conflict updating customer. Email or phone may already exist.'
     }
     if (status && status >= 500) {
