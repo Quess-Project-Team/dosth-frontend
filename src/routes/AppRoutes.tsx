@@ -24,9 +24,13 @@ import Disputes from '../pages/Disputes/Disputes'
 import Reports from '../pages/Reports/Reports'
 import Notifications from '../pages/Notifications/Notifications'
 import NotFound from '../pages/NotFound/NotFound'
+import AdminManagement from '../pages/Admins/AdminManagement'
+import ChangePassword from '../pages/ChangePassword/ChangePassword'
+import ForcedChangePassword from '../pages/ChangePassword/ForcedChangePassword'
 
 import ProtectedRoute from './ProtectedRoute'
 import { ROUTE_PATHS } from './routePaths'
+import { tokenStorage } from '../utils/tokenStorage'
 
 function RootRedirect() {
   const { isAdminAuthenticated } = useAuthContext()
@@ -41,6 +45,16 @@ function appPage(page: ReactNode) {
   return <ProtectedRoute>{pageWithLayout}</ProtectedRoute>
 }
 
+function PublicPageWithPasswordGate({ children }: { children: ReactNode }) {
+  const { isAdminAuthenticated } = useAuthContext()
+
+  if (isAdminAuthenticated && tokenStorage.getMustChangePassword()) {
+    return <Navigate to={ROUTE_PATHS.forcedChangePassword} replace />
+  }
+
+  return <>{children}</>
+}
+
 export default function AppRoutes() {
   const usersRedirect = <Navigate to={ROUTE_PATHS.users} replace />
 
@@ -51,11 +65,19 @@ export default function AppRoutes() {
         <Route path={ROUTE_PATHS.login} element={<Login />} />
         <Route
           path={ROUTE_PATHS.termsAndConditions}
-          element={<PolicyDocument title="Terms & Conditions" />}
+          element={
+            <PublicPageWithPasswordGate>
+              <PolicyDocument title="Terms & Conditions" />
+            </PublicPageWithPasswordGate>
+          }
         />
         <Route
           path={ROUTE_PATHS.privacyPolicy}
-          element={<PolicyDocument title="Privacy Policy" />}
+          element={
+            <PublicPageWithPasswordGate>
+              <PolicyDocument title="Privacy Policy" />
+            </PublicPageWithPasswordGate>
+          }
         />
 
         {/* Root Redirect */}
@@ -124,8 +146,27 @@ export default function AppRoutes() {
         {/* Settings */}
         <Route path={ROUTE_PATHS.settings} element={appPage(<Settings />)} />
 
+        {/* Admin management and password security */}
+        <Route path={ROUTE_PATHS.admins} element={appPage(<AdminManagement />)} />
+        <Route path={ROUTE_PATHS.changePassword} element={appPage(<ChangePassword />)} />
+        <Route
+          path={ROUTE_PATHS.forcedChangePassword}
+          element={
+            <ProtectedRoute>
+              <ForcedChangePassword />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Not Found */}
-        <Route path="*" element={<NotFound />} />
+        <Route
+          path="*"
+          element={
+            <PublicPageWithPasswordGate>
+              <NotFound />
+            </PublicPageWithPasswordGate>
+          }
+        />
       </Routes>
     </BrowserRouter>
   )

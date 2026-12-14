@@ -54,6 +54,7 @@ export interface AdminTokenResponse {
   refreshToken: string
   tokenType: string
   expiresIn: number
+  mustChangePassword?: boolean
 }
 
 export interface AdminRefreshTokenRequest {
@@ -62,6 +63,13 @@ export interface AdminRefreshTokenRequest {
 
 export interface AdminLogoutRequest {
   refreshToken: string
+}
+
+export interface AdminChangePasswordRequest {
+  username: string
+  currentPassword: string
+  newPassword: string
+  totpCode: string
 }
 
 export interface RequestOtpRequest {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell } from 'lucide-react'
+import { Bell, LockKeyhole } from 'lucide-react'
 import axiosClient from '../../api/axiosClient'
 import { ENDPOINTS } from '../../api/endpoints'
 import { useAuthContext } from '../../context/useAuthContext'
@@ -9,6 +9,8 @@ import { tokenStorage } from '../../utils/tokenStorage'
 
 const pageTitles: Record<string, string> = {
   '/users': 'User Management',
+  '/admins': 'Admin Management',
+  '/change-password': 'Change Password',
   '/notifications': 'Notifications & Activity',
 }
 
@@ -122,6 +124,18 @@ export default function Navbar() {
               className="absolute right-0 top-full z-20 mt-2 w-40 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
               role="menu"
             >
+              <button
+                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-[var(--primary-color-soft)] hover:text-[var(--primary-color)] dark:text-slate-200"
+                onClick={() => {
+                  setProfileMenuOpen(false)
+                  navigate('/change-password')
+                }}
+                role="menuitem"
+                type="button"
+              >
+                <LockKeyhole aria-hidden="true" size={14} />
+                Change Password
+              </button>
               <button
                 className="w-full rounded-md px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-[var(--primary-color-soft)] hover:text-[var(--primary-color)] disabled:opacity-60 dark:text-slate-200"
                 disabled={signingOut}

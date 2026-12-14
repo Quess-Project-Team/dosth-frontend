@@ -29,6 +29,32 @@ function isUnauthenticatedEndpoint(url?: string): boolean {
   return unauthenticatedAuthEndpoints.some((endpoint) => url.includes(endpoint))
 }
 
+function isMustChangePasswordEndpoint(url?: string): boolean {
+  if (!url) return false
+  return [
+    ENDPOINTS.auth.verifyAdminTotp,
+    ENDPOINTS.auth.verifyAdminRecovery,
+    ENDPOINTS.auth.refresh,
+    ENDPOINTS.auth.me,
+    ENDPOINTS.auth.changePassword,
+  ].some((endpoint) => url.includes(endpoint))
+}
+
+function getErrorCode(error: unknown): string | null {
+  if (!axios.isAxiosError(error)) return null
+  const data = error.response?.data
+  if (typeof data !== 'object' || data === null || !('code' in data)) return null
+  return typeof data.code === 'string' ? data.code : null
+}
+
+function redirectToLogin(message: string) {
+  tokenStorage.clear()
+  window.alert(message)
+  if (!window.location.pathname.includes('/login')) {
+    window.location.href = '/login'
+  }
+}
+
 axiosClient.interceptors.request.use((config) => {
   if (isUnauthenticatedEndpoint(config.url)) {
     config.headers.delete('Authorization')
@@ -43,21 +69,48 @@ axiosClient.interceptors.request.use((config) => {
 let refreshInFlight: Promise<string> | null = null
 
 axiosClient.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    if (
+      isMustChangePasswordEndpoint(res.config.url) &&
+      typeof res.data === 'object' &&
+      res.data !== null &&
+      'mustChangePassword' in res.data &&
+      typeof res.data.mustChangePassword === 'boolean'
+    ) {
+      tokenStorage.setMustChangePassword(res.data.mustChangePassword)
+    }
+    return res
+  },
   async (error: unknown) => {
     if (!axios.isAxiosError(error)) return Promise.reject(error)
 
     const request = error.config as InternalAxiosRequestConfig | undefined
     const isUnauthorized = error.response?.status === 401
     const isAuthRequest = isUnauthenticatedEndpoint(request?.url)
+    const errorCode = getErrorCode(error)
+
+    if (error.response?.status === 403 && errorCode === 'PASSWORD_CHANGE_REQUIRED') {
+      tokenStorage.setMustChangePassword(true)
+      if (!window.location.pathname.includes('/forced-change-password')) {
+        window.location.href = '/forced-change-password'
+      }
+      return Promise.reject(error)
+    }
+
+    if (errorCode === 'ACCOUNT_INACTIVE') {
+      redirectToLogin('Your account is no longer active.')
+      return Promise.reject(error)
+    }
+
+    if (errorCode === 'TOKEN_REVOKED') {
+      redirectToLogin('Please sign in again.')
+      return Promise.reject(error)
+    }
 
     if (isUnauthorized && request && !isAuthRequest && !request.adminRefreshAttempted) {
       const refreshToken = tokenStorage.getRefreshToken()
       if (!refreshToken) {
-        tokenStorage.clear()
-        if (!window.location.pathname.includes('/login')) {
-          window.location.href = '/login'
-        }
+        redirectToLogin('Please sign in again.')
         return Promise.reject(error)
       }
 
@@ -75,6 +128,9 @@ axiosClient.interceptors.response.use(
                 throw new Error('The refresh endpoint returned invalid tokens.')
               }
               tokenStorage.setAdminTokens(data.accessToken, data.refreshToken)
+              if (typeof data.mustChangePassword === 'boolean') {
+                tokenStorage.setMustChangePassword(data.mustChangePassword)
+              }
               return data.accessToken
             })
             .finally(() => {
@@ -86,17 +142,20 @@ axiosClient.interceptors.response.use(
         request.headers.Authorization = `Bearer ${accessToken}`
         return axiosClient.request(request)
       } catch (refreshError) {
-        tokenStorage.clear()
-        if (!window.location.pathname.includes('/login')) {
-          window.location.href = '/login'
+        const refreshCode = getErrorCode(refreshError)
+        if (refreshCode === 'ACCOUNT_INACTIVE') {
+          redirectToLogin('Your account is no longer active.')
+        } else if (refreshCode === 'TOKEN_REVOKED') {
+          redirectToLogin('Please sign in again.')
+        } else {
+          redirectToLogin('Your session has expired. Please sign in again.')
         }
         return Promise.reject(refreshError)
       }
     }
 
     if (isUnauthorized && !window.location.pathname.includes('/login')) {
-      tokenStorage.clear()
-      window.location.href = '/login'
+      redirectToLogin('Your session has expired. Please sign in again.')
     }
     return Promise.reject(error)
   },

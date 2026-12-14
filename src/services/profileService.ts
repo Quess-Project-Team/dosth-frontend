@@ -10,6 +10,7 @@ export interface AdminProfile {
   createdAt: string
   updatedAt: string
   tokenExpiresAt?: string | null
+  mustChangePassword: boolean
 }
 
 export async function getAdminProfile(): Promise<AdminProfile> {
