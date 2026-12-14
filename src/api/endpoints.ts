@@ -8,6 +8,7 @@ export const ENDPOINTS = {
     refresh: '/api/v1/admin/auth/refresh',
     logout: '/api/v1/admin/auth/logout',
     me: '/api/v1/admin/auth/me',
+    changePassword: '/api/v1/admin/auth/change-password',
   },
   dashboard: '/api/v1/admin/dashboard',
   helpers: {
@@ -57,5 +58,13 @@ export const ENDPOINTS = {
   },
   reports: {
     get: '/api/v1/admin/reports',
+  },
+  admins: {
+    list: '/api/v1/admin/admins',
+    create: '/api/v1/admin/admins',
+    deactivate: (userId: number | string) => `/api/v1/admin/admins/${userId}/deactivate`,
+    reactivate: (userId: number | string) => `/api/v1/admin/admins/${userId}/reactivate`,
+    delete: (userId: number | string) => `/api/v1/admin/admins/${userId}`,
+    resetPassword: (userId: number | string) => `/api/v1/admin/admins/${userId}/reset-password`,
   },
 }

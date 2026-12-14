@@ -15,6 +15,7 @@ import {
   ChevronsRight,
   CalendarDays,
   MessageSquareWarning,
+  UserCog,
 } from 'lucide-react'
 
 const menuItems = [
@@ -31,6 +32,7 @@ const menuItems = [
   { name: 'Notifications & Activity', path: '/notifications', icon: Bell },
   { name: 'Audit Logs', path: '/audit-logs', icon: ClipboardList },
   { name: 'Settings', path: '/settings', icon: Settings },
+  { name: 'Admin Management', path: '/admins', icon: UserCog },
 ]
 
 export default function Sidebar() {
