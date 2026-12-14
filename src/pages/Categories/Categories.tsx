@@ -81,7 +81,10 @@ export default function Categories() {
 
   const [formRate, setFormRate] = useState<number>(350)
   const [formMinHours, setFormMinHours] = useState<number>(1)
-  const [formCommission, setFormCommission] = useState<number>(15)
+  // const [formCommission, setFormCommission] = useState<number>(15)
+
+  const [formCommission, setFormCommission] = useState<number | ''>('')
+
   const [formActive, setFormActive] = useState(true)
 
   const [acceptPolicies, setAcceptPolicies] = useState(false)
@@ -153,7 +156,10 @@ export default function Categories() {
     setFormDesc('')
     setFormRate(350)
     setFormMinHours(1)
-    setFormCommission(15)
+    // setFormCommission(15)
+
+    setFormCommission('')
+
     setFormActive(true)
     setAcceptPolicies(false)
     setNotice(null)
@@ -262,10 +268,25 @@ export default function Categories() {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
 
+    if (!acceptPolicies) {
+      setNotice('Please accept the Terms & Conditions and Privacy Policy before continuing.')
+      return
+    }
+
     const trimmedName = formName.trim()
 
     if (!trimmedName) {
       setNotice('Please enter a category name.')
+      return
+    }
+    // Mandatory Commission validation
+    if (
+      formCommission === '' ||
+      !Number.isFinite(formCommission) ||
+      formCommission < 0 ||
+      formCommission > 100
+    ) {
+      setFormError('Commission is required and must be between 0 and 100.')
       return
     }
 
@@ -280,6 +301,30 @@ export default function Categories() {
     // Check special characters and numbers
     if (!categoryNameRegex.test(trimmedName)) {
       window.alert('Invalid category name! Only letters and spaces are allowed.')
+      return
+    }
+
+    // Check whether category name already exists
+    const normalizedName = trimmedName.toLowerCase()
+
+    const isDuplicate = categories.some(
+      (category) =>
+        category.name.trim().toLowerCase() === normalizedName &&
+        category.id !== editingCategory?.id,
+    )
+
+    // if (isDuplicate) {
+    //   window.alert(
+    //     `Category "${trimmedName}" already exists. Please enter a different category name.`
+    //   )
+    //   return
+    // }
+
+    if (isDuplicate) {
+      const duplicateMessage = `Category "${trimmedName}" already exists. Please enter a different category name.`
+
+      setFormError(duplicateMessage)
+      window.alert(duplicateMessage)
       return
     }
 
@@ -334,14 +379,67 @@ export default function Categories() {
       setFormError(null)
       setIsModalOpen(false)
       setAcceptPolicies(false)
+      // } catch (err: unknown) {
+      //   setFormError(getApiErrorMessage(err, 'Could not save category'))
+
+      // } catch (err: unknown) {
+      //   const message = getApiErrorMessage(err, 'Could not save category')
+
+      //   if (
+      //     message.toLowerCase().includes('already exists') ||
+      //     message.toLowerCase().includes('duplicate')
+      //   ) {
+      //     window.alert(
+      //       `Category "${trimmedName}" already exists. Please enter a different category name.`
+      //     )
+      //     return
+      //   }
+
+      //   setFormError(message)
+      // } finally {
+      //   setIsSubmitting(false)
+      // }
     } catch (err: unknown) {
-      setFormError(getApiErrorMessage(err, 'Could not save category'))
+      const message = getApiErrorMessage(err, 'Could not save category')
+
+      // if (
+      //   message.toLowerCase().includes('already exists') ||
+      //   message.toLowerCase().includes('duplicate')
+      // ) {
+      //   window.alert(
+      //     `Category "${trimmedName}" already exists. Please enter a different category name.`
+      //   )
+      //   return
+      // }
+
+      if (
+        message.toLowerCase().includes('already exists') ||
+        message.toLowerCase().includes('duplicate')
+      ) {
+        const duplicateMessage = `Category "${trimmedName}" already exists. Please enter a different category name.`
+
+        setFormError(duplicateMessage)
+        window.alert(duplicateMessage)
+        return
+      }
+      setFormError(message)
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  const calcHelperRate = (rate: number, comm: number) => {
+  //     } finally {
+  //       setIsSubmitting(false)
+  //     }
+  //   }
+
+  // const calcHelperRate = (rate: number, comm: number) => {
+  //   return Math.round(rate * (1 - comm / 100))
+  // }
+
+  const calcHelperRate = (rate: number, comm: number | '') => {
+    if (comm === '') return 0
+
     return Math.round(rate * (1 - comm / 100))
   }
 
@@ -1088,7 +1186,7 @@ export default function Categories() {
                     Commission % *
                   </label>
 
-                  <input
+                  {/* <input
                     type="number"
                     min={0}
                     max={100}
@@ -1099,6 +1197,22 @@ export default function Categories() {
                       setFormError(null)
                     }}
                     className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+                  /> */}
+
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={formCommission}
+                    onChange={(e) => {
+                      const value = e.target.value
+
+                      setFormCommission(value === '' ? '' : Number(value))
+
+                      setFormError(null)
+                    }}
+                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
                   />
                 </div>
               </div>
@@ -1106,7 +1220,11 @@ export default function Categories() {
               <div className="flex justify-between rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                 <span>Calculated Helper Payout:</span>
                 <span className="font-bold text-emerald-700">
-                  ₹{calcHelperRate(formRate, formCommission)} / hr
+                  {/* ₹{calcHelperRate(formRate, formCommission)} / hr */}
+
+                  {formCommission === ''
+                    ? '—'
+                    : `₹${calcHelperRate(formRate, formCommission)} / hr`}
                 </span>
               </div>
 

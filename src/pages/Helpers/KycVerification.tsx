@@ -203,7 +203,8 @@ import KycFilters from '../KYC/KycFilters'
 import KycTable from '../KYC/KycTable'
 import KycDetails from './KycDetails'
 
-import { getKycApplications, getKycErrorMessage } from '../../services/kycService'
+// import { getKycApplications, getKycErrorMessage } from '../../services/kycService'
+import { getKycApplications, getKycDetails, getKycErrorMessage } from '../../services/kycService'
 
 import type { KycApplication } from '../KYC/kyc.types'
 
@@ -255,7 +256,81 @@ function extractApplications(response: unknown): KycApplication[] {
   }
 
   // Convert backend snake_case data into KYC application objects.
+  //   return records.filter(isRecord).map((item) => {
+  //     const documents: KycApplication['documents'] = Array.isArray(item.documents)
+  //       ? item.documents.filter(isRecord).map((document) => ({
+  //           document_id: getString(document.document_id),
+  //           document_type: getString(document.document_type),
+  //           document_name: getString(document.document_name),
+  //           file_name: getString(document.file_name),
+  //         }))
+  //       : []
+
+  //     const rawStatus = getString(item.status).toUpperCase()
+
+  //     // const status: KycApplication['status'] =
+  //     //   rawStatus === 'APPROVED' || rawStatus === 'REJECTED' || rawStatus === 'PENDING_APPROVAL'
+  //     //     ? rawStatus
+  //     //     : 'PENDING_APPROVAL'
+
+  //     const status: KycApplication['status'] =
+  //       rawStatus === 'APPROVED'
+  //         ? 'APPROVED'
+  //         : rawStatus === 'REJECTED'
+  //           ? 'REJECTED'
+  //           : rawStatus === 'DRAFT'
+  //             ? 'DRAFT'
+  //             : rawStatus === 'IN_REVIEW'
+  //               ? 'IN_REVIEW'
+  //               : 'SUBMITTED'
+
+  //     return {
+  //       helper_id: getString(item.helper_id),
+  //       full_legal_name: getString(item.full_legal_name, 'Unknown Helper'),
+  //       submitted_at: getString(item.submitted_at),
+
+  //       version: getNumber(item.version),
+  //       submission_number: getNumber(item.submission_number),
+
+  //       status,
+
+  //       personal_information: isRecord(item.personal_information) ? item.personal_information : {},
+
+  //       selected_categories: Array.isArray(item.selected_categories) ? item.selected_categories : [],
+
+  //       documents,
+
+  //       review_history: Array.isArray(item.review_history)
+  //         ? item.review_history.filter(isRecord)
+  //         : [],
+
+  //       // email: getString(item.email),
+  //       // phone: getString(item.phone),
+
+  // const personalInfo = isRecord(item.personal_information)
+  //   ? item.personal_information
+  //   : {}
+
+  // const email = getString(
+  //   item.email ?? personalInfo.email ?? personalInfo.email_address,
+  // )
+
+  // const phone = getString(
+  //   item.phone ?? personalInfo.phone ?? personalInfo.mobile_number,
+  // )
+
+  //     }
+  //   })
+
   return records.filter(isRecord).map((item) => {
+    console.log('COMPLETE KYC ITEM:', JSON.stringify(item, null, 2))
+
+    // console.log('KYC ITEM:', item)
+    // console.log('AVAILABLE FIELDS:', Object.keys(item))
+    // console.log('EMAIL:', item.email)
+    // console.log('PERSONAL INFORMATION:', item.personal_information)
+    // console.log('DOCUMENTS:', item.documents)
+
     const documents: KycApplication['documents'] = Array.isArray(item.documents)
       ? item.documents.filter(isRecord).map((document) => ({
           document_id: getString(document.document_id),
@@ -266,11 +341,6 @@ function extractApplications(response: unknown): KycApplication[] {
       : []
 
     const rawStatus = getString(item.status).toUpperCase()
-
-    // const status: KycApplication['status'] =
-    //   rawStatus === 'APPROVED' || rawStatus === 'REJECTED' || rawStatus === 'PENDING_APPROVAL'
-    //     ? rawStatus
-    //     : 'PENDING_APPROVAL'
 
     const status: KycApplication['status'] =
       rawStatus === 'APPROVED'
@@ -283,6 +353,16 @@ function extractApplications(response: unknown): KycApplication[] {
               ? 'IN_REVIEW'
               : 'SUBMITTED'
 
+    // Extract personal information
+    const personalInfo = isRecord(item.personal_information) ? item.personal_information : {}
+
+    // Extract email
+    const email = getString(item.email ?? personalInfo.email ?? personalInfo.email_address)
+
+    // Extract phone
+    const phone = getString(item.phone ?? personalInfo.phone ?? personalInfo.mobile_number)
+
+    // Return formatted application
     return {
       helper_id: getString(item.helper_id),
       full_legal_name: getString(item.full_legal_name, 'Unknown Helper'),
@@ -293,7 +373,7 @@ function extractApplications(response: unknown): KycApplication[] {
 
       status,
 
-      personal_information: isRecord(item.personal_information) ? item.personal_information : {},
+      personal_information: personalInfo,
 
       selected_categories: Array.isArray(item.selected_categories) ? item.selected_categories : [],
 
@@ -303,8 +383,8 @@ function extractApplications(response: unknown): KycApplication[] {
         ? item.review_history.filter(isRecord)
         : [],
 
-      email: getString(item.email),
-      phone: getString(item.phone),
+      email,
+      phone,
     }
   })
 }
@@ -330,11 +410,68 @@ export default function KycVerification() {
       setLoading(true)
       setError('')
 
+      // const response = await getKycApplications()
+      //       const response = await getKycApplications()
+
+      // console.log('API014 FULL RESPONSE:', response.data)
+
+      // const formattedApplications = extractApplications(response)
+
+      // console.log('FORMATTED KYC APPLICATIONS:', formattedApplications)
+
+      // setApplications(formattedApplications)
+
       const response = await getKycApplications()
 
       const formattedApplications = extractApplications(response)
 
-      setApplications(formattedApplications)
+      // Fetch detailed information for each helper
+      const applicationsWithDetails = await Promise.all(
+        formattedApplications.map(async (application) => {
+          try {
+            const detailsResponse = await getKycDetails(application.helper_id)
+
+            let details: unknown = detailsResponse.data
+
+            // Handle an optional nested data response
+            if (isRecord(details) && isRecord(details.data)) {
+              details = details.data
+            }
+
+            if (!isRecord(details)) {
+              return application
+            }
+
+            const personalInfo = isRecord(details.personal_information)
+              ? details.personal_information
+              : {}
+
+            const documents: KycApplication['documents'] = Array.isArray(details.documents)
+              ? details.documents.filter(isRecord).map((document) => ({
+                  document_id: getString(document.document_id),
+                  document_type: getString(document.document_type),
+                  document_name: getString(document.document_name),
+                  file_name: getString(document.file_name),
+                }))
+              : application.documents
+
+            return {
+              ...application,
+              phone: getString(details.registered_mobile),
+              email: getString(details.email ?? personalInfo.email ?? personalInfo.email_address),
+              documents,
+            }
+          } catch (error) {
+            console.error(`Failed to fetch KYC details for helper ${application.helper_id}:`, error)
+
+            return application
+          }
+        }),
+      )
+
+      console.log('APPLICATIONS WITH DETAILS:', applicationsWithDetails)
+
+      setApplications(applicationsWithDetails)
     } catch (err: unknown) {
       console.error('KYC applications error:', err)
 

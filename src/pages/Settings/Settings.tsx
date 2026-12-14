@@ -68,7 +68,43 @@ const Settings = () => {
   const navigate = useNavigate()
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
-  const [settings, setSettings] = useState<AppSettings>(defaultSettings)
+  // const [settings, setSettings] = useState<AppSettings>(defaultSettings)
+
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    try {
+      const saved = localStorage.getItem('dosth-settings')
+
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<AppSettings>
+
+        return {
+          ...defaultSettings,
+          ...parsed,
+          profile: {
+            ...defaultSettings.profile,
+            ...parsed.profile,
+          },
+          general: {
+            ...defaultSettings.general,
+            ...parsed.general,
+          },
+          notifications: {
+            ...defaultSettings.notifications,
+            ...parsed.notifications,
+          },
+          security: {
+            ...defaultSettings.security,
+            ...parsed.security,
+          },
+        }
+      }
+    } catch (error) {
+      console.error('Could not load saved settings:', error)
+    }
+
+    return defaultSettings
+  })
+
   const [activities, setActivities] = useState<ActivityItem[]>([])
   const [loadingActivities, setLoadingActivities] = useState(false)
 
@@ -120,32 +156,32 @@ const Settings = () => {
       })
 
     // Load saved settings
-    try {
-      const saved = localStorage.getItem('dosth-settings')
+    // try {
+    //   const saved = localStorage.getItem('dosth-settings')
 
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<AppSettings>
+    //   if (saved) {
+    //     const parsed = JSON.parse(saved) as Partial<AppSettings>
 
-        setSettings((prev) => ({
-          ...prev,
-          ...parsed,
-          general: {
-            ...prev.general,
-            ...parsed.general,
-          },
-          notifications: {
-            ...prev.notifications,
-            ...parsed.notifications,
-          },
-          security: {
-            ...prev.security,
-            ...parsed.security,
-          },
-        }))
-      }
-    } catch {
-      console.error('Could not load saved settings.')
-    }
+    //     setSettings((prev) => ({
+    //       ...prev,
+    //       ...parsed,
+    //       general: {
+    //         ...prev.general,
+    //         ...parsed.general,
+    //       },
+    //       notifications: {
+    //         ...prev.notifications,
+    //         ...parsed.notifications,
+    //       },
+    //       security: {
+    //         ...prev.security,
+    //         ...parsed.security,
+    //       },
+    //     }))
+    //   }
+    // } catch {
+    //   console.error('Could not load saved settings.')
+    // }
   }, [])
 
   // Apply Light, Dark, or Auto theme
@@ -245,17 +281,53 @@ const Settings = () => {
     setMessage('Two-factor authentication requires backend integration.')
   }
 
-  // Change theme
+  // // Change theme
+  // const handleTheme = (theme: ThemeMode) => {
+  //   setSettings((prev) => ({ ...prev, theme }))
+  // }
+
+  // Change and immediately save theme
   const handleTheme = (theme: ThemeMode) => {
-    setSettings((prev) => ({ ...prev, theme }))
+    const updatedSettings = {
+      ...settings,
+      theme,
+    }
+
+    setSettings(updatedSettings)
+
+    try {
+      localStorage.setItem('dosth-settings', JSON.stringify(updatedSettings))
+    } catch (error) {
+      console.error('Could not save theme preference:', error)
+      setMessage('Unable to save theme preference.')
+    }
   }
 
   // Change primary color
+  // const handlePrimaryColor = (color: string) => {
+  //   setSettings((prev) => ({
+  //     ...prev,
+  //     primaryColor: color,
+  //   }))
+  // }
+
+  // Change and immediately save primary color
   const handlePrimaryColor = (color: string) => {
-    setSettings((prev) => ({
-      ...prev,
+    const updatedSettings = {
+      ...settings,
       primaryColor: color,
-    }))
+    }
+
+    // Update UI immediately
+    setSettings(updatedSettings)
+
+    // Save selected color in localStorage
+    try {
+      localStorage.setItem('dosth-settings', JSON.stringify(updatedSettings))
+    } catch (error) {
+      console.error('Could not save primary color:', error)
+      setMessage('Unable to save primary color.')
+    }
   }
 
   // Reusable Primary Color selector
@@ -560,8 +632,10 @@ const Settings = () => {
                 </div>
 
                 <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-                  Your selected theme and color are applied immediately. Click Save Changes to store
-                  your preference.
+                  {/* Your selected theme and color are applied immediately. Click Save Changes to store
+                  your preference. */}
+                  Theme changes are saved automatically. Click Save Changes to store your other
+                  settings and primary color preference.
                 </p>
               </SettingsCard>
 

@@ -30,8 +30,13 @@ export default function KycFilters({
           onChange={(e) => onStatusChange(e.target.value)}
           className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
         >
-          <option value="ALL">All Status</option>
-          <option value="PENDING">Pending</option>
+          // <option value="ALL">All Status</option>
+          // <option value="PENDING">Pending</option>
+          // <option value="APPROVED">Approved</option>
+          // <option value="REJECTED">Rejected</option>
+          <option value="DRAFT">Draft</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="IN_REVIEW">In Review</option>
           <option value="APPROVED">Approved</option>
           <option value="REJECTED">Rejected</option>
         </select>
