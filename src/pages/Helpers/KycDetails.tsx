@@ -421,12 +421,12 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
                   </p>
                 </div>
 
-                <div>
+                {/* <div>
                   <p className="text-xs text-gray-500">Email</p>
                   <p className="font-semibold text-gray-900 dark:text-white">
                     {details?.email || application.email || 'N/A'}
                   </p>
-                </div>
+                </div> */}
 
                 <div>
                   <p className="text-xs text-gray-500">Phone</p>
