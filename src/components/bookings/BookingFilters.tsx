@@ -46,6 +46,7 @@ const BookingFilters = ({
             placeholder="Search by Booking ID or Customer Name..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
+
             className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400"
           />
         </div>

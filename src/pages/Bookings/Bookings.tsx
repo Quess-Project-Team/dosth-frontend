@@ -117,12 +117,28 @@ export function Bookings() {
   }, [])
 
   // Search and filter bookings
+  // const filteredBookings = useMemo(() => {
+  //   return bookings.filter((booking) => {
+  //     const matchesSearch =
+  //       booking.id.toLowerCase().includes(search.toLowerCase()) ||
+  //       booking.customerName.toLowerCase().includes(search.toLowerCase())
+
+  //     const matchesStatus = status === 'All' || booking.status === status
+  //     const matchesService = service === 'All' || booking.service === service
+  //     const matchesDate = !date || booking.bookingDate === date
+
+  //     return matchesSearch && matchesStatus && matchesService && matchesDate
+  //   })
+  // }, [bookings, search, status, service, date])
+
+  // Search and filter bookings
   const filteredBookings = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase()
+
     return bookings.filter((booking) => {
       const matchesSearch =
-        booking.id.toLowerCase().includes(appliedSearch.toLowerCase()) ||
-        booking.customerName.toLowerCase().includes(appliedSearch.toLowerCase())
-
+        booking.id.toLowerCase().includes(normalizedSearch) ||
+        booking.customerName.toLowerCase().includes(normalizedSearch)
       const matchesStatus = appliedStatus === 'All' || booking.status === appliedStatus
       const matchesService = matchesBookingService(booking.categoryId, appliedService)
       const matchesDate = matchesBookingDate(booking.bookingDate, appliedDate)
