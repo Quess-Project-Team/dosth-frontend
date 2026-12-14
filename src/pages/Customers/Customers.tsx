@@ -6,6 +6,7 @@ import {
   fetchCustomer,
   fetchCustomerPage,
   fetchCustomerSummary,
+  getCustomerDuplicateField,
   getCustomerErrorMessage,
   getCustomerFieldErrors,
   unblockCustomer,
@@ -24,36 +25,6 @@ const CUSTOMER_PAGE_SIZE = 20
 const statusClassNames: Record<CustomerStatus, string> = {
   ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   BLOCKED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-}
-
-/**
- * Checks whether the backend returned the duplicate-email error.
- * Supports common API response formats without requiring an Axios import.
- */
-function isDuplicateEmailError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false
-
-  const error = err as {
-    response?: {
-      status?: number
-      data?: Record<string, unknown>
-    }
-  }
-
-  const response = error.response
-  const data = response?.data
-
-  if (response?.status !== 409 || !data) return false
-
-  const nestedError =
-    data.error && typeof data.error === 'object'
-      ? (data.error as Record<string, unknown>)
-      : undefined
-
-  const code =
-    data.code ?? data.errorCode ?? data.error_code ?? nestedError?.code ?? nestedError?.errorCode
-
-  return code === 'EMAIL_ALREADY_REGISTERED'
 }
 
 export default function Customers() {
@@ -285,16 +256,17 @@ export default function Customers() {
     } catch (err) {
       const fieldErrors = getCustomerFieldErrors(err)
       const message = getCustomerErrorMessage(err)
-      if (fieldErrors.fullName || fieldErrors.name) {
+      const duplicateField = getCustomerDuplicateField(err)
+      if (duplicateField === 'email') {
+        setEmailError(message)
+      } else if (duplicateField === 'phone') {
+        setEditPhoneError(message)
+      } else if (fieldErrors.fullName || fieldErrors.name) {
         setEditNameError(fieldErrors.fullName || fieldErrors.name)
       } else if (fieldErrors.email) {
         setEmailError(fieldErrors.email)
-      } else if (isDuplicateEmailError(err)) {
-        setEmailError(message)
       } else if (fieldErrors.phone) {
         setEditPhoneError(fieldErrors.phone)
-      } else if (message === 'This mobile number is already registered.') {
-        setEditPhoneError(message)
       } else {
         setEditError(message)
       }
@@ -623,18 +595,29 @@ export default function Customers() {
                 </div>
               )}
 
+              <p className="text-xs text-slate-500">
+                <span aria-hidden="true" className="font-semibold text-rose-600">
+                  *
+                </span>{' '}
+                Required fields
+              </p>
+
               <div>
                 <label
                   htmlFor="edit-customer-name"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Full Name
+                  Name{' '}
+                  <span aria-hidden="true" className="text-rose-600">
+                    *
+                  </span>
                 </label>
 
                 <input
                   id="edit-customer-name"
                   type="text"
                   required
+                  aria-required="true"
                   aria-invalid={Boolean(editNameError)}
                   value={editForm.fullName}
                   onChange={(e) => {
@@ -663,13 +646,17 @@ export default function Customers() {
                   htmlFor="edit-customer-email"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Email
+                  Email{' '}
+                  <span aria-hidden="true" className="text-rose-600">
+                    *
+                  </span>
                 </label>
 
                 <input
                   id="edit-customer-email"
                   type="email"
                   required
+                  aria-required="true"
                   value={editForm.email}
                   onChange={(event) => {
                     setEditForm((previous) => ({
@@ -705,12 +692,16 @@ export default function Customers() {
                   htmlFor="edit-customer-phone"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Phone Number
+                  Mobile Number{' '}
+                  <span aria-hidden="true" className="text-rose-600">
+                    *
+                  </span>
                 </label>
                 <input
                   id="edit-customer-phone"
                   type="tel"
                   required
+                  aria-required="true"
                   aria-invalid={Boolean(editPhoneError)}
                   value={editForm.phone}
                   onChange={(event) => {
