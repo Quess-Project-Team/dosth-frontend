@@ -1480,7 +1480,7 @@ export default function HelperManagement() {
                           {helper.ratingCount > 0 && (
                             <span className="text-xs text-slate-400">({helper.ratingCount})</span>
                           )} */}
-  {/*<div className="flex items-center gap-1">
+                    {/*<div className="flex items-center gap-1">
   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
   <span className="text-sm font-semibold text-slate-800">
     {helper.ratingAverage.toFixed(1)}
@@ -1495,7 +1495,7 @@ export default function HelperManagement() {
                         <span className="text-xs text-slate-400">—</span>
                       )}
                     </td> */}
-   {/* Rating  <td className="px-5 py-4">
+                    {/* Rating  <td className="px-5 py-4">
   {helper.ratingAverage > 0 ? (
     <div className="flex items-center gap-1">
       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
