@@ -108,17 +108,71 @@ function HelperAvatar({
   )
 }
 
+// function ApprovalStatusBadge({ status }: { status: HelperApprovalStatus }) {
+//   const normalized = status.toUpperCase()
+//   let bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
+//   let label = status
+
+//   if (normalized === 'APPROVED') {
+//     bg = 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+//     label = 'Approved'
+//   }
+//    else if (normalized === 'PENDING') {
+//    bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
+//    label = 'Pending'
+
+//  {
+//   bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
+//   label = 'Pending Approval'
+// }
+
+//   }
+//   else if (normalized === 'REJECTED') {
+//     bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
+//     label = 'Rejected'
+//   } else if (normalized === 'SUSPENDED') {
+//     bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
+//     label = 'Suspended'
+//   } else if (normalized === 'DEACTIVATED') {
+//     bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
+//     label = 'Deactivated'
+//   }
+
+//   return (
+//     <span
+//       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${bg}`}
+//     >
+//       {label}
+//     </span>
+//   )
+
+// function formatDate(dateStr?: string): string {
+//   if (!dateStr) return '—'
+//   try {
+//     const d = new Date(dateStr)
+//     if (isNaN(d.getTime())) return dateStr
+//     return d.toLocaleDateString('en-IN', {
+//       day: '2-digit',
+//       month: 'short',
+//       year: 'numeric',
+//     })
+//   } catch {
+//     return dateStr
+//   }
+// }
+
 function ApprovalStatusBadge({ status }: { status: HelperApprovalStatus }) {
   const normalized = status.toUpperCase()
+
   let bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
   let label = status
 
   if (normalized === 'APPROVED') {
     bg = 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
     label = 'Approved'
-  } else if (normalized === 'PENDING') {
+  } else if (normalized === 'PENDING' || normalized === 'PENDING_APPROVAL') {
     bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
-    label = 'Pending'
+    label = 'Pending Approval'
   } else if (normalized === 'REJECTED') {
     bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
     label = 'Rejected'
@@ -141,9 +195,12 @@ function ApprovalStatusBadge({ status }: { status: HelperApprovalStatus }) {
 
 function formatDate(dateStr?: string): string {
   if (!dateStr) return '—'
+
   try {
     const d = new Date(dateStr)
+
     if (isNaN(d.getTime())) return dateStr
+
     return d.toLocaleDateString('en-IN', {
       day: '2-digit',
       month: 'short',
@@ -297,7 +354,9 @@ function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: D
                   <div className="mt-1 flex items-center gap-1">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                     <span className="text-base font-bold text-slate-900">
-                      {helper.ratingAverage > 0 ? helper.ratingAverage.toFixed(1) : '—'}
+                      {/* {helper.ratingAverage > 0 ? helper.ratingAverage.toFixed(1) : '—'} */}
+
+                      {helper.ratingAverage != null ? helper.ratingAverage.toFixed(1) : '—'}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-slate-400">
@@ -308,7 +367,8 @@ function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: D
                 <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
                   <p className="text-xs text-slate-500">Acceptance</p>
                   <p className="mt-1 text-base font-bold text-slate-900">
-                    {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
+                    {/* {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'} */}
+                    {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : '—'}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-400">job offers</p>
                 </div>
@@ -791,13 +851,51 @@ export default function HelperManagement() {
       })
     }
 
+    //     if (statusFilter !== 'ALL') {
+    //       if (statusFilter === 'DEACTIVATED') {
+    //         list = list.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
+    //       } else if (statusFilter === 'APPROVED') {
+    //         list = list.filter(isActiveApprovedHelper)
+    //       // } else {
+    //       //   list = list.filter((h) => h.approvalStatus === statusFilter && !h.isDeactivated)
+    //       // }
+
+    // } else if (statusFilter === 'PENDING') {
+    //   list = list.filter(
+    //     (helper) =>
+    //       helper.approvalStatus?.toUpperCase() === 'PENDING_APPROVAL' &&
+    //       !helper.isDeactivated &&
+    //       helper.accountStatus?.toUpperCase() !== 'DEACTIVATED',
+    //   )
+    // } else {
+    //   list = list.filter(
+    //     (helper) =>
+    //       helper.approvalStatus?.toUpperCase() === statusFilter &&
+    //       !helper.isDeactivated,
+    //   )
+    // }
+
+    //     }
+
     if (statusFilter !== 'ALL') {
       if (statusFilter === 'DEACTIVATED') {
-        list = list.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
+        list = list.filter(
+          (helper) => helper.isDeactivated || helper.accountStatus?.toUpperCase() === 'DEACTIVATED',
+        )
       } else if (statusFilter === 'APPROVED') {
         list = list.filter(isActiveApprovedHelper)
+      } else if (statusFilter === 'PENDING') {
+        list = list.filter(
+          (helper) =>
+            helper.approvalStatus?.toUpperCase() === 'PENDING_APPROVAL' &&
+            !helper.isDeactivated &&
+            helper.accountStatus?.toUpperCase() !== 'DEACTIVATED',
+        )
       } else {
-        list = list.filter((h) => h.approvalStatus === statusFilter && !h.isDeactivated)
+        list = list.filter(
+          (helper) =>
+            helper.approvalStatus?.toUpperCase() === statusFilter && !helper.isDeactivated,
+        )
       }
     }
 
@@ -821,15 +919,29 @@ export default function HelperManagement() {
   //   }
   // }, [helpers, stats.total, stats.approved, stats.deactivated])
 
+  // const statusCounts = useMemo(() => {
+  //   return {
+  //     ALL: stats.total,
+  //     APPROVED: stats.approved,
+  //     PENDING: helpers.filter(
+  //       (helper) =>
+  //         helper.approvalStatus?.toUpperCase() === 'PENDING' &&
+  //         !helper.isDeactivated &&
+  //         helper.accountStatus !== 'DEACTIVATED',
+  //     ).length,
+  //     DEACTIVATED: stats.deactivated,
+  //   }
+  // }, [helpers, stats])
+
   const statusCounts = useMemo(() => {
     return {
       ALL: stats.total,
       APPROVED: stats.approved,
       PENDING: helpers.filter(
         (helper) =>
-          helper.approvalStatus?.toUpperCase() === 'PENDING' &&
+          helper.approvalStatus?.toUpperCase() === 'PENDING_APPROVAL' &&
           !helper.isDeactivated &&
-          helper.accountStatus !== 'DEACTIVATED',
+          helper.accountStatus?.toUpperCase() !== 'DEACTIVATED',
       ).length,
       DEACTIVATED: stats.deactivated,
     }
@@ -1322,11 +1434,16 @@ export default function HelperManagement() {
                     </td>
 
                     {/* Contact */}
-                    <td className="px-5 py-4">
+                    {/* <td className="px-5 py-4">
                       <p className="text-sm text-slate-700">{helper.phone || '—'}</p>
                       <p className="max-w-[180px] truncate text-xs text-slate-400">
                         {helper.email || '—'}
                       </p>
+                    </td> */}
+
+                    {/* Contact */}
+                    <td className="px-5 py-4">
+                      <p className="text-sm text-slate-700">{helper.phone || '—'}</p>
                     </td>
 
                     {/* Categories */}
@@ -1353,8 +1470,8 @@ export default function HelperManagement() {
                     </td>
 
                     {/* Rating */}
-                    <td className="px-5 py-4">
-                      {helper.ratingAverage > 0 ? (
+                    {/* <td className="px-5 py-4"> */}
+                    {/* {helper.ratingAverage > 0 ? (
                         <div className="flex items-center gap-1">
                           <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                           <span className="text-sm font-semibold text-slate-800">
@@ -1362,7 +1479,51 @@ export default function HelperManagement() {
                           </span>
                           {helper.ratingCount > 0 && (
                             <span className="text-xs text-slate-400">({helper.ratingCount})</span>
-                          )}
+                          )} */}
+  {/*<div className="flex items-center gap-1">
+  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+  <span className="text-sm font-semibold text-slate-800">
+    {helper.ratingAverage.toFixed(1)}
+  </span>
+  <span className="text-xs text-slate-400">
+    ({helper.ratingCount})
+  </span>
+</div>
+
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td> */}
+   {/* Rating  <td className="px-5 py-4">
+  {helper.ratingAverage > 0 ? (
+    <div className="flex items-center gap-1">
+      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+
+      <span className="text-sm font-semibold text-slate-800">
+        {helper.ratingAverage.toFixed(1)}
+      </span>
+
+      <span className="text-xs text-slate-400">
+        ({helper.ratingCount})
+      </span>
+    </div>
+  ) : (
+    <span className="text-xs text-slate-400">—</span>
+  )}
+</td>*/}
+
+                    {/* Rating */}
+                    <td className="px-5 py-4">
+                      {helper.ratingAverage != null ? (
+                        <div className="flex items-center gap-1">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <span className="text-sm font-semibold text-slate-800">
+                            {helper.ratingAverage.toFixed(1)}
+                          </span>
+                          <span className="text-xs text-slate-400">
+                            ({helper.ratingCount ?? 0})
+                          </span>
                         </div>
                       ) : (
                         <span className="text-xs text-slate-400">—</span>
@@ -1370,9 +1531,17 @@ export default function HelperManagement() {
                     </td>
 
                     {/* Acceptance */}
+
+                    {/* <td className="px-5 py-4">
+  <span className="text-sm text-slate-700">
+    {helper.acceptanceRate}%
+  </span>
+</td> */}
+
+                    {/* Acceptance */}
                     <td className="px-5 py-4">
                       <span className="text-sm text-slate-700">
-                        {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'}
+                        {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : '—'}
                       </span>
                     </td>
 

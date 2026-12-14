@@ -75,7 +75,7 @@ const PaymentStats = ({ payments }: Props) => {
                 <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{item.title}</p>
 
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
-                  90{item.amount.toLocaleString('en-IN')}
+                  ₹{item.amount.toLocaleString('en-IN')}
                 </h2>
               </div>
             </div>
