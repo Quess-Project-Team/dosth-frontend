@@ -25,6 +25,7 @@ import Reports from '../pages/Reports/Reports'
 import Notifications from '../pages/Notifications/Notifications'
 import NotFound from '../pages/NotFound/NotFound'
 import AdminManagement from '../pages/Admins/AdminManagement'
+import LegalContent from '../pages/LegalContent'
 import ChangePassword from '../pages/ChangePassword/ChangePassword'
 import ForcedChangePassword from '../pages/ChangePassword/ForcedChangePassword'
 
@@ -148,6 +149,7 @@ export default function AppRoutes() {
 
         {/* Admin management and password security */}
         <Route path={ROUTE_PATHS.admins} element={appPage(<AdminManagement />)} />
+        <Route path={ROUTE_PATHS.legalContent} element={appPage(<LegalContent />)} />
         <Route path={ROUTE_PATHS.changePassword} element={appPage(<ChangePassword />)} />
         <Route
           path={ROUTE_PATHS.forcedChangePassword}

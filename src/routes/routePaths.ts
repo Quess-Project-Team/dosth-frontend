@@ -15,6 +15,7 @@ export const ROUTE_PATHS = {
   reports: '/reports',
   settings: '/settings',
   admins: '/admins',
+  legalContent: '/legal-content',
   changePassword: '/change-password',
   forcedChangePassword: '/forced-change-password',
   notifications: '/notifications',

@@ -67,4 +67,8 @@ export const ENDPOINTS = {
     delete: (userId: number | string) => `/api/v1/admin/admins/${userId}`,
     resetPassword: (userId: number | string) => `/api/v1/admin/admins/${userId}/reset-password`,
   },
+  legal: {
+    list: '/api/v1/admin/legal',
+    update: (audience: string, type: string) => `/api/v1/admin/legal/${audience}/${type}`,
+  },
 }

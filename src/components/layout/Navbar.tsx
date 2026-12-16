@@ -10,6 +10,7 @@ import { tokenStorage } from '../../utils/tokenStorage'
 const pageTitles: Record<string, string> = {
   '/users': 'User Management',
   '/admins': 'Admin Management',
+  '/legal-content': 'Legal Content',
   '/change-password': 'Change Password',
   '/notifications': 'Notifications & Activity',
 }
