@@ -8,6 +8,9 @@ import type { AdminLogoutRequest } from '../../types/auth.types'
 import { tokenStorage } from '../../utils/tokenStorage'
 
 const pageTitles: Record<string, string> = {
+  '/categories': 'Categories & Pricing',
+  '/service-configurations': 'Service Configurations',
+  '/promotions': 'Promotions & Offers',
   '/users': 'User Management',
   '/admins': 'Admin Management',
   '/legal-content': 'Legal Content',

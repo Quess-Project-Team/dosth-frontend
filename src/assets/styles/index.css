@@ -122,3 +122,15 @@ html::-webkit-scrollbar {
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }
+
+/* Consistent form and surface rendering in dark mode */
+.dark input,
+.dark textarea,
+.dark select {
+  color-scheme: dark;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+}

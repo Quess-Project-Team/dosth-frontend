@@ -1,6 +1,6 @@
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
-import type { CategoryRate, ServiceCategory } from '../types/category.types'
+import type { CategoryRate, CategoryTask, ServiceCategory } from '../types/category.types'
 import { getApiErrorMessage } from '../utils/apiError'
 
 export interface BackendCategoryResponse {
@@ -19,6 +19,9 @@ export interface BackendCategoryResponse {
   } | null
   helperCount?: number
   bookingCount?: number
+  displayOrder?: number
+  imageObjectKey?: string | null
+  imageMediaType?: string | null
 }
 
 export interface BackendCategoryPageResponse {
@@ -49,6 +52,9 @@ export function mapBackendCategoryToServiceCategory(cat: BackendCategoryResponse
     activeHelpersCount: cat.helperCount ?? 0,
     totalBookings: cat.bookingCount ?? 0,
     tasks: [],
+    displayOrder: cat.displayOrder ?? 0,
+    imageObjectKey: cat.imageObjectKey ?? undefined,
+    imageMediaType: cat.imageMediaType ?? undefined,
     createdAt: cat.createdAt,
     updatedAt: cat.updatedAt,
   }
@@ -88,11 +94,13 @@ export async function createCategory(payload: {
   hourlyRate?: number
   minimumHours?: number
   commissionPercent?: number
+  displayOrder?: number
 }): Promise<ServiceCategory & { ratePublishError?: string }> {
   const response = await axiosClient.post<BackendCategoryResponse>(ENDPOINTS.categories.create, {
     name: payload.name.trim(),
     description: payload.description?.trim() || undefined,
     active: payload.active ?? true,
+    displayOrder: payload.displayOrder ?? 0,
   })
 
   const created: ServiceCategory & { ratePublishError?: string } =
@@ -123,6 +131,7 @@ export async function updateCategory(
     name?: string
     description?: string
     active?: boolean
+    displayOrder?: number
   },
 ): Promise<ServiceCategory> {
   const response = await axiosClient.patch<BackendCategoryResponse>(
@@ -156,4 +165,88 @@ export async function publishCategoryRate(
 export async function getCategoryRates(id: string | number): Promise<CategoryRate[]> {
   const response = await axiosClient.get<CategoryRate[]>(ENDPOINTS.categories.rates(id))
   return response.data || []
+}
+
+export async function uploadCategoryImage(id: string | number, file: File): Promise<void> {
+  const formData = new FormData()
+  formData.append('file', file)
+  await axiosClient.post(ENDPOINTS.categories.image(id), formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
+export async function deleteCategoryImage(id: string | number): Promise<void> {
+  await axiosClient.delete(ENDPOINTS.categories.image(id))
+}
+
+interface BackendCategoryTaskResponse {
+  id: number | string
+  name: string
+  description?: string | null
+  active?: boolean
+  displayOrder?: number
+  imageObjectKey?: string | null
+  imageMediaType?: string | null
+}
+
+function mapCategoryTask(task: BackendCategoryTaskResponse): CategoryTask {
+  return {
+    id: String(task.id),
+    name: task.name,
+    description: task.description ?? '',
+    active: task.active ?? true,
+    displayOrder: task.displayOrder ?? 0,
+    imageObjectKey: task.imageObjectKey ?? undefined,
+    imageMediaType: task.imageMediaType ?? undefined,
+  }
+}
+
+export async function fetchCategoryTasks(id: string | number): Promise<CategoryTask[]> {
+  const response = await axiosClient.get<
+    BackendCategoryTaskResponse[] | { content?: BackendCategoryTaskResponse[] }
+  >(ENDPOINTS.categories.tasks(id))
+  const data = Array.isArray(response.data) ? response.data : response.data.content || []
+  return data.map(mapCategoryTask)
+}
+
+export async function createCategoryTask(
+  categoryId: string | number,
+  payload: { name: string; description?: string; active?: boolean; displayOrder?: number },
+): Promise<CategoryTask> {
+  const response = await axiosClient.post<BackendCategoryTaskResponse>(
+    ENDPOINTS.categories.tasks(categoryId),
+    payload,
+  )
+  return mapCategoryTask(response.data)
+}
+
+export async function updateCategoryTask(
+  categoryId: string | number,
+  taskId: string | number,
+  payload: { name?: string; description?: string; active?: boolean; displayOrder?: number },
+): Promise<CategoryTask> {
+  const response = await axiosClient.patch<BackendCategoryTaskResponse>(
+    ENDPOINTS.categories.task(categoryId, taskId),
+    payload,
+  )
+  return mapCategoryTask(response.data)
+}
+
+export async function uploadTaskImage(
+  categoryId: string | number,
+  taskId: string | number,
+  file: File,
+): Promise<void> {
+  const formData = new FormData()
+  formData.append('file', file)
+  await axiosClient.post(ENDPOINTS.categories.taskImage(categoryId, taskId), formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
+export async function deleteTaskImage(
+  categoryId: string | number,
+  taskId: string | number,
+): Promise<void> {
+  await axiosClient.delete(ENDPOINTS.categories.taskImage(categoryId, taskId))
 }
