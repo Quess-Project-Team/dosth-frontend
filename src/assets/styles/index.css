@@ -4,15 +4,46 @@
 /* Enable class-based dark mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Default theme colors */
+/* =====================================
+   GLOBAL THEME VARIABLES
+===================================== */
+
 :root {
   --primary-color: #2563eb;
+  --primary-color-hover: #1d4ed8;
   --primary-color-soft: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  --primary-color-contrast: #ffffff;
+
+  --page-background: #f8fafc;
+  --surface-color: #ffffff;
+
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+
+  --border-color: #e2e8f0;
 }
 
-/* Primary color utility classes */
+/* Dark theme */
+.dark {
+  --page-background: #111827;
+  --surface-color: #1f2937;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #a1a1aa;
+
+  --border-color: #374151;
+}
+
+/* =====================================
+   PRIMARY COLOR UTILITIES
+===================================== */
+
 @utility bg-primary {
   background-color: var(--primary-color);
+}
+
+@utility bg-primary-soft {
+  background-color: var(--primary-color-soft);
 }
 
 @utility text-primary {
@@ -23,7 +54,59 @@
   border-color: var(--primary-color);
 }
 
-/* Hide scrollbar */
+/* =====================================
+   PRIMARY BUTTON
+===================================== */
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: var(--primary-color-contrast);
+  border: 1px solid var(--primary-color);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-color-hover);
+  border-color: var(--primary-color-hover);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* =====================================
+   GLOBAL THEME STYLING
+===================================== */
+
+body {
+  background-color: var(--page-background);
+  color: var(--text-primary);
+}
+
+.theme-surface {
+  background-color: var(--surface-color);
+}
+
+.theme-text {
+  color: var(--text-primary);
+}
+
+.theme-text-secondary {
+  color: var(--text-secondary);
+}
+
+.theme-border {
+  border-color: var(--border-color);
+}
+
+/* =====================================
+   HIDE SCROLLBAR
+===================================== */
+
 html {
   scrollbar-width: none;
 }

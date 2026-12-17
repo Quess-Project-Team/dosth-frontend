@@ -508,8 +508,8 @@ export default function KycVerification() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-blue-100 p-3 dark:bg-blue-900/30">
-            <ShieldCheck className="text-blue-600 dark:text-blue-400" size={27} />
+          <div className="rounded-xl bg-primary-soft">
+            <ShieldCheck className="text-primary" size={27} />
           </div>
 
           <div>
@@ -522,11 +522,21 @@ export default function KycVerification() {
         </div>
 
         {/* Refresh Button */}
-        <button
+        {/* <button
           type="button"
           onClick={() => void fetchApplications()}
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+        >
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+          Refresh
+        </button> */}
+
+        <button
+          type="button"
+          onClick={() => void fetchApplications()}
+          disabled={loading}
+          className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-slate-700"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Refresh
@@ -555,7 +565,7 @@ export default function KycVerification() {
         {/* Loading State */}
         {loading ? (
           <div className="rounded-xl border bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
-            <RefreshCw className="mx-auto animate-spin text-blue-500" />
+            <RefreshCw className="mx-auto animate-spin text-primary" />
 
             <p className="mt-3 text-sm text-gray-500">Loading applications...</p>
           </div>

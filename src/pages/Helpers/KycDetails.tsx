@@ -394,7 +394,7 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
           {/* Loading */}
           {loading ? (
             <div className="py-12 text-center">
-              <Loader2 size={32} className="mx-auto animate-spin text-blue-500" />
+              <Loader2 size={32} className="mx-auto animate-spin text-primary" />
               <p className="mt-3 text-sm text-gray-500">Loading KYC details...</p>
             </div>
           ) : error && !details ? (
@@ -405,7 +405,8 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
               <button
                 type="button"
                 onClick={() => void loadDetails()}
-                className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white"
+                // className="mt-3 rounded-lg px-4 py-2 text-sm text-white"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-90"
               >
                 Try Again
               </button>
@@ -458,7 +459,7 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
                         className="flex items-center justify-between gap-3 rounded-lg border p-3 dark:border-gray-700"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <FileText className="shrink-0 text-blue-500" size={22} />
+                          <FileText className="shrink-0 text-primary" size={22} />
 
                           <div className="min-w-0">
                             <p className="truncate font-medium text-gray-900 dark:text-white">
@@ -477,7 +478,7 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
                               name: doc.document_name || doc.file_name,
                             })
                           }
-                          className="flex shrink-0 items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+                          className="flex shrink-0 items-center gap-1 text-sm  text-primary hover:opacity-80  "
                         >
                           <Eye size={16} />
                           View
@@ -607,7 +608,7 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
                     placeholder="Enter review remarks or rejection reason..."
                     rows={3}
                     disabled={processing || loading}
-                    className="w-full rounded-lg border border-gray-300 bg-transparent p-3 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:text-white"
+                    className="w-full rounded-lg border border-gray-300 bg-transparent p-3 text-sm text-gray-900 outline-none    focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:outline-none    dark:border-gray-600 dark:text-white"
                   />
 
                   <div className="mt-4 flex flex-wrap gap-3">

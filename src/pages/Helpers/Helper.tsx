@@ -285,7 +285,8 @@ function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: D
         <div className="p-6">
           {loading && !helper && (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              {/* <Loader2 className="h-8 w-8 animate-spin text-blue-600" /> */}
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
               <p className="mt-2 text-sm text-slate-500">Loading helper details…</p>
             </div>
           )}
@@ -453,7 +454,8 @@ function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: D
                   onClose()
                   onEdit(helper)
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-blue-700"
+                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
+                style={{ backgroundColor: 'var(--primary-color)' }}
               >
                 <Edit3 className="h-4 w-4" /> Edit Profile
               </button>
@@ -526,9 +528,20 @@ function EditModal({ helper, onClose, onSuccess }: EditModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            {/* <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <Edit3 className="h-5 w-5" />
+            </div> */}
+
+            <div
+              className="flex h-10 w-10 items-center justify-center rounded-xl"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--primary-color) 12%, transparent)',
+                color: 'var(--primary-color)',
+              }}
+            >
               <Edit3 className="h-5 w-5" />
             </div>
+
             <div>
               <h3 className="text-base font-semibold text-slate-900">Edit Helper Profile</h3>
               <p className="text-xs text-slate-500">ID: {helper.id}</p>
@@ -562,7 +575,8 @@ function EditModal({ helper, onClose, onSuccess }: EditModalProps) {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter helper full name"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                // className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:bg-white focus:outline-none"
                 disabled={submitting}
               />
               <p className="mt-1 text-xs text-slate-400">Permitted field for admin moderation.</p>
@@ -577,8 +591,7 @@ function EditModal({ helper, onClose, onSuccess }: EditModalProps) {
                 value={photoObjectKey}
                 onChange={(e) => setPhotoObjectKey(e.target.value)}
                 placeholder="e.g. helpers/avatars/hlp-001.jpg or image URL"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
-                disabled={submitting}
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:bg-white focus:outline-none"
               />
               <p className="mt-1 text-xs text-slate-400">
                 Storage key or public URL for profile photo.
@@ -595,10 +608,12 @@ function EditModal({ helper, onClose, onSuccess }: EditModalProps) {
             >
               Cancel
             </button>
+
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-blue-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ backgroundColor: 'var(--primary-color)' }}
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Changes
@@ -638,9 +653,20 @@ function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+          {/* <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+            <UserX className="h-5 w-5" />
+          </div> */}
+
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--primary-color) 12%, transparent)',
+              color: 'var(--primary-color)',
+            }}
+          >
             <UserX className="h-5 w-5" />
           </div>
+
           <div className="flex-1">
             <h3 className="text-base font-semibold text-slate-900">Deactivate Helper Account</h3>
             <p className="mt-1 text-sm text-slate-600">
@@ -677,7 +703,8 @@ function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
             type="button"
             onClick={() => void handleDeactivate()}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            style={{ backgroundColor: 'var(--primary-color)' }}
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Deactivate
@@ -1067,16 +1094,18 @@ export default function HelperManagement() {
     color: #f1f5f9;
   }
 
-  .dark .helper-management-page input:focus,
-  .dark .helper-management-page select:focus {
-    border-color: #3b82f6 !important;
-  }
 
-  /* Table header */
-  .dark .helper-management-page thead tr {
-    background-color: #0f172a !important;
-    border-color: #334155 !important;
-  }
+  // /* Table header */
+  // .dark .helper-management-page thead tr {
+  //   background-color: #0f172a !important;
+  //   border-color: #334155 !important;
+  // }
+
+/* Table header - use configured primary colour in dark mode */
+.dark .helper-management-page thead tr {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
 
   /* Table rows */
   .dark .helper-management-page tbody tr {
@@ -1173,15 +1202,6 @@ export default function HelperManagement() {
     background-color: #4c0519 !important;
   }
 
-  /* Keep primary buttons blue */
-  .dark .helper-management-page .bg-blue-600 {
-    background-color: #2563eb !important;
-    color: white !important;
-  }
-
-  .dark .helper-management-page .hover\\:bg-blue-700:hover {
-    background-color: #1d4ed8 !important;
-  }
 
   /* Keep deactivate buttons red */
   .dark .helper-management-page .bg-rose-600 {
@@ -1192,14 +1212,58 @@ export default function HelperManagement() {
   .dark .helper-management-page .hover\\:bg-rose-700:hover {
     background-color: #be123c !important;
   }
+/* Dynamic primary colour in both themes */
+.helper-management-page input:focus,
+.helper-management-page select:focus,
+.helper-management-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+  outline: none !important;
+}
+
+/* Stronger primary colour focus in dark mode */
+.dark .helper-management-page input:focus,
+.dark .helper-management-page select:focus,
+.dark .helper-management-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--primary-color) %, transparent) !important;
+  outline: none !important;
+}
+
+/* Primary colour for dark-mode table header */
+.dark .helper-management-page thead tr {
+  background-color: var(--primary-color) !important;
+}
+
+/* Dynamic primary buttons */
+.helper-management-page .btn-primary {
+  background-color: var(--primary-color) !important;
+  color: #fff !important;
+}
+
+/* Primary colour hover */
+.helper-management-page .helper-action-button:hover {
+  background-color: var(--primary-color-soft) !important;
+  color: var(--primary-color) !important;
+}
+
 `}</style>
 
       {/* ── Header ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
+          {/* <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
             <Users className="h-6 w-6 text-blue-600" />
+          </div> */}
+
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+            style={{ backgroundColor: 'var(--primary-color)' }}
+          >
+            <Users className="h-6 w-6 text-white" />
           </div>
+
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Helper Management</h1>
             <p className="text-sm text-slate-500">
@@ -1207,10 +1271,17 @@ export default function HelperManagement() {
             </p>
           </div>
         </div>
-        <button
+        {/* <button
           onClick={() => void loadData()}
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50"
+        > */}
+
+        <button
+          onClick={() => void loadData()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          style={{ backgroundColor: 'var(--primary-color)' }}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -1225,7 +1296,7 @@ export default function HelperManagement() {
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Helpers
             </p>
-            <div className="rounded-xl bg-blue-50 p-2 text-blue-600">
+            <div className="rounded-xl bg-primary-soft p-2 text-primary">
               <Users className="h-4 w-4" />
             </div>
           </div>
@@ -1284,12 +1355,14 @@ export default function HelperManagement() {
           {/* Search */}
           <div className="relative max-w-sm flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
             <input
               type="text"
               placeholder="Search by name, ID, phone, email…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
+              // className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -1299,7 +1372,8 @@ export default function HelperManagement() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'name' | 'rating')}
-                className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-700 appearance-none focus:border-blue-400 focus:outline-none"
+                // className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-700 appearance-none focus:border-blue-400 focus:outline-none"
+                className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-700 appearance-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:outline-none"
               >
                 <option value="name">Sort: Name (A-Z)</option>
                 <option value="rating">Sort: Rating (High to Low)</option>
@@ -1326,15 +1400,24 @@ export default function HelperManagement() {
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
+                // className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                //   isActive ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                // }`}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  isActive ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
+                style={isActive ? { backgroundColor: 'var(--primary-color)' } : undefined}
               >
                 {tab.label}
                 <span
+                  // className={`rounded-full px-1.5 py-0.2 text-xs font-semibold ${
+                  //   isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'
+                  // }`}
+
                   className={`rounded-full px-1.5 py-0.2 text-xs font-semibold ${
-                    isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'
+                    isActive ? 'text-white' : 'bg-slate-100 text-slate-500'
                   }`}
+                  style={isActive ? { backgroundColor: 'rgba(255, 255, 255, 0.2)' } : undefined}
                 >
                   {count}
                 </span>
@@ -1368,28 +1451,28 @@ export default function HelperManagement() {
           <table className="min-w-full">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Helper
                 </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Contact
                 </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Categories
                 </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Rating
                 </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Acceptance
                 </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Bookings
                 </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Status
                 </th>
-                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-700">
                   Actions
                 </th>
               </tr>
@@ -1453,7 +1536,8 @@ export default function HelperManagement() {
                           {helper.categories.slice(0, 2).map((c, i) => (
                             <span
                               key={i}
-                              className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
+                              // className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
+                              className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-inset ring-[var(--primary-color)]/20"
                             >
                               {c}
                             </span>
@@ -1567,19 +1651,27 @@ export default function HelperManagement() {
                     {/* Actions */}
                     <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => openDetail(helper)}
                           title="View Details"
                           className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                        > */}
+
+                        <button
+                          type="button"
+                          onClick={() => openDetail(helper)}
+                          title="View Details"
+                          className="helper-action-button rounded-lg p-1.5 text-primary hover:bg-primary-soft"
                         >
                           <Eye className="h-4 w-4" />
                         </button>
+
                         <button
                           type="button"
                           onClick={() => setEditTarget(helper)}
                           title="Edit Profile"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                          className="rounded-lg p-1.5 text-primary hover:bg-primary-soft"
                         >
                           <Edit3 className="h-4 w-4" />
                         </button>

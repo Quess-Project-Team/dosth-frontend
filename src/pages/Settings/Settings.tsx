@@ -209,10 +209,27 @@ const Settings = () => {
   }, [settings.theme])
 
   // Apply selected Primary Color throughout the application
+  // useEffect(() => {
+  //   const root = document.documentElement
+
+  //   root.style.setProperty('--primary-color', settings.primaryColor)
+
+  //   root.style.setProperty(
+  //     '--primary-color-soft',
+  //     `color-mix(in srgb, ${settings.primaryColor} 12%, transparent)`,
+  //   )
+  // }, [settings.primaryColor])
+
+  // Apply selected Primary Color throughout the application
   useEffect(() => {
     const root = document.documentElement
 
     root.style.setProperty('--primary-color', settings.primaryColor)
+
+    root.style.setProperty(
+      '--primary-color-hover',
+      `color-mix(in srgb, ${settings.primaryColor} 85%, black)`,
+    )
 
     root.style.setProperty(
       '--primary-color-soft',
@@ -331,23 +348,53 @@ const Settings = () => {
   }
 
   // Reusable Primary Color selector
-  const renderColorOptions = (large = false) => (
-    <div className="flex flex-wrap gap-3">
-      {colorOptions.map((color) => (
-        <button
-          key={color}
-          type="button"
-          aria-label={`Select color ${color}`}
-          aria-pressed={settings.primaryColor === color}
-          onClick={() => handlePrimaryColor(color)}
-          className={`rounded-full border-2 transition ${large ? 'h-9 w-9' : 'h-9 w-9'} ${
-            settings.primaryColor === color
-              ? 'border-[var(--primary-color)] ring-2 ring-[var(--primary-color)] ring-offset-2 dark:ring-offset-slate-900'
-              : 'border-white dark:border-slate-700'
-          }`}
-          style={{ backgroundColor: color }}
-        />
-      ))}
+  // const renderColorOptions = (large = false) => (
+  //   <div className="flex flex-wrap gap-3">
+  //     {colorOptions.map((color) => (
+  //       <button
+  //         key={color}
+  //         type="button"
+  //         aria-label={`Select color ${color}`}
+  //         aria-pressed={settings.primaryColor === color}
+  //         onClick={() => handlePrimaryColor(color)}
+  //         className={`rounded-full border-2 transition ${large ? 'h-9 w-9' : 'h-9 w-9'} ${
+  //           settings.primaryColor === color
+  //             ? 'border-[var(--primary-color)] ring-2 ring-[var(--primary-color)] ring-offset-2 dark:ring-offset-slate-900'
+  //             : 'border-white dark:border-slate-700'
+  //         }`}
+  //         style={{ backgroundColor: color }}
+  //       />
+  //     ))}
+  //   </div>
+  // )
+
+  // Reusable Primary Color selector
+  const renderColorOptions = () => (
+    <div className="flex flex-wrap items-center gap-4">
+      {colorOptions.map((color) => {
+        const isSelected = settings.primaryColor === color
+
+        return (
+          <button
+            key={color}
+            type="button"
+            aria-label={`Select primary color ${color}`}
+            aria-pressed={isSelected}
+            title={`Select ${color}`}
+            onClick={() => handlePrimaryColor(color)}
+            className={`flex h-11 w-11 items-center justify-center rounded-full
+            transition-all duration-200 hover:scale-110
+            ${
+              isSelected
+                ? 'ring-2 ring-[var(--primary-color)] ring-offset-2 dark:ring-offset-slate-900'
+                : 'hover:ring-2 hover:ring-slate-300 hover:ring-offset-2 dark:hover:ring-slate-600'
+            }`}
+            style={{ backgroundColor: color }}
+          >
+            {isSelected && <span className="text-lg font-bold text-white">✓</span>}
+          </button>
+        )
+      })}
     </div>
   )
 
@@ -424,7 +471,8 @@ const Settings = () => {
       {message && (
         <div
           role="status"
-          className="flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-300"
+          // className="flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-300"
+          className="flex items-center justify-between rounded-lg border border-[var(--primary-color)] bg-[var(--primary-color-soft)] px-4 py-3 text-sm text-slate-800 dark:text-slate-100"
         >
           {message}
 
@@ -451,7 +499,8 @@ const Settings = () => {
             />
 
             {/* Help card */}
-            <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+            {/* <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-slate-700 dark:bg-slate-900"> */}
+            <div className="flex items-center gap-3 rounded-xl border border-[var(--primary-color)] bg-[var(--primary-color-soft)] p-4 dark:border-slate-700">
               <div className="rounded-full bg-white p-3 text-[var(--primary-color)] dark:bg-slate-800">
                 <Headphones size={24} />
               </div>
@@ -568,7 +617,7 @@ const Settings = () => {
               >
                 <button
                   onClick={showPasswordMessage}
-                  className="mb-3 flex w-full items-center justify-between rounded-lg border border-slate-200 p-4 text-left hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                  className="mb-3 flex w-full items-center justify-between rounded-lg border border-slate-200 p-4 text-left hover:bg-[var(--primary-color-soft)] dark:border-slate-700 dark:hover:bg-slate-800"
                 >
                   <span className="flex items-center gap-3">
                     <LockKeyhole className="text-[var(--primary-color)]" size={23} />
@@ -751,8 +800,8 @@ const Settings = () => {
           <p className="mb-3 mt-6 text-sm font-semibold text-slate-800 dark:text-slate-200">
             Primary Color
           </p>
-
-          {renderColorOptions(true)}
+          {/* {renderColorOptions(true)} */}
+          {renderColorOptions()}
         </SettingsCard>
       )}
 

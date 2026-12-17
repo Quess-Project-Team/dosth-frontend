@@ -147,7 +147,7 @@ export default function Reports() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="reports-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm">
+          <div className="reports-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
             <ChartNoAxesCombined className="h-6 w-6" />
           </div>
 
@@ -166,7 +166,7 @@ export default function Reports() {
           <button
             onClick={loadReport}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+            className="btn-primary flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold shadow-sm disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Generate Report</span>
@@ -175,7 +175,7 @@ export default function Reports() {
           <button
             onClick={handleExportCsv}
             disabled={downloadingCsv}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+            className="btn-primary flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm disabled:opacity-50"
           >
             <Download size={14} />
             <span>{downloadingCsv ? 'Downloading...' : 'Export CSV'}</span>
@@ -207,8 +207,8 @@ export default function Reports() {
               onClick={() => setSelectedType(t.id)}
               className={`reports-type-card flex flex-col justify-between rounded-2xl border p-4 text-left shadow-xs transition ${
                 isSelected
-                  ? 'selected border-blue-600 bg-blue-50/50 ring-2 ring-blue-600'
-                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                  ? 'selected border-[var(--primary-color)] bg-primary-soft ring-2 ring-[var(--primary-color)]'
+                  : 'border-slate-200 bg-white hover:border-[var(--primary-color)] hover:bg-primary-soft'
               }`}
             >
               <div>
@@ -239,7 +239,8 @@ export default function Reports() {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
+              // className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
+              className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
             />
           </div>
 
@@ -250,7 +251,8 @@ export default function Reports() {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
+              // className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none"
+              className="reports-date-input rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
             />
           </div>
 
@@ -258,21 +260,24 @@ export default function Reports() {
           <div className="flex items-center gap-1">
             <button
               onClick={() => setPresetRange(7)}
-              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              // className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-primary-soft hover:text-primary"
             >
               7D
             </button>
 
             <button
               onClick={() => setPresetRange(30)}
-              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              // className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-primary-soft hover:text-primary"
             >
               30D
             </button>
 
             <button
               onClick={() => setPresetRange(90)}
-              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              // className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+              className="reports-preset rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-primary-soft hover:text-primary"
             >
               90D
             </button>
@@ -296,8 +301,8 @@ export default function Reports() {
                 onClick={() => setGroupBy(mode)}
                 className={`reports-group-button rounded-lg px-3 py-1 text-xs font-semibold capitalize transition ${
                   groupBy === mode
-                    ? 'active bg-white text-blue-700 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'active bg-primary text-white shadow-xs'
+                    : 'text-slate-500 hover:bg-primary-soft hover:text-primary'
                 }`}
               >
                 {mode}
@@ -309,7 +314,8 @@ export default function Reports() {
 
       {/* Report Data Table */}
       <div className="reports-table-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="reports-table-header flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4">
+        {/* <div className="reports-table-header flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4"> */}
+        <div className="reports-table-header flex items-center justify-between border-b border-slate-100 bg-primary-soft px-6 py-4">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
               {REPORT_TYPES.find((t) => t.id === selectedType)?.label} Data Table
@@ -331,7 +337,8 @@ export default function Reports() {
 
         {loading ? (
           <div className="reports-empty-state p-14 text-center text-slate-500">
-            <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" />
+            {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" />*/}
+            <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
             <p className="text-sm font-medium">Aggregating telemetry from database...</p>
           </div>
         ) : rawRows.length === 0 ? (
@@ -347,7 +354,8 @@ export default function Reports() {
         ) : (
           <div className="overflow-x-auto">
             <table className="reports-data-table w-full text-left text-xs">
-              <thead className="border-b border-slate-100 bg-slate-50/75 font-semibold text-slate-600">
+              {/* <thead className="border-b border-slate-100 bg-slate-50/75 font-semibold text-slate-600"> */}
+              <thead className="border-b border-slate-100 bg-primary-soft font-semibold text-slate-600">
                 <tr>
                   {tableHeaders.map((header) => (
                     <th
@@ -362,7 +370,8 @@ export default function Reports() {
 
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {rawRows.map((row, idx) => (
-                  <tr key={idx} className="transition hover:bg-slate-50/80">
+                  // <tr key={idx} className="transition hover:bg-slate-50/80">
+                  <tr key={idx} className="transition hover:bg-[var(--primary-color-soft)]">
                     {tableHeaders.map((header) => {
                       const val = row[header]
 
@@ -433,24 +442,22 @@ export default function Reports() {
         .dark .reports-page span {
           color: #94a3b8;
         }
+.dark .reports-icon {
+  background-color: var(--primary-color-soft);
+  color: var(--primary-color);
+}
 
-        .dark .reports-icon {
-          background-color: #1e3a8a;
-          color: #93c5fd;
-        }
+       .dark .reports-page button:not(.btn-primary) {
+  border-color: #334155;
+}
 
-        /* Generate button */
-        .dark .reports-page button:not(.bg-blue-600) {
-          border-color: #334155;
-        }
+.dark .reports-page button:not(.btn-primary):not(.selected):not(.active) {
+  color: #cbd5e1;
+}
 
-        .dark .reports-page button:not(.bg-blue-600):not(.selected):not(.active) {
-          color: #cbd5e1;
-        }
-
-        .dark .reports-page button:not(.bg-blue-600):hover {
-          background-color: #334155;
-        }
+.dark .reports-page button:not(.btn-primary):not(.selected):not(.active):hover {
+  background-color: #334155;
+}
 
         /* Report type cards */
         .dark .reports-type-card {
@@ -463,19 +470,19 @@ export default function Reports() {
           border-color: #475569;
         }
 
-        .dark .reports-type-card.selected {
-          background-color: #172554;
-          border-color: #3b82f6;
-          color: #bfdbfe;
-        }
+       .dark .reports-type-card.selected {
+  background-color: var(--primary-color-soft);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
 
-        .dark .reports-type-card.selected h3 {
-          color: #bfdbfe;
-        }
+.dark .reports-type-card.selected h3 {
+  color: var(--primary-color);
+}
 
-        .dark .reports-type-card.selected p {
-          color: #93c5fd;
-        }
+.dark .reports-type-card.selected p {
+  color: #cbd5e1;
+}
 
         /* Icon backgrounds */
         .dark .reports-type-icon.bg-emerald-50 {
@@ -515,21 +522,22 @@ export default function Reports() {
           color: #e2e8f0;
           color-scheme: dark;
         }
-
-        .dark .reports-date-input:focus {
-          border-color: #3b82f6;
-          outline: 1px solid #3b82f6;
-        }
+.dark .reports-date-input:focus {
+  border-color: var(--primary-color);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--primary-color-soft);
+}
 
         .dark .reports-preset,
         .dark .reports-group-control {
           background-color: #334155;
         }
 
-        .dark .reports-group-button.active {
-          background-color: #1d4ed8;
-          color: #ffffff;
-        }
+       .dark .reports-group-button.active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-color: var(--primary-color);
+}
 
         /* Table */
         .dark .reports-table-card {
@@ -561,9 +569,9 @@ export default function Reports() {
           border-color: #334155;
         }
 
-        .dark .reports-data-table tbody tr:hover {
-          background-color: #273449;
-        }
+      .dark .reports-data-table tbody tr:hover {
+  background-color: var(--primary-color-soft);
+}
 
         .dark .reports-data-table tbody td {
           color: #e2e8f0;
@@ -609,16 +617,32 @@ export default function Reports() {
           color: #fecaca;
         }
 
-        /* Keep export button readable */
-        .dark .reports-page button.bg-blue-600 {
-          background-color: #2563eb;
-          color: #ffffff;
-          border-color: #2563eb;
-        }
+       /* Primary buttons in dark mode */
+.dark .reports-page button.btn-primary {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-color: var(--primary-color);
+}
 
-        .dark .reports-page button.bg-blue-600:hover {
-          background-color: #1d4ed8;
-        }
+.dark .reports-page button.btn-primary:hover {
+  background-color: var(--primary-color);
+  filter: brightness(0.9);
+}
+  /* Dynamic primary colour focus */
+.reports-page input:focus,
+.reports-page select:focus,
+.reports-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+  outline: none !important;
+}
+
+.dark .reports-page input:focus,
+.dark .reports-page select:focus,
+.dark .reports-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+}
       `}</style>
     </div>
   )

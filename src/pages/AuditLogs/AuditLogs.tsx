@@ -194,7 +194,8 @@ export default function AuditLogs() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 shadow-sm dark:bg-indigo-950 dark:text-indigo-300">
+          {/* <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 shadow-sm dark:bg-indigo-950 dark:text-indigo-300"> */}
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
             <ClipboardList className="h-6 w-6" />
           </div>
 
@@ -213,7 +214,8 @@ export default function AuditLogs() {
           <button
             onClick={loadLogs}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            // className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold shadow-xs disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Refresh</span>
@@ -221,7 +223,8 @@ export default function AuditLogs() {
 
           <button
             onClick={exportCSV}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-400"
+            // className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-400"
+            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold shadow-xs transition"
           >
             <Download className="h-4 w-4" />
             Export to CSV
@@ -247,7 +250,8 @@ export default function AuditLogs() {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Recorded Logs
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+            {/* <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400"> */}
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <Server className="h-4 w-4" />
             </div>
           </div>
@@ -335,7 +339,8 @@ export default function AuditLogs() {
               placeholder="Search by actor, action, target entity, or IP..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900 dark:focus:ring-indigo-950"
+              // className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900 dark:focus:ring-indigo-950"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[var(--primary-color)]"
             />
           </div>
 
@@ -347,8 +352,8 @@ export default function AuditLogs() {
                 onClick={() => setDateFilter(filter)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   dateFilter === filter
-                    ? 'bg-white text-indigo-700 shadow-xs dark:bg-indigo-600 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-primary-soft hover:text-primary dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {filter === 'ALL'
@@ -372,7 +377,8 @@ export default function AuditLogs() {
             <select
               value={entityFilter}
               onChange={(e) => setEntityFilter(e.target.value as typeof entityFilter)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-indigo-400"
+              // className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-indigo-400"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
             >
               <option value="ALL">All Entities</option>
               <option value="AUTH">Authentication</option>
@@ -391,7 +397,8 @@ export default function AuditLogs() {
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value as typeof severityFilter)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-indigo-400"
+              // className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-indigo-400"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
             >
               <option value="ALL">All Levels</option>
               <option value="INFO">Info</option>
@@ -433,7 +440,8 @@ export default function AuditLogs() {
                   >
                     <RefreshCw
                       size={22}
-                      className="mx-auto mb-2 animate-spin text-indigo-600 dark:text-indigo-400"
+                      // className="mx-auto mb-2 animate-spin text-indigo-600 dark:text-indigo-400"
+                      className="mx-auto mb-2 animate-spin text-primary"
                     />
                     Loading live audit trail...
                   </td>
@@ -533,7 +541,8 @@ export default function AuditLogs() {
                             e.stopPropagation()
                             setSelectedLog(log)
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                          // className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary-color)] bg-white px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white dark:border-[var(--primary-color)] dark:bg-slate-900 dark:text-primary dark:hover:bg-primary dark:hover:text-white"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           Inspect
@@ -554,7 +563,8 @@ export default function AuditLogs() {
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-700">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 font-mono text-xs font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                {/* <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 font-mono text-xs font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300"> */}
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft font-mono text-xs font-bold text-primary">
                   LOG
                 </div>
 
@@ -655,7 +665,8 @@ export default function AuditLogs() {
 
                   <button
                     onClick={handleCopyJson}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    // className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:opacity-80"
                   >
                     {copiedJson ? (
                       <>
@@ -681,7 +692,8 @@ export default function AuditLogs() {
             <div className="mt-6 flex justify-end border-t border-slate-100 pt-3 dark:border-slate-700">
               <button
                 onClick={() => setSelectedLog(null)}
-                className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                // className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold transition"
               >
                 Close Inspector
               </button>

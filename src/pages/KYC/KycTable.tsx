@@ -223,9 +223,13 @@ export default function KycTable({ applications, onView }: KycTableProps) {
                     <p className="mt-1 text-xs text-gray-500">ID: {application.helper_id}</p>
                   </td>
 
-                  <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
-                    {/* {application.email?.trim() || 'N/A'} */}
+                  {/* <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
+                    {/* {application.email?.trim() || 'N/A'}
                     <td>{application.phone || 'N/A'}</td>
+                  </td> */}
+
+                  <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
+                    {application.phone || 'N/A'}
                   </td>
 
                   <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
@@ -246,7 +250,8 @@ export default function KycTable({ applications, onView }: KycTableProps) {
                     <button
                       type="button"
                       onClick={() => onView(application)}
-                      className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400"
+                      // className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400"
+                      className="inline-flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-2 text-primary transition-colors hover:opacity-80"
                     >
                       <Eye size={16} />
                       View

@@ -20,8 +20,8 @@ const BookingStats = ({ bookings }: BookingStatsProps) => {
       title: 'Total Bookings',
       value: total,
       icon: CalendarDays,
-      iconColor: 'text-purple-600',
-      bgColor: 'bg-purple-100',
+      iconColor: 'text-primary',
+      bgColor: 'bg-primary-soft',
     },
     {
       title: 'Pending Review',

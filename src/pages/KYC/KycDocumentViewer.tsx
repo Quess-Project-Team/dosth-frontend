@@ -333,7 +333,7 @@ export default function KycDocumentViewer({ helperId, documentId, documentName, 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 p-4 dark:border-gray-700">
           <div className="flex items-center gap-2">
-            <FileText className="text-blue-500" size={22} />
+            <FileText className="text-primary" size={22} />
 
             <h2 className="font-semibold text-gray-900 dark:text-white">
               {documentName || 'KYC Document'}
@@ -345,7 +345,7 @@ export default function KycDocumentViewer({ helperId, documentId, documentName, 
               <a
                 href={url}
                 download={documentName || 'kyc-document'}
-                className="text-blue-600 transition hover:text-blue-800 dark:text-blue-400"
+                className=" text-primary transition    hover:opacity-80  dark:text-primary  "
                 title="Download document"
                 aria-label="Download document"
               >

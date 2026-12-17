@@ -268,7 +268,7 @@ export default function Notifications() {
   const criticalCount = activity.filter((item) => item.severity === 'CRITICAL').length
 
   return (
-    <div className="space-y-6">
+    <div className="notifications-page space-y-6">
       {/* Page heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -285,7 +285,8 @@ export default function Notifications() {
           type="button"
           onClick={() => void loadActivity()}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          // className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold shadow-sm disabled:opacity-50"
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           Refresh
@@ -294,7 +295,8 @@ export default function Notifications() {
 
       {/* Statistics cards */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        {/* <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"> */}
+        <div className="rounded-xl border border-[var(--primary-color)] bg-primary-soft p-4 shadow-sm dark:border-[var(--primary-color)] dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Recent events loaded
           </p>
@@ -341,7 +343,8 @@ export default function Notifications() {
                 const value = event.target.value
                 setFilter(isActivityFilter(value) ? value : 'ALL')
               }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              // className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <option value="ALL">All events</option>
               <option value="INFO">Info</option>
@@ -379,7 +382,8 @@ export default function Notifications() {
         ) : error ? null : visibleActivity.length === 0 ? (
           /* Empty state */
           <div className="flex flex-col items-center px-6 py-12 text-center">
-            <Activity className="h-9 w-9 text-slate-300 dark:text-slate-600" />
+            {/* <Activity className="h-9 w-9 text-slate-300 dark:text-slate-600" /> */}
+            <Activity className="h-9 w-9 text-primary" />
 
             <h3 className="mt-3 font-semibold text-slate-800 dark:text-slate-200">
               No activity found
@@ -403,7 +407,7 @@ export default function Notifications() {
                   className="flex gap-3 px-4 py-4 sm:px-5 hover:bg-slate-50 dark:hover:bg-slate-800/60"
                 >
                   <span
-                    className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${severityStyles[item.severity]}`}
+                    className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary`}
                   >
                     <SeverityIcon size={17} />
                   </span>
@@ -450,6 +454,25 @@ export default function Notifications() {
           </ul>
         )}
       </section>
+
+      <style>{`
+  /* Stronger primary colour in dark mode */
+  .dark .notifications-page {
+    --primary-color-soft: color-mix(
+      in srgb,
+      var(--primary-color) 42%,
+      #1e293b
+    );
+  }
+
+
+  /* Refresh button */
+  .dark .notifications-page .btn-primary {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+  }
+`}</style>
     </div>
   )
 }
