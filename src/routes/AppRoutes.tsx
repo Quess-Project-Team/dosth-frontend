@@ -19,6 +19,8 @@ import Settings from '../pages/Settings/Settings'
 import Bookings from '../pages/Bookings/Bookings'
 import BookingDetails from '../pages/Bookings/BookingDetails'
 import Categories from '../pages/Categories/Categories'
+import ServiceConfigurations from '../pages/ServiceConfigurations/ServiceConfigurations'
+import Promotions from '../pages/Promotions/Promotions'
 import AuditLogs from '../pages/AuditLogs/AuditLogs'
 import Disputes from '../pages/Disputes/Disputes'
 import Reports from '../pages/Reports/Reports'
@@ -112,6 +114,11 @@ export default function AppRoutes() {
 
         {/* Categories */}
         <Route path={ROUTE_PATHS.categories} element={appPage(<Categories />)} />
+        <Route
+          path={ROUTE_PATHS.serviceConfigurations}
+          element={appPage(<ServiceConfigurations />)}
+        />
+        <Route path={ROUTE_PATHS.promotions} element={appPage(<Promotions />)} />
 
         <Route path="/pricing" element={<Navigate to={ROUTE_PATHS.categories} replace />} />
 

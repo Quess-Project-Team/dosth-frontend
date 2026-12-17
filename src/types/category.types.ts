@@ -3,6 +3,9 @@ export interface CategoryTask {
   name: string
   description?: string
   active: boolean
+  displayOrder?: number
+  imageObjectKey?: string
+  imageMediaType?: string
 }
 
 export interface CategoryRate {
@@ -28,6 +31,9 @@ export interface ServiceCategory {
   activeHelpersCount: number
   totalBookings: number
   tasks: CategoryTask[]
+  displayOrder?: number
+  imageObjectKey?: string
+  imageMediaType?: string
   rateHistory?: CategoryRate[]
   createdAt: string
   updatedAt: string

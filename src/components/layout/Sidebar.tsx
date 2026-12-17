@@ -17,6 +17,8 @@ import {
   MessageSquareWarning,
   UserCog,
   Plus,
+  Settings2,
+  Megaphone,
 } from 'lucide-react'
 
 const menuItems = [
@@ -26,6 +28,8 @@ const menuItems = [
   { name: 'Customer Management', path: '/customers', icon: UserRound },
   { name: 'User Management', path: '/users', icon: Users },
   { name: 'Categories & Pricing', path: '/categories', icon: Tags },
+  { name: 'Service Configurations', path: '/service-configurations', icon: Settings2 },
+  { name: 'Promotions & Offers', path: '/promotions', icon: Megaphone },
   { name: 'Booking Management', path: '/bookings', icon: CalendarDays },
   { name: 'Dispute Management', path: '/disputes', icon: MessageSquareWarning },
   { name: 'Payment Management', path: '/payments', icon: CreditCard },

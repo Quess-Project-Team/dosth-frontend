@@ -1,5 +1,4 @@
-// import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { useEffect, useMemo, useState, type SubmitEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 
 import {
   Sparkles,
@@ -26,17 +25,35 @@ import {
   RefreshCw,
   AlertCircle,
   Trash2,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react'
+
 import { Link } from 'react-router-dom'
-import type { CategoryStatusFilter, ServiceCategory } from '../../types/category.types'
+
+import type {
+  CategoryStatusFilter,
+  CategoryTask,
+  ServiceCategory,
+} from '../../types/category.types'
+
 import { ROUTE_PATHS } from '../../routes/routePaths'
+
 import {
   fetchCategories,
   createCategory,
   updateCategory,
   deleteCategory,
   publishCategoryRate,
+  uploadCategoryImage,
+  deleteCategoryImage,
+  fetchCategoryTasks,
+  createCategoryTask,
+  updateCategoryTask,
+  uploadTaskImage,
+  deleteTaskImage,
 } from '../../services/categoryService'
+
 import { getApiErrorMessage } from '../../utils/apiError'
 
 const iconMap: Record<string, typeof Sparkles> = {
@@ -61,34 +78,52 @@ export default function Categories() {
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<CategoryStatusFilter>('ALL')
+
   const [sortBy, setSortBy] = useState<'name' | 'rate-desc' | 'rate-asc' | 'commission'>('name')
+
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
   const [notice, setNotice] = useState<string | null>(null)
 
-  // Modal state
+  // Category modal state
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null)
+
   const [editingCategory, setEditingCategory] = useState<ServiceCategory | null>(null)
 
-  // Form state
-  const [formName, setFormName] = useState('')
+  const [formDisplayOrder, setFormDisplayOrder] = useState(0)
+  const [formImage, setFormImage] = useState<File | null>(null)
+  const [categoryImageBusy, setCategoryImageBusy] = useState(false)
 
+  // Task Management state
+  const [tasksModalCategory, setTasksModalCategory] = useState<ServiceCategory | null>(null)
+
+  const [categoryTasks, setCategoryTasks] = useState<CategoryTask[]>([])
+  const [tasksLoading, setTasksLoading] = useState(false)
+  const [taskEditor, setTaskEditor] = useState<CategoryTask | null>(null)
+
+  const [taskName, setTaskName] = useState('')
+  const [taskDescription, setTaskDescription] = useState('')
+  const [taskActive, setTaskActive] = useState(true)
+  const [taskDisplayOrder, setTaskDisplayOrder] = useState(0)
+
+  const [isTaskFormOpen, setIsTaskFormOpen] = useState(false)
+  const [taskImageBusyId, setTaskImageBusyId] = useState<string | null>(null)
+  const [taskError, setTaskError] = useState<string | null>(null)
+
+  // Category form state
+  const [formName, setFormName] = useState('')
   const [formNameError, setFormNameError] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
 
   const [formDesc, setFormDesc] = useState('')
-
   const [formRate, setFormRate] = useState<number>(350)
   const [formMinHours, setFormMinHours] = useState<number>(1)
-  // const [formCommission, setFormCommission] = useState<number>(15)
-
   const [formCommission, setFormCommission] = useState<number | ''>('')
-
   const [formActive, setFormActive] = useState(true)
-
   const [acceptPolicies, setAcceptPolicies] = useState(false)
 
+  // Load categories
   const loadData = async () => {
     setLoading(true)
     setError(null)
@@ -111,9 +146,11 @@ export default function Categories() {
   const filteredCategories = useMemo(() => {
     return categories
       .filter((cat) => {
+        const searchText = search.toLowerCase()
+
         const matchesSearch =
-          cat.name.toLowerCase().includes(search.toLowerCase()) ||
-          cat.description.toLowerCase().includes(search.toLowerCase())
+          cat.name.toLowerCase().includes(searchText) ||
+          (cat.description || '').toLowerCase().includes(searchText)
 
         const matchesStatus =
           statusFilter === 'ALL' ||
@@ -124,68 +161,74 @@ export default function Categories() {
       })
       .sort((a, b) => {
         if (sortBy === 'name') return a.name.localeCompare(b.name)
-        if (sortBy === 'rate-desc') return b.baseHourlyRate - a.baseHourlyRate
-        if (sortBy === 'rate-asc') return a.baseHourlyRate - b.baseHourlyRate
-        if (sortBy === 'commission') return b.commissionPercent - a.commissionPercent
+        if (sortBy === 'rate-desc') {
+          return b.baseHourlyRate - a.baseHourlyRate
+        }
+        if (sortBy === 'rate-asc') {
+          return a.baseHourlyRate - b.baseHourlyRate
+        }
+        if (sortBy === 'commission') {
+          return b.commissionPercent - a.commissionPercent
+        }
         return 0
       })
   }, [categories, search, statusFilter, sortBy])
 
   // Statistics
   const totalCategories = categories.length
-  const activeCategoriesCount = categories.filter((c) => c.active).length
+
+  const activeCategoriesCount = categories.filter((category) => category.active).length
 
   const avgHourlyRate = Math.round(
-    categories.reduce((acc, c) => acc + c.baseHourlyRate, 0) / (totalCategories || 1),
+    categories.reduce((acc, category) => acc + category.baseHourlyRate, 0) / (totalCategories || 1),
   )
 
   const avgCommission = Math.round(
-    categories.reduce((acc, c) => acc + c.commissionPercent, 0) / (totalCategories || 1),
+    categories.reduce((acc, category) => acc + category.commissionPercent, 0) /
+      (totalCategories || 1),
   )
 
-  const totalHelpers = categories.reduce((acc, c) => acc + c.activeHelpersCount, 0)
+  const totalHelpers = categories.reduce((acc, category) => acc + category.activeHelpersCount, 0)
 
-  // Open Add Modal
+  // Open Add Category Modal
   const openAddModal = () => {
     setEditingCategory(null)
     setFormName('')
-
     setFormNameError('')
     setFormError(null)
-
     setFormDesc('')
     setFormRate(350)
     setFormMinHours(1)
-    // setFormCommission(15)
-
     setFormCommission('')
-
     setFormActive(true)
+    setFormDisplayOrder(0)
+    setFormImage(null)
     setAcceptPolicies(false)
     setNotice(null)
     setIsModalOpen(true)
   }
 
-  // Open Edit Modal
-  const openEditModal = (cat: ServiceCategory) => {
-    setEditingCategory(cat)
-    setFormName(cat.name)
-
+  // Open Edit Category Modal
+  const openEditModal = (category: ServiceCategory) => {
+    setEditingCategory(category)
+    setFormName(category.name)
     setFormNameError('')
-
-    setFormDesc(cat.description)
-    setFormRate(cat.baseHourlyRate)
-    setFormMinHours(cat.minimumHours)
-    setFormCommission(cat.commissionPercent)
-    setFormActive(cat.active)
+    setFormError(null)
+    setFormDesc(category.description || '')
+    setFormRate(category.baseHourlyRate)
+    setFormMinHours(category.minimumHours)
+    setFormCommission(category.commissionPercent)
+    setFormActive(category.active)
+    setFormDisplayOrder(category.displayOrder ?? 0)
+    setFormImage(null)
     setAcceptPolicies(false)
     setNotice(null)
     setIsModalOpen(true)
   }
 
-  // Toggle Active Status
+  // Toggle Category Status
   const toggleStatus = async (id: string) => {
-    const target = categories.find((c) => c.id === id)
+    const target = categories.find((category) => category.id === id)
 
     if (!target) return
 
@@ -195,94 +238,283 @@ export default function Categories() {
       await updateCategory(id, { active: nextStatus })
 
       setCategories((prev) =>
-        prev.map((cat) => (cat.id === id ? { ...cat, active: nextStatus } : cat)),
+        prev.map((category) =>
+          category.id === id ? { ...category, active: nextStatus } : category,
+        ),
       )
 
       setNotice(`Category "${target.name}" is now ${nextStatus ? 'active' : 'inactive'}.`)
     } catch (err: unknown) {
-      const fallback = `Failed to update status for "${target.name}".`
-      const message = getApiErrorMessage(err, fallback)
-      setNotice(
-        message === fallback
-          ? fallback
-          : `Failed to update status for "${target.name}": ${message}`,
-      )
+      setNotice(getApiErrorMessage(err, `Failed to update status for "${target.name}".`))
     }
   }
 
+  // Remove Category Image
+  const handleCategoryImageRemove = async () => {
+    if (!editingCategory) return
+
+    setCategoryImageBusy(true)
+
+    try {
+      await deleteCategoryImage(editingCategory.id)
+
+      setCategories((prev) =>
+        prev.map((category) =>
+          category.id === editingCategory.id
+            ? {
+                ...category,
+                imageObjectKey: undefined,
+                imageMediaType: undefined,
+              }
+            : category,
+        ),
+      )
+
+      setEditingCategory((prev) =>
+        prev
+          ? {
+              ...prev,
+              imageObjectKey: undefined,
+              imageMediaType: undefined,
+            }
+          : null,
+      )
+
+      setNotice(`Image removed from "${editingCategory.name}".`)
+    } catch (err: unknown) {
+      setNotice(getApiErrorMessage(err, 'Could not remove category image'))
+    } finally {
+      setCategoryImageBusy(false)
+    }
+  }
+
+  // Open Task Management Modal
+  /* const openTasksModal = async (category: ServiceCategory) => {
+    setTasksModalCategory(category)
+    setCategoryTasks([])
+    setTaskEditor(null)
+    setTaskName('')
+    setTaskDescription('')
+    setTaskActive(true)
+    setTaskDisplayOrder(category.tasksCount || 0)
+    setIsTaskFormOpen(false)
+    setTaskError(null)
+    setTasksLoading(true)
+
+    try {
+      const tasks = await fetchCategoryTasks(category.id)
+      setCategoryTasks(tasks)
+    } catch (err: unknown) {
+      setTaskError(
+        getApiErrorMessage(err, 'Could not load category tasks'),
+      )
+    } finally {
+      setTasksLoading(false)
+    }
+  }
+ */
+  const openTasksModal = async (category: ServiceCategory) => {
+    console.log('Manage Tasks clicked:', category)
+
+    setTasksModalCategory(category)
+    setCategoryTasks([])
+    setTaskEditor(null)
+    setTaskName('')
+    setTaskDescription('')
+    setTaskActive(true)
+    setTaskDisplayOrder(category.tasksCount || 0)
+    setIsTaskFormOpen(false)
+    setTaskError(null)
+    setTasksLoading(true)
+
+    try {
+      console.log('Fetching tasks for category:', category.id)
+
+      const tasks = await fetchCategoryTasks(category.id)
+
+      console.log('Tasks API response:', tasks)
+
+      setCategoryTasks(tasks)
+    } catch (err: unknown) {
+      console.error('Task loading error:', err)
+
+      setTaskError(getApiErrorMessage(err, 'Could not load category tasks'))
+    } finally {
+      setTasksLoading(false)
+    }
+  }
+  // Refresh Tasks
+  const refreshTasks = async () => {
+    if (!tasksModalCategory) return
+
+    setTasksLoading(true)
+    setTaskError(null)
+
+    try {
+      const tasks = await fetchCategoryTasks(tasksModalCategory.id)
+      setCategoryTasks(tasks)
+    } catch (err: unknown) {
+      setTaskError(getApiErrorMessage(err, 'Could not refresh category tasks'))
+    } finally {
+      setTasksLoading(false)
+    }
+  }
+
+  // Open Add / Edit Task Form
+  const openTaskEditor = (task?: CategoryTask) => {
+    setTaskEditor(task ?? null)
+    setTaskName(task?.name ?? '')
+    setTaskDescription(task?.description ?? '')
+    setTaskActive(task?.active ?? true)
+    setTaskDisplayOrder(task?.displayOrder ?? categoryTasks.length)
+    setTaskError(null)
+    setIsTaskFormOpen(true)
+  }
+
+  // Close Task Management Modal
+  const closeTasksModal = () => {
+    setTasksModalCategory(null)
+    setCategoryTasks([])
+    setTaskEditor(null)
+    setTaskName('')
+    setTaskDescription('')
+    setTaskActive(true)
+    setTaskDisplayOrder(0)
+    setIsTaskFormOpen(false)
+    setTaskError(null)
+  }
+
+  // Save Task
+  const saveTask = async () => {
+    if (!tasksModalCategory) return
+
+    if (!taskName.trim()) {
+      setTaskError('Task name is required.')
+      return
+    }
+
+    setTasksLoading(true)
+    setTaskError(null)
+
+    try {
+      const payload = {
+        name: taskName.trim(),
+        description: taskDescription.trim(),
+        active: taskActive,
+        displayOrder: taskDisplayOrder,
+      }
+
+      if (taskEditor) {
+        await updateCategoryTask(tasksModalCategory.id, taskEditor.id, payload)
+      } else {
+        await createCategoryTask(tasksModalCategory.id, payload)
+      }
+
+      const tasks = await fetchCategoryTasks(tasksModalCategory.id)
+      setCategoryTasks(tasks)
+
+      setTaskEditor(null)
+      setTaskName('')
+      setTaskDescription('')
+      setTaskActive(true)
+      setTaskDisplayOrder(tasks.length)
+      setIsTaskFormOpen(false)
+
+      setNotice(`Task saved for "${tasksModalCategory.name}".`)
+    } catch (err: unknown) {
+      setTaskError(getApiErrorMessage(err, 'Could not save task'))
+    } finally {
+      setTasksLoading(false)
+    }
+  }
+
+  // Upload Task Image
+  const handleTaskImage = async (task: CategoryTask, file: File) => {
+    if (!tasksModalCategory) return
+
+    if (!['image/png', 'image/jpeg'].includes(file.type)) {
+      setTaskError('Please select a PNG or JPEG image.')
+      return
+    }
+
+    setTaskImageBusyId(String(task.id))
+    setTaskError(null)
+
+    try {
+      await uploadTaskImage(tasksModalCategory.id, task.id, file)
+
+      const tasks = await fetchCategoryTasks(tasksModalCategory.id)
+      setCategoryTasks(tasks)
+
+      setNotice(`Image uploaded for "${task.name}".`)
+    } catch (err: unknown) {
+      setTaskError(getApiErrorMessage(err, 'Could not upload task image'))
+    } finally {
+      setTaskImageBusyId(null)
+    }
+  }
+
+  // Remove Task Image
+  const handleTaskImageRemove = async (task: CategoryTask) => {
+    if (!tasksModalCategory) return
+
+    const confirmed = window.confirm(`Remove the image for "${task.name}"?`)
+
+    if (!confirmed) return
+
+    setTaskImageBusyId(String(task.id))
+    setTaskError(null)
+
+    try {
+      await deleteTaskImage(tasksModalCategory.id, task.id)
+
+      const tasks = await fetchCategoryTasks(tasksModalCategory.id)
+      setCategoryTasks(tasks)
+
+      setNotice(`Image removed from "${task.name}".`)
+    } catch (err: unknown) {
+      setTaskError(getApiErrorMessage(err, 'Could not remove task image'))
+    } finally {
+      setTaskImageBusyId(null)
+    }
+  }
+
+  // Delete Category
   const handleDeleteCategory = async (category: ServiceCategory) => {
     const confirmed = window.confirm(
       `Permanently delete "${category.name}"? This action cannot be undone.`,
     )
+
     if (!confirmed) return
 
     setDeletingCategoryId(category.id)
+
     try {
       await deleteCategory(category.id)
+
       setCategories((prev) => prev.filter((item) => item.id !== category.id))
+
       setNotice(`Category "${category.name}" deleted successfully.`)
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, 'Could not delete category')
+
       setError(`Could not delete "${category.name}": ${message}`)
     } finally {
       setDeletingCategoryId(null)
     }
   }
 
-  // Save Category Form (Add / Edit)
-  // const handleSubmit = async (e: FormEvent) => {
-
-  //   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
-  //     e.preventDefault()
-
-  //     // if (!formName.trim()) return
-  //     if (!formName.trim()) {
-  //   setFormNameError('Category name is required')
-  //   return
-  // }
-
-  //     setIsSubmitting(true)
-
-  // const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
-  //   e.preventDefault()
-
-  //   const trimmedName = formName.trim()
-
-  //   // Check empty category name
-  //   if (!trimmedName) {
-  //     setFormNameError('Category name is required')
-  //     return
-  //   }
-
-  //   // Check category name contains only letters and spaces
-  //   if (!/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(trimmedName)) {
-  //     setFormNameError('Category name can contain only letters and spaces')
-  //     return
-  //   }
-
-  //   setFormNameError('')
-  //   setIsSubmitting(true)
-
-  //   try {
-
-  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+  // Save Category Form
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
+    const trimmedName = formName.trim()
 
     if (!acceptPolicies) {
       setNotice('Please accept the Terms & Conditions and Privacy Policy before continuing.')
       return
     }
 
-    // const trimmedName = formName.trim()
-
-    // if (!trimmedName) {
-    //   setNotice('Please enter a category name.')
-    //   return
-    // }
-
-    const trimmedName = formName.trim()
-
-    // Validate empty or whitespace-only category name
     if (!trimmedName) {
       setFormNameError('Category name is required.')
       setFormError(null)
@@ -291,7 +523,6 @@ export default function Categories() {
 
     setFormNameError('')
 
-    // Mandatory Commission validation
     if (
       formCommission === '' ||
       !Number.isFinite(formCommission) ||
@@ -302,29 +533,12 @@ export default function Categories() {
       return
     }
 
-    if (!acceptPolicies) {
-      setNotice('Please accept the Terms & Conditions and Privacy Policy before continuing.')
-      return
-    }
-
-    // Allow only letters and spaces
-    const categoryNameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/
-
-    // Check special characters and numbers
-    // if (!categoryNameRegex.test(trimmedName)) {
-    //   window.alert('Invalid category name! Only letters and spaces are allowed.')
-    //   return
-    // }
-
-    if (!categoryNameRegex.test(trimmedName)) {
+    if (!/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(trimmedName)) {
       setFormNameError('Category name can contain only letters and spaces.')
-      window.alert('Invalid category name! Only letters and spaces are allowed.')
       setFormError(null)
       return
     }
 
-    //  window.alert('Invalid category name! Only letters and spaces are allowed.')
-    // Check whether category name already exists
     const normalizedName = trimmedName.toLowerCase()
 
     const isDuplicate = categories.some(
@@ -333,35 +547,39 @@ export default function Categories() {
         category.id !== editingCategory?.id,
     )
 
-    // if (isDuplicate) {
-    //   window.alert(
-    //     `Category "${trimmedName}" already exists. Please enter a different category name.`
-    //   )
-    //   return
-    // }
-
     if (isDuplicate) {
-      const duplicateMessage = `Category "${trimmedName}" already exists. Please enter a different category name.`
-
-      setFormError(duplicateMessage)
-      window.alert(duplicateMessage)
+      setFormError(
+        `Category "${trimmedName}" already exists. Please enter a different category name.`,
+      )
       return
     }
 
-    // Category name is valid
+    if (
+      formRate <= 0 ||
+      !Number.isFinite(formRate) ||
+      formMinHours <= 0 ||
+      !Number.isFinite(formMinHours)
+    ) {
+      setFormError('Please enter valid pricing and minimum hours.')
+      return
+    }
+
     setIsSubmitting(true)
     setNotice(null)
     setFormError(null)
 
     try {
-      // KEEP YOUR EXISTING API CODE FROM HERE
-
       if (editingCategory) {
         await updateCategory(editingCategory.id, {
-          name: formName.trim(),
+          name: trimmedName,
           description: formDesc.trim(),
           active: formActive,
+          displayOrder: formDisplayOrder,
         })
+
+        if (formImage) {
+          await uploadCategoryImage(editingCategory.id, formImage)
+        }
 
         if (
           editingCategory.baseHourlyRate !== Number(formRate) ||
@@ -375,92 +593,59 @@ export default function Categories() {
           })
         }
 
-        setNotice(`Category "${formName.trim()}" updated successfully.`)
+        setNotice(`Category "${trimmedName}" updated successfully.`)
       } else {
         const created = await createCategory({
-          name: formName.trim(),
+          name: trimmedName,
           description: formDesc.trim(),
           active: formActive,
           hourlyRate: Number(formRate),
           minimumHours: Number(formMinHours),
           commissionPercent: Number(formCommission),
+          displayOrder: formDisplayOrder,
         })
+
+        if (formImage) {
+          await uploadCategoryImage(created.id, formImage)
+        }
 
         if (created.ratePublishError) {
           setNotice(
             `Category created, but its pricing was not saved: ${created.ratePublishError}. Edit the category to set the rate.`,
           )
         } else {
-          setNotice(`Category "${formName.trim()}" created successfully.`)
+          setNotice(`Category "${trimmedName}" created successfully.`)
         }
       }
 
       await loadData()
+
       setFormError(null)
       setIsModalOpen(false)
       setAcceptPolicies(false)
-      // } catch (err: unknown) {
-      //   setFormError(getApiErrorMessage(err, 'Could not save category'))
-
-      // } catch (err: unknown) {
-      //   const message = getApiErrorMessage(err, 'Could not save category')
-
-      //   if (
-      //     message.toLowerCase().includes('already exists') ||
-      //     message.toLowerCase().includes('duplicate')
-      //   ) {
-      //     window.alert(
-      //       `Category "${trimmedName}" already exists. Please enter a different category name.`
-      //     )
-      //     return
-      //   }
-
-      //   setFormError(message)
-      // } finally {
-      //   setIsSubmitting(false)
-      // }
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, 'Could not save category')
-
-      // if (
-      //   message.toLowerCase().includes('already exists') ||
-      //   message.toLowerCase().includes('duplicate')
-      // ) {
-      //   window.alert(
-      //     `Category "${trimmedName}" already exists. Please enter a different category name.`
-      //   )
-      //   return
-      // }
 
       if (
         message.toLowerCase().includes('already exists') ||
         message.toLowerCase().includes('duplicate')
       ) {
-        const duplicateMessage = `Category "${trimmedName}" already exists. Please enter a different category name.`
-
-        setFormError(duplicateMessage)
-        window.alert(duplicateMessage)
-        return
+        setFormError(
+          `Category "${trimmedName}" already exists. Please enter a different category name.`,
+        )
+      } else {
+        setFormError(message)
       }
-      setFormError(message)
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  //     } finally {
-  //       setIsSubmitting(false)
-  //     }
-  //   }
+  // Calculate Helper Payout
+  const calcHelperRate = (rate: number, commission: number | '') => {
+    if (commission === '') return 0
 
-  // const calcHelperRate = (rate: number, comm: number) => {
-  //   return Math.round(rate * (1 - comm / 100))
-  // }
-
-  const calcHelperRate = (rate: number, comm: number | '') => {
-    if (comm === '') return 0
-
-    return Math.round(rate * (1 - comm / 100))
+    return Math.round(rate * (1 - commission / 100))
   }
 
   return (
@@ -497,10 +682,7 @@ export default function Categories() {
           color: #d1d5db !important;
         }
 
-        .dark .categories-page .text-slate-500 {
-          color: #9ca3af !important;
-        }
-
+        .dark .categories-page .text-slate-500,
         .dark .categories-page .text-slate-400 {
           color: #9ca3af !important;
         }
@@ -533,54 +715,25 @@ export default function Categories() {
           color: #f9fafb;
         }
 
-        .dark .categories-page input:focus,
-.dark .categories-page textarea:focus,
-.dark .categories-page select:focus {
-  border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 3px var(--primary-color-soft) !important;
-  outline: none !important;
-}
-  .categories-page input:focus,
-.categories-page textarea:focus,
-.categories-page select:focus {
-  border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 3px var(--primary-color-soft) !important;
-  outline: none !important;
-}
+        .categories-page input:focus,
+        .categories-page textarea:focus,
+        .categories-page select:focus {
+          border-color: var(--primary-color) !important;
+          box-shadow: 0 0 0 3px var(--primary-color-soft) !important;
+          outline: none !important;
+        }
 
         .dark .categories-page .hover\\:bg-slate-50:hover,
         .dark .categories-page .hover\\:bg-slate-50\\/70:hover,
-        .dark .categories-page .hover\\:bg-slate-50\\/80:hover {
-          background-color: #374151 !important;
-        }
-
-        .dark .categories-page .hover\\:bg-slate-100:hover {
-          background-color: #374151 !important;
-        }
-
+        .dark .categories-page .hover\\:bg-slate-50\\/80:hover,
+        .dark .categories-page .hover\\:bg-slate-100:hover,
         .dark .categories-page .hover\\:bg-slate-200:hover {
-          background-color: #4b5563 !important;
+          background-color: #374151 !important;
         }
 
         .dark .categories-page .hover\\:text-slate-900:hover,
         .dark .categories-page .hover\\:text-slate-800:hover {
           color: #ffffff !important;
-        }
-
-        .dark .categories-page .bg-blue-50 {
-          background-color: #172554 !important;
-        }
-
-        .dark .categories-page .bg-blue-100 {
-          background-color: #1e3a8a !important;
-        }
-
-        .dark .categories-page .text-blue-700 {
-          color: #93c5fd !important;
-        }
-
-        .dark .categories-page .text-blue-600 {
-          color: #60a5fa !important;
         }
 
         .dark .categories-page .bg-emerald-50 {
@@ -635,26 +788,6 @@ export default function Categories() {
           color: #fecaca !important;
         }
 
-        .dark .categories-page .bg-blue-50 {
-          color: #93c5fd;
-        }
-
-        .dark .categories-page .bg-slate-950\\/40 {
-          background-color: rgb(2 6 23 / 75%) !important;
-        }
-
-        .dark .categories-page .border-dashed {
-          border-color: #4b5563 !important;
-        }
-
-        .dark .categories-page .group:hover .group-hover\\:bg-blue-600 {
-          background-color: #2563eb !important;
-        }
-
-        .dark .categories-page .group:hover .group-hover\\:text-white {
-          color: #ffffff !important;
-        }
-
         .dark .categories-page button:disabled {
           opacity: 0.5;
           cursor: not-allowed;
@@ -677,7 +810,6 @@ export default function Categories() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          {/* <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm"> */}
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
             <Tag className="h-6 w-6" />
           </div>
@@ -686,6 +818,7 @@ export default function Categories() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Categories & Pricing
             </h1>
+
             <p className="text-sm text-slate-500">
               Manage on-demand service offerings, hourly base pricing, and platform commissions.
             </p>
@@ -694,6 +827,7 @@ export default function Categories() {
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => void loadData()}
             disabled={loading}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
@@ -703,8 +837,9 @@ export default function Categories() {
           </button>
 
           <button
+            type="button"
             onClick={openAddModal}
-            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-4 focus:ring-[var(--primary-color-soft)"
+            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-4 focus:ring-[var(--primary-color-soft)]"
           >
             <Plus className="h-4 w-4" />
             Add Category
@@ -720,7 +855,11 @@ export default function Categories() {
             <span>{notice}</span>
           </div>
 
-          <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-700">
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="text-blue-500 hover:text-blue-700"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -732,7 +871,11 @@ export default function Categories() {
           <AlertCircle size={18} className="shrink-0" />
           <span>{error}</span>
 
-          <button onClick={() => void loadData()} className="ml-auto font-semibold underline">
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="ml-auto font-semibold underline"
+          >
             Retry
           </button>
         </div>
@@ -834,6 +977,7 @@ export default function Categories() {
           <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
             {(['ALL', 'ACTIVE', 'INACTIVE'] as CategoryStatusFilter[]).map((tab) => (
               <button
+                type="button"
                 key={tab}
                 onClick={() => setStatusFilter(tab)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
@@ -866,6 +1010,7 @@ export default function Categories() {
           {/* Grid / Table View */}
           <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
+              type="button"
               onClick={() => setViewMode('grid')}
               className={`rounded-lg p-1.5 transition ${
                 viewMode === 'grid'
@@ -878,6 +1023,7 @@ export default function Categories() {
             </button>
 
             <button
+              type="button"
               onClick={() => setViewMode('table')}
               className={`rounded-lg p-1.5 transition ${
                 viewMode === 'table'
@@ -895,14 +1041,15 @@ export default function Categories() {
       {/* Main Content */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-          {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" /> */}
           <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
           <p className="text-sm font-medium">Loading live categories and pricing...</p>
         </div>
       ) : filteredCategories.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
           <Tag className="h-10 w-10 text-slate-300" />
+
           <h3 className="mt-3 text-base font-semibold text-slate-800">No categories found</h3>
+
           <p className="mt-1 text-xs text-slate-500">
             {search
               ? 'Try clearing or updating your search keywords.'
@@ -914,6 +1061,7 @@ export default function Categories() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredCategories.map((cat) => {
             const IconComp = getIconComponent(cat.iconName)
+
             const helperRate = calcHelperRate(cat.baseHourlyRate, cat.commissionPercent)
 
             return (
@@ -924,9 +1072,18 @@ export default function Categories() {
                 <div>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      {/* <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white"> */}
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary transition group-hover:bg-primary group-hover:text-white">
-                        <IconComp className="h-5 w-5" />
+                      <div className="h-11 w-11 overflow-hidden rounded-xl bg-primary-soft text-primary transition group-hover:ring-2 group-hover:ring-primary/20">
+                        {cat.imageObjectKey ? (
+                          <img
+                            src={`/api/v1/catalog-media/categories/${cat.id}/image`}
+                            alt={cat.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center">
+                            <IconComp className="h-5 w-5" />
+                          </div>
+                        )}
                       </div>
 
                       <div>
@@ -936,6 +1093,7 @@ export default function Categories() {
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => void toggleStatus(cat.id)}
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
                         cat.active
@@ -978,15 +1136,27 @@ export default function Categories() {
                 {/* Footer */}
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
                   <span>{cat.activeHelpersCount} Helpers registered</span>
+
                   <div className="flex items-center gap-1">
                     <button
+                      type="button"
+                      onClick={() => void openTasksModal(cat)}
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary-soft hover:text-primary"
+                      title="Manage tasks"
+                      aria-label={`Manage tasks for ${cat.name}`}
+                    >
+                      <Layers className="h-4 w-4" />
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => openEditModal(cat)}
-                      // className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
                       className="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary-soft hover:text-primary"
                       title="Edit Category & Pricing"
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
+
                     <button
                       type="button"
                       onClick={() => void handleDeleteCategory(cat)}
@@ -1005,7 +1175,7 @@ export default function Categories() {
         </div>
       ) : (
         /* TABLE VIEW */
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold text-slate-600">
               <tr>
@@ -1014,6 +1184,7 @@ export default function Categories() {
                 <th className="px-5 py-3.5">Min. Hours</th>
                 <th className="px-5 py-3.5">Commission</th>
                 <th className="px-5 py-3.5">Helper Payout</th>
+                <th className="px-5 py-3.5">Order</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
@@ -1036,14 +1207,17 @@ export default function Categories() {
 
                     <td className="px-5 py-3.5">{cat.minimumHours} hrs</td>
 
-                    <td className="px-5 py-3.5 font-semibold text-blue-700">
+                    <td className="px-5 py-3.5 font-semibold text-primary">
                       {cat.commissionPercent}%
                     </td>
 
                     <td className="px-5 py-3.5 font-medium text-emerald-700">₹{helperRate}</td>
 
+                    <td className="px-5 py-3.5">{cat.displayOrder ?? 0}</td>
+
                     <td className="px-5 py-3.5">
                       <button
+                        type="button"
                         onClick={() => void toggleStatus(cat.id)}
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
                           cat.active
@@ -1057,12 +1231,24 @@ export default function Categories() {
 
                     <td className="px-5 py-3.5 text-right">
                       <button
+                        type="button"
+                        onClick={() => void openTasksModal(cat)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-primary"
+                        title="Manage tasks"
+                        aria-label={`Manage tasks for ${cat.name}`}
+                      >
+                        <Layers className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => openEditModal(cat)}
                         className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800"
                         title="Edit"
                       >
                         <Edit2 className="h-4 w-4" />
                       </button>
+
                       <button
                         type="button"
                         onClick={() => void handleDeleteCategory(cat)}
@@ -1082,16 +1268,17 @@ export default function Categories() {
         </div>
       )}
 
-      {/* ADD / EDIT MODAL */}
+      {/* ADD / EDIT CATEGORY MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-              <h2 className="text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6">
+          <div className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:max-h-[calc(100vh-3rem)]">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-700 sm:px-6">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {editingCategory ? 'Edit Category & Pricing' : 'Add New Category'}
               </h2>
 
               <button
+                type="button"
                 onClick={() => {
                   setIsModalOpen(false)
                   setAcceptPolicies(false)
@@ -1104,38 +1291,12 @@ export default function Categories() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 p-6">
+            <form onSubmit={handleSubmit} className="min-h-0 space-y-4 overflow-y-auto p-5 sm:p-6">
+              {/* Category Name */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
                   Category Name *
                 </label>
-
-                {/* <input
-                  type="text"
-                  required
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g. Electrician, Carpentry"
-                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                /> */}
-
-                {/* <input
-                    type="text"
-                    required
-                    value={formName}
-                    onChange={(e) => {
-                    setFormName(e.target.value)
-                     setFormNameError('')
-                       }}
-                      placeholder="e.g. Electrician, Carpentry"
-                      className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                       />
-
-{formNameError && (
-  <p className="mt-1 text-xs text-red-600">
-    {formNameError}
-  </p>
-)} */}
 
                 <input
                   type="text"
@@ -1155,7 +1316,6 @@ export default function Categories() {
                       setFormNameError('')
                     }
                   }}
-
                   placeholder="e.g. Electrician, Carpentry"
                   className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
                 />
@@ -1163,6 +1323,7 @@ export default function Categories() {
                 {formNameError && <p className="mt-1 text-xs text-red-600">{formNameError}</p>}
               </div>
 
+              {/* Description */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Description</label>
 
@@ -1178,6 +1339,94 @@ export default function Categories() {
                 />
               </div>
 
+              {/* Display Order and Category Image */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Display order
+                  </label>
+
+                  <input
+                    type="number"
+                    min={0}
+                    value={formDisplayOrder}
+                    onChange={(e) => setFormDisplayOrder(Math.max(0, Number(e.target.value) || 0))}
+                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Category image
+                  </label>
+
+                  <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                    <Upload className="h-4 w-4" />
+
+                    <span className="max-w-[150px] truncate">
+                      {formImage
+                        ? formImage.name
+                        : editingCategory
+                          ? 'Replace image'
+                          : 'Upload image'}
+                    </span>
+
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg"
+                      className="hidden"
+                      onChange={(e) => setFormImage(e.target.files?.[0] ?? null)}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Existing Category Image */}
+              {editingCategory && (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                    {editingCategory.imageObjectKey ? (
+                      <img
+                        src={`/api/v1/catalog-media/categories/${editingCategory.id}/image`}
+                        alt={editingCategory.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-slate-400">
+                        <ImageIcon className="h-5 w-5" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Customer image preview
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      PNG or JPEG · catalog media API
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void openTasksModal(editingCategory)}
+                    className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary dark:border-slate-700 dark:text-slate-200"
+                  >
+                    Manage tasks
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleCategoryImageRemove()}
+                    disabled={categoryImageBusy || !editingCategory.imageObjectKey}
+                    className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900 dark:hover:bg-red-950/40"
+                  >
+                    {categoryImageBusy ? 'Removing...' : 'Remove'}
+                  </button>
+                </div>
+              )}
+
+              {/* Pricing */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
@@ -1219,19 +1468,6 @@ export default function Categories() {
                     Commission % *
                   </label>
 
-                  {/* <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    required
-                    value={formCommission}
-                    onChange={(e) => {
-                      setFormCommission(Number(e.target.value))
-                      setFormError(null)
-                    }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
-                  /> */}
-
                   <input
                     type="number"
                     min={0}
@@ -1250,17 +1486,18 @@ export default function Categories() {
                 </div>
               </div>
 
+              {/* Helper Payout */}
               <div className="flex justify-between rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                 <span>Calculated Helper Payout:</span>
-                <span className="font-bold text-emerald-700">
-                  {/* ₹{calcHelperRate(formRate, formCommission)} / hr */}
 
+                <span className="font-bold text-emerald-700">
                   {formCommission === ''
                     ? '—'
                     : `₹${calcHelperRate(formRate, formCommission)} / hr`}
                 </span>
               </div>
 
+              {/* Active */}
               <div className="flex items-center gap-2 pt-2">
                 <input
                   type="checkbox"
@@ -1278,6 +1515,7 @@ export default function Categories() {
                 </label>
               </div>
 
+              {/* Policies */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex items-start gap-2">
                   <input
@@ -1289,28 +1527,33 @@ export default function Categories() {
                       setFormError(null)
                     }}
                     required
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[var(--primary-color)]"
                   />
 
                   <div className="text-xs leading-5 text-slate-600">
                     <p>
                       <label htmlFor="accept-policies">I agree to the </label>
+
                       <Link
                         to={ROUTE_PATHS.termsAndConditions}
-                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
+                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75"
                       >
                         Terms &amp; Conditions
                       </Link>
+
                       <span> and </span>
+
                       <Link
                         to={ROUTE_PATHS.privacyPolicy}
-                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)] "
+                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75"
                       >
                         Privacy Policy
                       </Link>
+
                       <span>.</span>
                     </p>
-                    <p id="policy-unavailable-note" className="mt-1 text-[11px] text-slate-500">
+
+                    <p className="mt-1 text-[11px] text-slate-500">
                       The official policy documents have not been published in this app yet.
                     </p>
                   </div>
@@ -1325,7 +1568,8 @@ export default function Categories() {
 
               {formError && <p className="mt-1 text-xs text-red-600">{formError}</p>}
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              {/* Category Form Actions */}
+              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -1342,7 +1586,7 @@ export default function Categories() {
                 <button
                   type="submit"
                   disabled={isSubmitting || !acceptPolicies}
-                  className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSubmitting
                     ? 'Saving...'
@@ -1352,6 +1596,300 @@ export default function Categories() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* TASK MANAGEMENT MODAL */}
+      {tasksModalCategory && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6">
+          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+            {/* Task Modal Header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-700">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Task Management
+                </h2>
+
+                <p className="mt-1 text-xs text-slate-500">Category: {tasksModalCategory.name}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeTasksModal}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                aria-label="Close task management"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Task Modal Body */}
+            <div className="min-h-0 space-y-4 overflow-y-auto p-5">
+              {/* Task Error */}
+              {taskError && (
+                <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{taskError}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setTaskError(null)}
+                    aria-label="Dismiss task error"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {/* Add Task Button */}
+              {!isTaskFormOpen && (
+                <button
+                  type="button"
+                  onClick={() => openTaskEditor()}
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Task
+                </button>
+              )}
+
+              {/* Task Add / Edit Form */}
+              {isTaskFormOpen && (
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+                  <h3 className="font-semibold text-slate-900 dark:text-white">
+                    {taskEditor ? 'Edit Task' : 'Create New Task'}
+                  </h3>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Task Name *
+                    </label>
+
+                    <input
+                      type="text"
+                      value={taskName}
+                      onChange={(e) => {
+                        setTaskName(e.target.value)
+                        setTaskError(null)
+                      }}
+                      placeholder="Enter task name"
+                      maxLength={120}
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Description
+                    </label>
+
+                    <textarea
+                      rows={3}
+                      value={taskDescription}
+                      onChange={(e) => setTaskDescription(e.target.value)}
+                      placeholder="Describe this task..."
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        Display Order
+                      </label>
+
+                      <input
+                        type="number"
+                        min={0}
+                        value={taskDisplayOrder}
+                        onChange={(e) =>
+                          setTaskDisplayOrder(Math.max(0, Number(e.target.value) || 0))
+                        }
+                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      />
+                    </div>
+
+                    <label className="flex items-center gap-2 self-end pb-3 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={taskActive}
+                        onChange={(e) => setTaskActive(e.target.checked)}
+                        className="h-4 w-4 accent-[var(--primary-color)]"
+                      />
+                      Active Task
+                    </label>
+                  </div>
+
+                  <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsTaskFormOpen(false)
+                        setTaskEditor(null)
+                        setTaskName('')
+                        setTaskDescription('')
+                        setTaskActive(true)
+                        setTaskDisplayOrder(categoryTasks.length)
+                        setTaskError(null)
+                      }}
+                      disabled={tasksLoading}
+                      className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-white dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void saveTask()}
+                      disabled={tasksLoading || !taskName.trim()}
+                      className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold disabled:opacity-50"
+                    >
+                      {tasksLoading ? 'Saving...' : taskEditor ? 'Update Task' : 'Create Task'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Existing Tasks */}
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Existing Tasks ({categoryTasks.length})
+                  </h3>
+
+                  <button
+                    type="button"
+                    onClick={() => void refreshTasks()}
+                    disabled={tasksLoading}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${tasksLoading ? 'animate-spin' : ''}`} />
+                    Refresh
+                  </button>
+                </div>
+
+                {tasksLoading && categoryTasks.length === 0 ? (
+                  <div className="py-10 text-center text-sm text-slate-500">
+                    <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin text-primary" />
+                    Loading tasks...
+                  </div>
+                ) : categoryTasks.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center dark:border-slate-700">
+                    <Layers className="mx-auto mb-2 h-8 w-8 text-slate-300" />
+
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      No tasks found
+                    </p>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Add your first task to this category.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {categoryTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/40 sm:flex-row sm:items-center"
+                      >
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-soft text-primary">
+                          <ImageIcon className="h-5 w-5" />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                              {task.name}
+                            </h4>
+
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                task.active
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {task.active ? 'Active' : 'Inactive'}
+                            </span>
+                          </div>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {task.description || 'No description provided.'}
+                          </p>
+
+                          <p className="mt-1 text-[11px] text-slate-400">
+                            Display order: {task.displayOrder ?? 0}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {/* Upload Task Image */}
+                          <label
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-primary hover:text-primary dark:border-slate-600 dark:text-slate-200 ${
+                              taskImageBusyId !== null ? 'pointer-events-none opacity-50' : ''
+                            }`}
+                          >
+                            <Upload className="h-3.5 w-3.5" />
+
+                            {taskImageBusyId === String(task.id) ? 'Working...' : 'Upload Image'}
+
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg"
+                              className="hidden"
+                              disabled={taskImageBusyId !== null}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0]
+
+                                if (file) {
+                                  void handleTaskImage(task, file)
+                                }
+
+                                e.target.value = ''
+                              }}
+                            />
+                          </label>
+
+                          {/* Remove Task Image */}
+                          <button
+                            type="button"
+                            onClick={() => void handleTaskImageRemove(task)}
+                            disabled={taskImageBusyId !== null}
+                            className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            Remove Image
+                          </button>
+
+                          {/* Edit Task */}
+                          <button
+                            type="button"
+                            onClick={() => openTaskEditor(task)}
+                            className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-primary hover:bg-primary-soft hover:text-primary dark:border-slate-600"
+                            title="Edit task"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Task Modal Footer */}
+            <div className="flex shrink-0 justify-end border-t border-slate-100 px-5 py-4 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={closeTasksModal}
+                className="rounded-xl border border-slate-200 px-5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

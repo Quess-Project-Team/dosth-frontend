@@ -44,6 +44,36 @@ export const ENDPOINTS = {
     delete: (id: string | number) => `/api/v1/admin/categories/${id}`,
     rates: (id: string | number) => `/api/v1/admin/categories/${id}/rates`,
     publishRate: (id: string | number) => `/api/v1/admin/categories/${id}/rates`,
+    image: (id: string | number) => `/api/v1/admin/categories/${id}/image`,
+    publicImage: (id: string | number) => `/api/v1/catalog-media/categories/${id}/image`,
+    tasks: (id: string | number) => `/api/v1/admin/categories/${id}/tasks`,
+    task: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/categories/${categoryId}/tasks/${taskId}`,
+    taskImage: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/categories/${categoryId}/tasks/${taskId}/image`,
+    publicTaskImage: (taskId: string | number) => `/api/v1/catalog-media/tasks/${taskId}/image`,
+  },
+  serviceConfigurations: {
+    list: '/api/v1/admin/service-configurations',
+    detail: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}`,
+    createDraft: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/drafts`,
+    editDraft: (categoryId: string | number, taskId: string | number, revision: number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/drafts/${revision}`,
+    publish: (categoryId: string | number, taskId: string | number, revision: number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/revisions/${revision}/publish`,
+    deactivate: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/deactivate`,
+  },
+  promotions: {
+    banners: '/api/v1/admin/promotions/banners',
+    banner: (id: string | number) => `/api/v1/admin/promotions/banners/${id}`,
+    bannerImage: (id: string | number) => `/api/v1/admin/promotions/banners/${id}/image`,
+    publicBanner: (id: string | number) => `/api/v1/promotions/banners/${id}/image`,
+    offers: '/api/v1/admin/promotions/offers',
+    offer: (id: string | number) => `/api/v1/admin/promotions/offers/${id}`,
+    redemptions: (id: string | number) => `/api/v1/admin/promotions/offers/${id}/redemptions`,
   },
   payments: {
     list: '/api/v1/admin/payments',
