@@ -33,7 +33,8 @@ const PaymentTable = ({ payments, onView }: Props) => {
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Table Heading */}
       <div className="p-5 border-b flex items-center gap-3">
-        <CreditCard className="text-blue-700" size={24} />
+        {/* <CreditCard className="text-blue-700" size={24} /> */}
+        <CreditCard className="text-primary" size={24} />
 
         <h2 className="text-xl font-bold text-gray-800">Payments List</h2>
       </div>
@@ -71,7 +72,8 @@ const PaymentTable = ({ payments, onView }: Props) => {
                   <td className="px-4 py-4">{index + 1}</td>
 
                   {/* Booking ID */}
-                  <td className="px-4 py-4 font-medium text-blue-700">{payment.bookingId}</td>
+                  {/* <td className="px-4 py-4 font-medium text-blue-700">{payment.bookingId}</td> */}
+                  <td className="px-4 py-4 font-medium text-primary">{payment.bookingId}</td>
 
                   {/* Customer Name */}
                   <td className="px-4 py-4 font-medium">{payment.customerName}</td>
@@ -113,7 +115,8 @@ const PaymentTable = ({ payments, onView }: Props) => {
                   <td className="px-4 py-4">
                     <button
                       onClick={() => onView(payment)}
-                      className="inline-flex items-center gap-1 border border-blue-300 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                      // className="inline-flex items-center gap-1 border border-blue-300 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                      className="inline-flex items-center gap-1 border border-[var(--primary-color)] text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition"
                     >
                       <Eye size={15} />
                       View
@@ -128,5 +131,4 @@ const PaymentTable = ({ payments, onView }: Props) => {
     </div>
   )
 }
-
 export default PaymentTable

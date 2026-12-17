@@ -111,7 +111,8 @@ const PaymentFilters = ({
         <select
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value)}
-          className="w-full rounded-lg border border-gray-200 bg-white py-3 pl-10 pr-3 outline-none focus:ring-2 focus:ring-blue-500"
+          // className="w-full rounded-lg border border-gray-200 bg-white py-3 pl-10 pr-3 outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-lg border border-gray-200 bg-white py-3 pl-10 pr-3 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
         >
           <option value="all">All Dates</option>
           <option value="30">Last 30 Days</option>
@@ -124,7 +125,8 @@ const PaymentFilters = ({
       <select
         value={status}
         onChange={(e) => setStatus(e.target.value)}
-        className="rounded-lg border border-gray-200 bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+        // className="rounded-lg border border-gray-200 bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+        className="rounded-lg border border-gray-200 bg-white px-3 py-3 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
       >
         <option value="All">All Payment Status</option>
         <option value="Success">Success</option>
@@ -154,7 +156,8 @@ const PaymentFilters = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search Booking ID, Customer..."
-          className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-3 outline-none focus:ring-2 focus:ring-blue-500"
+          // className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-3 outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-3 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
         />
       </div>
     </div>

@@ -273,12 +273,24 @@ export default function Categories() {
       return
     }
 
+    // const trimmedName = formName.trim()
+
+    // if (!trimmedName) {
+    //   setNotice('Please enter a category name.')
+    //   return
+    // }
+
     const trimmedName = formName.trim()
 
+    // Validate empty or whitespace-only category name
     if (!trimmedName) {
-      setNotice('Please enter a category name.')
+      setFormNameError('Category name is required.')
+      setFormError(null)
       return
     }
+
+    setFormNameError('')
+
     // Mandatory Commission validation
     if (
       formCommission === '' ||
@@ -299,11 +311,19 @@ export default function Categories() {
     const categoryNameRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/
 
     // Check special characters and numbers
+    // if (!categoryNameRegex.test(trimmedName)) {
+    //   window.alert('Invalid category name! Only letters and spaces are allowed.')
+    //   return
+    // }
+
     if (!categoryNameRegex.test(trimmedName)) {
+      setFormNameError('Category name can contain only letters and spaces.')
       window.alert('Invalid category name! Only letters and spaces are allowed.')
+      setFormError(null)
       return
     }
 
+    //  window.alert('Invalid category name! Only letters and spaces are allowed.')
     // Check whether category name already exists
     const normalizedName = trimmedName.toLowerCase()
 
@@ -514,10 +534,19 @@ export default function Categories() {
         }
 
         .dark .categories-page input:focus,
-        .dark .categories-page textarea:focus,
-        .dark .categories-page select:focus {
-          border-color: #3b82f6 !important;
-        }
+.dark .categories-page textarea:focus,
+.dark .categories-page select:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px var(--primary-color-soft) !important;
+  outline: none !important;
+}
+  .categories-page input:focus,
+.categories-page textarea:focus,
+.categories-page select:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px var(--primary-color-soft) !important;
+  outline: none !important;
+}
 
         .dark .categories-page .hover\\:bg-slate-50:hover,
         .dark .categories-page .hover\\:bg-slate-50\\/70:hover,
@@ -648,7 +677,8 @@ export default function Categories() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm">
+          {/* <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-sm"> */}
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
             <Tag className="h-6 w-6" />
           </div>
 
@@ -674,7 +704,7 @@ export default function Categories() {
 
           <button
             onClick={openAddModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
+            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-4 focus:ring-[var(--primary-color-soft)"
           >
             <Plus className="h-4 w-4" />
             Add Category
@@ -795,7 +825,7 @@ export default function Categories() {
             placeholder="Search categories..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:bg-white focus:ring-2 focus:ring-[var(--primary-color-soft)]"
           />
         </div>
 
@@ -808,8 +838,8 @@ export default function Categories() {
                 onClick={() => setStatusFilter(tab)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   statusFilter === tab
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-primary-soft text-primary shadow-sm'
+                    : 'text-slate-500 hover:text-primary'
                 }`}
               >
                 {tab === 'ALL' ? 'All' : tab === 'ACTIVE' ? 'Active' : 'Inactive'}
@@ -839,7 +869,7 @@ export default function Categories() {
               onClick={() => setViewMode('grid')}
               className={`rounded-lg p-1.5 transition ${
                 viewMode === 'grid'
-                  ? 'bg-white text-blue-600 shadow-sm'
+                  ? 'bg-primary-soft text-primary shadow-sm'
                   : 'text-slate-400 hover:text-slate-600'
               }`}
               title="Grid view"
@@ -851,7 +881,7 @@ export default function Categories() {
               onClick={() => setViewMode('table')}
               className={`rounded-lg p-1.5 transition ${
                 viewMode === 'table'
-                  ? 'bg-white text-blue-600 shadow-sm'
+                  ? 'bg-primary-soft text-primary shadow-sm'
                   : 'text-slate-400 hover:text-slate-600'
               }`}
               title="Table view"
@@ -865,7 +895,8 @@ export default function Categories() {
       {/* Main Content */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" />
+          {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" /> */}
+          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
           <p className="text-sm font-medium">Loading live categories and pricing...</p>
         </div>
       ) : filteredCategories.length === 0 ? (
@@ -893,7 +924,8 @@ export default function Categories() {
                 <div>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                      {/* <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white"> */}
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary transition group-hover:bg-primary group-hover:text-white">
                         <IconComp className="h-5 w-5" />
                       </div>
 
@@ -928,7 +960,7 @@ export default function Categories() {
 
                     <div>
                       <span className="text-[11px] text-slate-500">Commission</span>
-                      <p className="font-bold text-blue-700">{cat.commissionPercent}%</p>
+                      <p className="font-bold text-primary">{cat.commissionPercent}%</p>
                     </div>
 
                     <div>
@@ -949,7 +981,8 @@ export default function Categories() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => openEditModal(cat)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
+                      // className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary-soft hover:text-primary"
                       title="Edit Category & Pricing"
                     >
                       <Edit2 className="h-4 w-4" />
@@ -1124,7 +1157,7 @@ export default function Categories() {
                   }}
 
                   placeholder="e.g. Electrician, Carpentry"
-                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
                 />
 
                 {formNameError && <p className="mt-1 text-xs text-red-600">{formNameError}</p>}
@@ -1141,7 +1174,7 @@ export default function Categories() {
                     setFormError(null)
                   }}
                   placeholder="Summary of service tasks and scope..."
-                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
                 />
               </div>
 
@@ -1160,7 +1193,7 @@ export default function Categories() {
                       setFormRate(Number(e.target.value))
                       setFormError(null)
                     }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
                   />
                 </div>
 
@@ -1177,7 +1210,7 @@ export default function Categories() {
                       setFormMinHours(Number(e.target.value))
                       setFormError(null)
                     }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
                   />
                 </div>
 
@@ -1212,7 +1245,7 @@ export default function Categories() {
 
                       setFormError(null)
                     }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
                   />
                 </div>
               </div>
@@ -1237,7 +1270,7 @@ export default function Categories() {
                     setFormActive(e.target.checked)
                     setFormError(null)
                   }}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  className="h-4 w-4 rounded border-slate-300 accent-[var(--primary-color)]"
                 />
 
                 <label htmlFor="form-active" className="text-xs font-semibold text-slate-700">
@@ -1264,14 +1297,14 @@ export default function Categories() {
                       <label htmlFor="accept-policies">I agree to the </label>
                       <Link
                         to={ROUTE_PATHS.termsAndConditions}
-                        className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
                       >
                         Terms &amp; Conditions
                       </Link>
                       <span> and </span>
                       <Link
                         to={ROUTE_PATHS.privacyPolicy}
-                        className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)] "
                       >
                         Privacy Policy
                       </Link>
@@ -1309,7 +1342,7 @@ export default function Categories() {
                 <button
                   type="submit"
                   disabled={isSubmitting || !acceptPolicies}
-                  className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting
                     ? 'Saving...'

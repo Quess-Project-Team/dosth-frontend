@@ -26,9 +26,9 @@ const PaymentStats = ({ payments }: Props) => {
       title: 'Total Payments',
       amount: totalAmount,
       icon: Wallet,
-      bg: 'bg-blue-50 dark:bg-slate-800',
-      iconBg: 'bg-blue-100 dark:bg-blue-900/40',
-      iconColor: 'text-blue-600 dark:text-blue-400',
+      bg: 'bg-blue-50 dark:bg-blue-950/40',
+      iconBg: 'bg-blue-100 dark:bg-slate-700',
+      iconColor: 'bg-blue-100 dark:bg-blue-900/50',
     },
     {
       title: 'Successful Payments',

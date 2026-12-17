@@ -212,7 +212,8 @@ export default function Users() {
       {/* Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600">
+          {/* <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600"> */}
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
             <UsersIcon size={26} />
           </div>
           <div>
@@ -281,7 +282,9 @@ export default function Users() {
           <div className="relative flex-1 sm:max-w-xs">
             <input
               aria-label="Search users"
-              className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
+              // className="min-h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary-color)_50%,transparent)]"
+
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by name, ID, or phone..."
               type="search"
@@ -294,7 +297,9 @@ export default function Users() {
               Filter by role
             </label>
             <select
-              className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary-color)_50%,transparent)]  focus:outline-none"
+              // className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary-color)_65%,transparent)] focus:outline-none"
+              //  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary-color)_50%,transparent)] focus:outline-none dark:bg-gray-800 dark:text-white"
               id="user-role-filter"
               onChange={(event) => {
                 const nextRole = event.target.value
@@ -319,7 +324,7 @@ export default function Users() {
               Filter by status
             </label>
             <select
-              className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="min-h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none  focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary-color)_50%,transparent)] focus:outline-none focus:outline-none"
               id="user-status-filter"
               onChange={(event) => {
                 const nextStatus = event.target.value
@@ -370,7 +375,8 @@ export default function Users() {
                 <tr>
                   <td className="px-4 py-12 text-center text-sm text-slate-500" colSpan={7}>
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                      {/* <Loader2 className="h-6 w-6 animate-spin text-blue-600" /> */}
+                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
                       <span>Loading real platform accounts from backend...</span>
                     </div>
                   </td>
@@ -388,7 +394,8 @@ export default function Users() {
                       <div className="flex items-center gap-3">
                         <span
                           aria-hidden="true"
-                          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700"
+                          // className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700"
+                          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary"
                         >
                           {user.name
                             .split(/\s+/)
@@ -440,7 +447,8 @@ export default function Users() {
                         {user.role === 'CUSTOMER' && (
                           <Link
                             to="/customers"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                            // className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:opacity-75"
                           >
                             Manage <ExternalLink className="h-3 w-3" />
                           </Link>
@@ -449,7 +457,8 @@ export default function Users() {
                         {user.role === 'HELPER' && (
                           <Link
                             to="/helpers"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                            // className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:opacity-75"
                           >
                             Manage <ExternalLink className="h-3 w-3" />
                           </Link>
@@ -458,7 +467,8 @@ export default function Users() {
                         {user.role === 'ADMIN' && (
                           <Link
                             to="/settings"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:text-violet-900"
+                            // className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:text-violet-900"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:opacity-75"
                           >
                             Profile <ExternalLink className="h-3 w-3" />
                           </Link>
@@ -516,23 +526,35 @@ export default function Users() {
         .dark .user-management-page .divide-slate-100 > :not(:first-child) {
           border-color: #374151 !important;
         }
+/* Search input and filters */
+.dark .user-management-page input,
+.dark .user-management-page select {
+  background-color: #1f2937 !important;
+  color: #f9fafb !important;
+  border-color: #4b5563 !important;
+}
+.dark .user-management-page input:focus,
+.dark .user-management-page select:focus {
+  border-color: color-mix(in srgb, var(--primary-color) 90%, #000000) !important;
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--primary-color) 35%, transparent) !important;
+  outline: none !important;
+}
 
-        /* Search input and filters */
-        .dark .user-management-page input,
-        .dark .user-management-page select {
-          background-color: #1f2937 !important;
-          color: #f9fafb !important;
-          border-color: #4b5563 !important;
-        }
+.dark .user-management-page select option:checked {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
 
-        .dark .user-management-page input::placeholder {
-          color: #9ca3af !important;
-        }
+.dark .user-management-page input::placeholder {
+  color: #9ca3af !important;
+}
 
-        .dark .user-management-page option {
-          background-color: #1f2937;
-          color: #f9fafb;
-        }
+.dark .user-management-page option {
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
 
         /* Table header */
         .dark .user-management-page thead,
@@ -551,16 +573,16 @@ export default function Users() {
           background-color: #1f2937 !important;
         }
 
-        /* Metric icon backgrounds */
-        .dark .user-management-page .bg-blue-50,
-        .dark .user-management-page .bg-blue-100 {
-          background-color: #1e3a8a !important;
-        }
 
-        .dark .user-management-page .text-blue-600,
-        .dark .user-management-page .text-blue-700 {
-          color: #bfdbfe !important;
-        }
+.dark .user-management-page .bg-primary-soft {
+  background-color: color-mix(in srgb, var(--primary-color) 20%, transparent) !important;
+}
+
+.dark .user-management-page .text-primary {
+  color: var(--primary-color) !important;
+}
+
+
 
         .dark .user-management-page .bg-violet-50 {
           background-color: #4c1d95 !important;

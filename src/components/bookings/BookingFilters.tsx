@@ -47,7 +47,8 @@ const BookingFilters = ({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
 
-            className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400"
+            // className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400"
+            className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-3 text-sm outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
           />
         </div>
 
@@ -55,7 +56,8 @@ const BookingFilters = ({
         <select
           value={status}
           onChange={(e) => onStatusChange(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+          // className="border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+          className="border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
         >
           <option value="All">All Status</option>
           <option value="Pending">Pending</option>
@@ -70,7 +72,8 @@ const BookingFilters = ({
             value={service}
             onChange={(e) => onServiceChange(e.target.value)}
             aria-label="Filter by service"
-            className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+            // className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+            className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
           >
             <option value="All">All Services</option>
             {serviceCategories.map((category) => (
@@ -104,7 +107,8 @@ const BookingFilters = ({
             aria-label="Filter by booking date"
             aria-invalid={Boolean(dateError)}
             aria-describedby={dateError ? 'booking-date-error' : undefined}
-            className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+            // className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+            className="w-full border border-gray-200 rounded-lg px-3 py-3 text-sm outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
           />
           {dateError && (
             <p id="booking-date-error" role="alert" className="mt-1 text-xs text-red-600">
@@ -117,7 +121,7 @@ const BookingFilters = ({
         <button
           type="button"
           onClick={onApplyFilters}
-          className="bg-[#4f36c9] text-white rounded-lg px-5 py-3 flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-[#432db3] focus:outline-none focus:ring-2 focus:ring-purple-300 focus:ring-offset-2"
+          className="btn-primary rounded-lg px-5 py-3 flex items-center justify-center gap-2 text-sm font-medium cursor-pointer focus:outline-none focus:ring-4 focus:ring-[var(--primary-color-soft)]"
         >
           <SlidersHorizontal size={17} />
           Filter

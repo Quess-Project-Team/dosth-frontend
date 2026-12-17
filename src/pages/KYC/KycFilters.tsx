@@ -18,7 +18,7 @@ export default function KycFilters({
           placeholder="Search helper name, email..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:text-white"
+          className="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:outline-none dark:border-gray-600 dark:text-white"
         />
       </div>
 
@@ -28,7 +28,7 @@ export default function KycFilters({
         <select
           value={status}
           onChange={(e) => onStatusChange(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:outline-none  dark:border-gray-600 dark:bg-gray-800 dark:text-white"
         >
           // <option value="ALL">All Status</option>
           // <option value="PENDING">Pending</option>

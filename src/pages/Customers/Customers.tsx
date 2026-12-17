@@ -304,7 +304,8 @@ export default function Customers() {
               setNotice('')
               setShowAddModal(true)
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
+            // className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
+            className="btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-xs"
           >
             <span className="text-lg leading-none">+</span>
             Add Customer
@@ -385,7 +386,7 @@ export default function Customers() {
                 setPage(0)
                 setSearch(event.target.value)
               }}
-              className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-64"
+              className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] placeholder:text-slate-400  sm:w-64"
             />
 
             <label className="sr-only" htmlFor="customer-status">
@@ -399,7 +400,7 @@ export default function Customers() {
                 setPage(0)
                 setStatusFilter(event.target.value as CustomerStatusFilter)
               }}
-              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
             >
               <option value="ALL">All statuses</option>
               <option value="ACTIVE">Active</option>
@@ -476,7 +477,7 @@ export default function Customers() {
                       <button
                         type="button"
                         onClick={() => void handleOpenDetails(customer)}
-                        className="truncate text-left font-medium text-slate-900 hover:text-blue-600 hover:underline"
+                        className="truncate text-left font-medium text-slate-900 hover:text-primary hover:underline"
                       >
                         {customer.fullName}
                       </button>
@@ -508,7 +509,7 @@ export default function Customers() {
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(customer)}
-                          className="rounded-md px-1.5 py-1 text-xs font-medium text-blue-600 hover:underline"
+                          className="rounded-md px-1.5 py-1 text-xs font-medium text-primary hover:underline"
                         >
                           Edit
                         </button>
@@ -671,7 +672,7 @@ export default function Customers() {
                   className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
                     emailError
                       ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 focus:border-blue-500 focus:ring-blue-100'
+                      : ':border-slate-300 focus:border-[var(--primary-color)] focus:ring-blue-100'
                   }`}
                   disabled={editSubmitting}
                 />
@@ -714,7 +715,7 @@ export default function Customers() {
                   className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
                     editPhoneError
                       ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 focus:border-blue-500 focus:ring-blue-100'
+                      : 'border-slate-300 focus:border-[var(--primary-color)] focus:ring-[var(--primary-color-soft)] '
                   }`}
                   disabled={editSubmitting}
                 />
@@ -738,7 +739,7 @@ export default function Customers() {
                 <button
                   type="submit"
                   disabled={editSubmitting}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="btn-primary rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
                 >
                   {editSubmitting ? 'Saving…' : 'Save Changes'}
                 </button>
@@ -784,7 +785,8 @@ export default function Customers() {
                 authentication security and guarantee verified phone numbers.
               </p>
 
-              <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-700">
+              {/* <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-700"> */}
+              <p className="rounded-lg bg-primary-soft p-3 text-xs text-primary">
                 You can manage registered customers below: view details, update profiles, or toggle
                 active/blocked account status.
               </p>
@@ -794,7 +796,8 @@ export default function Customers() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                // className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="btn-primary rounded-lg px-4 py-2 text-sm font-medium"
               >
                 Understood
               </button>
@@ -818,7 +821,7 @@ export default function Customers() {
                   Customer Details
                 </h2>
 
-                {detailLoading && <p className="text-xs text-blue-600">Refreshing details…</p>}
+                {detailLoading && <p className="text-xs text-primary">Refreshing details…</p>}
               </div>
 
               <button
@@ -881,7 +884,8 @@ export default function Customers() {
                   setSelectedCustomerId(null)
                   handleOpenEdit(customerToEdit)
                 }}
-                className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"
+                //   className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"
+                className="rounded-lg border border-primary bg-primary-soft px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:opacity-80"
               >
                 Edit Profile
               </button>
@@ -1052,6 +1056,20 @@ export default function Customers() {
         .dark .customer-management-page .bg-slate-900\\/50 {
           background-color: rgb(0 0 0 / 70%) !important;
         }
+
+        /* Customer page - dynamic primary colour in dark mode */
+html.dark .customer-management-page input,
+html.dark .customer-management-page select {
+  border-color: color-mix(in srgb, var(--primary-color) 55%, #4b5563) !important;
+}
+
+html.dark .customer-management-page input:focus,
+html.dark .customer-management-page select:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+  outline: none !important;
+}
+
       `}</style>
     </section>
   )

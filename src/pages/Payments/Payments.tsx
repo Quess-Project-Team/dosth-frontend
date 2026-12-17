@@ -150,7 +150,8 @@ const Payments = () => {
             type="button"
             onClick={fetchPayments}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+            // className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+            className="btn-primary flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-50"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
             <span>Refresh</span>
@@ -159,7 +160,8 @@ const Payments = () => {
           <button
             type="button"
             onClick={handleExport}
-            className="flex h-fit items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+            // className="flex h-fit items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+            className="btn-primary flex h-fit items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm"
           >
             <Download size={16} />
             Export Report
@@ -209,7 +211,8 @@ const Payments = () => {
       {/* Payments Table */}
       {loading ? (
         <div className="rounded-xl border border-gray-200 bg-white p-12 text-center text-gray-500">
-          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" />
+          {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-blue-600" /> */}
+          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
 
           <p className="text-sm font-medium">Loading live payment records...</p>
         </div>
@@ -244,8 +247,8 @@ const Payments = () => {
               onClick={() => setCurrentPage(page)}
               className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold ${
                 currentPage === page
-                  ? 'border-blue-600 bg-blue-600 text-white'
-                  : 'bg-white hover:bg-gray-100'
+                  ? 'border-[var(--primary-color)] bg-primary text-white'
+                  : 'bg-white hover:bg-primary-soft hover:text-primary'
               }`}
             >
               {page}
@@ -355,17 +358,28 @@ const Payments = () => {
             background-color: #1f2937 !important;
             color: #f9fafb !important;
           }
+/* Hover states */
+.dark .payments-page .hover\\:bg-gray-100:hover,
+.dark .payments-page .hover\\:bg-slate-50:hover {
+  background-color: #374151 !important;
+}
 
-          /* Hover states */
-          .dark .payments-page .hover\\:bg-gray-100:hover,
-          .dark .payments-page .hover\\:bg-slate-50:hover {
-            background-color: #374151 !important;
-          }
+/* Dynamic primary colour focus */
+.payments-page input:focus,
+.payments-page select:focus,
+.payments-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+  outline: none !important;
+}
 
-          /* Blue accents */
-          .dark .payments-page .text-blue-600 {
-            color: #93c5fd !important;
-          }
+.dark .payments-page input:focus,
+.dark .payments-page select:focus,
+.dark .payments-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+}
+
 
           /* Error message */
           .dark .payments-page .bg-red-50 {
@@ -380,11 +394,11 @@ const Payments = () => {
             border-color: #991b1b !important;
           }
 
-          /* Pagination active page keeps blue background */
-          .dark .payments-page button.bg-blue-600 {
-            background-color: #2563eb !important;
-            color: #ffffff !important;
-          }
+          /* Pagination active page uses selected primary colour */
+.dark .payments-page button.bg-primary {
+  background-color: var(--primary-color) !important;
+  color: #ffffff !important;
+}
         `}
       </style>
     </div>

@@ -152,8 +152,8 @@ export function Bookings() {
       {/* Page Heading */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-purple-100 p-3">
-            <span className="text-2xl text-purple-700">📅</span>
+          <div className="rounded-xl bg-primary-soft p-3">
+            <span className="text-2xl text-primary">📅</span>
           </div>
 
           <div>
@@ -166,7 +166,8 @@ export function Bookings() {
           type="button"
           onClick={() => void fetchBookingsList()}
           disabled={loading}
-          className="flex items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-purple-700 shadow-sm hover:bg-purple-50 disabled:opacity-50"
+          // className="flex items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-purple-700 shadow-sm hover:bg-purple-50 disabled:opacity-50"
+          className="btn-primary flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold shadow-sm disabled:opacity-50"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Refresh</span>
@@ -213,7 +214,8 @@ export function Bookings() {
       {/* Booking Table */}
       {loading ? (
         <div className="rounded-xl border border-[#eeeafa] bg-white p-12 text-center text-gray-500">
-          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-purple-600" />
+          {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-purple-600" /> */}
+          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
           <p className="text-sm font-medium">Loading live bookings from server...</p>
         </div>
       ) : (
@@ -279,23 +281,36 @@ export function Bookings() {
             border-color: #6b21a8 !important;
           }
 
-          .dark .bookings-page button:hover {
-            background-color: #374151;
-          }
+         /* Form controls */
+.dark .bookings-page input,
+.dark .bookings-page select,
+.dark .bookings-page textarea {
+  background-color: #1f2937 !important;
+  color: #f9fafb !important;
+  border-color: #4b5563 !important;
+}
 
-          /* Form controls */
-          .dark .bookings-page input,
-          .dark .bookings-page select,
-          .dark .bookings-page textarea {
-            background-color: #1f2937 !important;
-            color: #f9fafb !important;
-            border-color: #4b5563 !important;
-          }
+/* Primary colour focus */
+.bookings-page input:focus,
+.bookings-page select:focus,
+.bookings-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+  outline: none !important;
+}
 
-          .dark .bookings-page input::placeholder,
-          .dark .bookings-page textarea::placeholder {
-            color: #9ca3af !important;
-          }
+.dark .bookings-page input:focus,
+.dark .bookings-page select:focus,
+.dark .bookings-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+}
+
+.dark .bookings-page input::placeholder,
+.dark .bookings-page textarea::placeholder {
+  color: #9ca3af !important;
+}
+
 
           /* Error message */
           .dark .bookings-page .bg-red-50 {

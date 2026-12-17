@@ -237,7 +237,7 @@ export default function Disputes() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 shadow-sm">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
             <MessageSquareWarning className="h-6 w-6" />
           </div>
 
@@ -254,7 +254,8 @@ export default function Disputes() {
           type="button"
           onClick={() => void fetchDisputeList()}
           disabled={loading}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+          // className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+          className="btn-primary flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm disabled:opacity-50"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Refresh</span>
@@ -332,7 +333,8 @@ export default function Disputes() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             aria-label="Search disputes"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            // className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:bg-white focus:ring-4 focus:ring-[var(--primary-color-soft)]"
           />
         </div>
 
@@ -347,8 +349,8 @@ export default function Disputes() {
                 aria-pressed={statusFilter === filter.value}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   statusFilter === filter.value
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-slate-500 hover:bg-primary-soft hover:text-primary'
                 }`}
               >
                 {filter.label}
@@ -361,7 +363,8 @@ export default function Disputes() {
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value as RoleFilter)}
             aria-label="Filter disputes by role"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none"
+            // className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
           >
             <option value="ALL">All Roles</option>
             <option value="CUSTOMER">Customer</option>
@@ -373,7 +376,8 @@ export default function Disputes() {
       {/* Disputes Table */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-amber-600" />
+          {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-amber-600" /> */}
+          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
           <p className="text-sm font-medium">Loading live dispute cases...</p>
         </div>
       ) : filtered.length === 0 ? (
@@ -429,7 +433,8 @@ export default function Disputes() {
                       <button
                         type="button"
                         onClick={() => void openDetail(dispute.id)}
-                        className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                        // className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                        className="rounded-lg border border-[var(--primary-color)] p-1.5 text-primary transition hover:bg-primary-soft hover:text-primary"
                         title="Inspect and resolve"
                         aria-label={`View dispute ${dispute.id}`}
                       >
@@ -548,7 +553,8 @@ export default function Disputes() {
                         onChange={(event) => setNextStatus(event.target.value)}
                         required
                         disabled={submittingAction || !detail.allowedNextStatuses?.length}
-                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none disabled:opacity-60"
+                        // className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none disabled:opacity-60"
+                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] disabled:opacity-60"
                       >
                         {detail.allowedNextStatuses?.map((status) => (
                           <option key={status} value={status}>
@@ -579,7 +585,8 @@ export default function Disputes() {
                         onChange={(event) => setOutcome(event.target.value)}
                         placeholder="e.g. Refund approved, Helper warned"
                         disabled={submittingAction}
-                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none"
+                        // className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none"
+                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
                       />
                     </div>
                   </div>
@@ -599,7 +606,8 @@ export default function Disputes() {
                       onChange={(event) => setNote(event.target.value)}
                       placeholder="Add investigation findings or notes..."
                       disabled={submittingAction}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none"
+                      // className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
                     />
                   </div>
 
@@ -609,7 +617,8 @@ export default function Disputes() {
                       disabled={
                         submittingAction || !nextStatus || !detail.allowedNextStatuses?.length
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      // className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Send size={13} />
 
@@ -807,6 +816,21 @@ export default function Disputes() {
         .dark .disputes-page button:not(:disabled) {
           transition: background-color 0.2s ease;
         }
+          /* Primary colour support in both themes */
+.disputes-page input:focus,
+.disputes-page select:focus,
+.disputes-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+  outline: none !important;
+}
+
+.dark .disputes-page input:focus,
+.dark .disputes-page select:focus,
+.dark .disputes-page textarea:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+}
       `}</style>
     </div>
   )

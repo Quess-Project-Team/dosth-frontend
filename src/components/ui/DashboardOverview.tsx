@@ -267,12 +267,23 @@ export default function DashboardOverview() {
             <option value="365">Last 1 Year</option>
           </select>
 
-          <button
+          {/* <button
             type="button"
             onClick={fetchDashboard}
             disabled={loading}
             title="Refresh"
             className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+          >
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+          </button> */}
+
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            disabled={loading}
+            title="Refresh"
+            className="flex items-center gap-2 rounded-lg p-2.5 text-white shadow-sm transition duration-300 hover:brightness-110 disabled:opacity-50"
+            style={{ backgroundColor: 'var(--primary-color)' }}
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -312,8 +323,12 @@ export default function DashboardOverview() {
       {/* Revenue Section */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Total Revenue */}
-        <div className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-900 p-6 text-white shadow-sm">
-          <p className="text-sm font-medium text-blue-100">Total Revenue (Gross in Range)</p>
+        {/* <div className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-900 p-6 text-white shadow-sm">*/}
+        <div
+          className="rounded-xl p-6 text-white shadow-sm transition-colors duration-300"
+          style={{ backgroundColor: 'var(--primary-color)' }}
+        >
+          <p className="text-sm font-medium text-white/90">Total Revenue (Gross in Range)</p>
 
           <h2 className="mt-2 text-3xl font-bold leading-tight">
             {'₹'}
@@ -324,7 +339,7 @@ export default function DashboardOverview() {
                 })}
           </h2>
 
-          <p className="mt-2 text-sm text-blue-100">
+          <p className="mt-2 text-sm text-white/90">
             Paid bookings: {data?.payments?.paidInRangeCount ?? 0}
           </p>
         </div>
