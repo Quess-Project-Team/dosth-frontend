@@ -133,7 +133,8 @@ export function Bookings() {
 
   // Search and filter bookings
   const filteredBookings = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase()
+    // const normalizedSearch = search.trim().toLowerCase()
+    const normalizedSearch = appliedSearch.trim().toLowerCase()
 
     return bookings.filter((booking) => {
       const matchesSearch =
