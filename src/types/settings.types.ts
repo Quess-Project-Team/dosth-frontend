@@ -1,4 +1,5 @@
-export type SettingsTab = 'general' | 'notifications' | 'security' | 'appearance' | 'system-logs'
+export type SettingsTab =
+  'general' | 'notifications' | 'security' | 'appearance' | 'about' | 'activity' | 'help'
 
 export type ThemeMode = 'light' | 'dark' | 'auto'
 
