@@ -255,9 +255,9 @@ const Settings = () => {
     setActiveTab(tab)
   }
 
-  // Password message
-  const showPasswordMessage = () => {
-    setMessage('Password change requires the backend password API.')
+  // Open existing Change Password page
+  const handlePasswordChange = () => {
+    navigate('/change-password')
   }
 
   // Change theme and save immediately
@@ -360,7 +360,7 @@ const Settings = () => {
           general={settings.general}
           onEditProfile={() => setShowProfileEditor(true)}
           onUpdateGeneral={updateGeneral}
-          onPassword={showPasswordMessage}
+          onPassword={handlePasswordChange}
           onActivity={() => openTab('activity')}
           onSystem={() => openTab('about')}
         />
@@ -379,7 +379,7 @@ const Settings = () => {
         <SecuritySettings
           security={settings.security}
           onUpdate={updateSecurity}
-          onPassword={showPasswordMessage}
+          onPassword={handlePasswordChange}
         />
       )}
 
