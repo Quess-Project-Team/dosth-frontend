@@ -100,3 +100,79 @@ export async function previewPromotionBannerImage(id: Id): Promise<Blob> {
 
   return response.data as Blob
 }
+
+import type {
+  BookingOffer,
+  BookingOfferRedemption,
+  CreateBookingOfferPayload,
+  UpdateBookingOfferPayload,
+} from '../types/promotion.types'
+
+// Get all booking offers
+export async function fetchBookingOffers(): Promise<BookingOffer[]> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.offers)
+  const data = unwrap<unknown>(response)
+
+  if (Array.isArray(data)) {
+    return data as BookingOffer[]
+  }
+
+  if (data && typeof data === 'object') {
+    const result = data as Record<string, unknown>
+
+    if (Array.isArray(result.items)) return result.items as BookingOffer[]
+    if (Array.isArray(result.content)) return result.content as BookingOffer[]
+    if (Array.isArray(result.data)) return result.data as BookingOffer[]
+  }
+
+  return []
+}
+
+// Create booking offer
+export async function createBookingOffer(
+  payload: CreateBookingOfferPayload,
+): Promise<BookingOffer> {
+  const response = await axiosClient.post(ENDPOINTS.promotions.offers, payload)
+
+  return unwrap<BookingOffer>(response)
+}
+
+// Get offer details
+export async function fetchBookingOffer(id: string | number): Promise<BookingOffer> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.offer(id))
+
+  return unwrap<BookingOffer>(response)
+}
+
+// Update booking offer
+export async function updateBookingOffer(
+  id: string | number,
+  payload: UpdateBookingOfferPayload,
+): Promise<BookingOffer> {
+  const response = await axiosClient.patch(ENDPOINTS.promotions.offer(id), payload)
+
+  return unwrap<BookingOffer>(response)
+}
+
+// Get redemption history
+export async function fetchOfferRedemptions(
+  id: string | number,
+): Promise<BookingOfferRedemption[]> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.redemptions(id))
+
+  const data = unwrap<unknown>(response)
+
+  if (Array.isArray(data)) {
+    return data as BookingOfferRedemption[]
+  }
+
+  if (data && typeof data === 'object') {
+    const result = data as Record<string, unknown>
+
+    if (Array.isArray(result.items)) return result.items as BookingOfferRedemption[]
+    if (Array.isArray(result.content)) return result.content as BookingOfferRedemption[]
+    if (Array.isArray(result.data)) return result.data as BookingOfferRedemption[]
+  }
+
+  return []
+}
