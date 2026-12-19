@@ -447,7 +447,7 @@ export default function Login() {
             />
 
             <p className="mt-8 text-sm font-semibold uppercase tracking-[0.24em] text-blue-100">
-              Dosth Admin
+              MyDosth Admin
             </p>
 
             <h2 className="mt-4 max-w-sm text-4xl font-semibold leading-tight">

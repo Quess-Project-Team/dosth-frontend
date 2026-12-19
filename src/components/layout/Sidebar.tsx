@@ -73,7 +73,7 @@ export default function Sidebar() {
 
         {!collapsed && (
           <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
-            Dosth
+            MyDosth
           </span>
         )}
       </Link>
