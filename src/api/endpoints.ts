@@ -8,6 +8,9 @@ export const ENDPOINTS = {
     refresh: '/api/v1/admin/auth/refresh',
     logout: '/api/v1/admin/auth/logout',
     me: '/api/v1/admin/auth/me',
+
+    profilePicture: '/api/v1/admin/auth/me/profile-picture',
+
     changePassword: '/api/v1/admin/auth/change-password',
   },
   dashboard: '/api/v1/admin/dashboard',

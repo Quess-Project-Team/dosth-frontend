@@ -1,10 +1,6 @@
 // import axios from 'axios'
 // import api from './api'
 // import { ENDPOINTS } from '../api/endpoints'
-// // import type {
-// //   KycDecisionRequest,
-// //   KycReviewRequest,
-// // } from '../types/kyc.types'
 
 // import type { KycDecisionRequest, KycReviewRequest } from '../pages/KYC/kyc.types'
 
@@ -15,6 +11,7 @@
 //   [key: string]: unknown
 // }
 
+// // Common API error handler
 // export function getKycErrorMessage(error: unknown, fallback: string): string {
 //   if (axios.isAxiosError(error)) {
 //     const status = error.response?.status
@@ -92,7 +89,7 @@
 //     submission_number: data.submission_number,
 //   })
 
-// // API018: Submit KYC approval / rejection
+// // API018: Submit KYC approval / rejection decision
 // export const submitKycDecision = (helperId: string, data: KycDecisionRequest) =>
 //   api.post<unknown>(ENDPOINTS.kyc.decision(encodeURIComponent(helperId)), {
 //     expected_version: data.expected_version,
@@ -113,14 +110,23 @@ import { ENDPOINTS } from '../api/endpoints'
 
 import type { KycDecisionRequest, KycReviewRequest } from '../pages/KYC/kyc.types'
 
+// export interface KycApplicationsParams {
+//   page?: number
+//   size?: number
+//   status?: string
+//   [key: string]: unknown
+// }
+
+export type KycApplicationStatus = 'SUBMITTED' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED'
+
 export interface KycApplicationsParams {
   page?: number
   size?: number
-  status?: string
-  [key: string]: unknown
+  status?: KycApplicationStatus
 }
 
-// Common API error handler
+// Common API error handlerexport const getKycApplications = (params?: KycApplicationsParams) =>
+
 export function getKycErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
@@ -175,8 +181,18 @@ export function getKycErrorMessage(error: unknown, fallback: string): string {
 }
 
 // API014: Get paginated KYC applications
-export const getKycApplications = (params?: KycApplicationsParams) =>
-  api.get<unknown>(ENDPOINTS.kyc.applications, { params })
+// export const getKycApplications = (params?: KycApplicationsParams) =>
+// api.get<unknown>(ENDPOINTS.kyc.applications, { params })
+
+// API014: Get paginated and filtered KYC applications
+export const getKycApplications = ({ page = 0, size = 10, status }: KycApplicationsParams = {}) =>
+  api.get<unknown>(ENDPOINTS.kyc.applications, {
+    params: {
+      page,
+      size,
+      ...(status ? { status } : {}),
+    },
+  })
 
 // API015: Get helper KYC details
 export const getKycDetails = (helperId: string) =>
@@ -197,36 +213,6 @@ export const claimKycReview = (helperId: string, data: KycReviewRequest) =>
     expected_version: data.expected_version,
     submission_number: data.submission_number,
   })
-
-// API018: Submit KYC approval / rejection decision
-// export const submitKycDecision = (
-//   helperId: string,
-//   data: KycDecisionRequest,
-// ) =>
-//   api.post<unknown>(
-//     ENDPOINTS.kyc.decision(encodeURIComponent(helperId)),
-//     {
-//       expected_version: data.expected_version,
-//       submission_number: data.submission_number,
-//       decision: data.decision,
-//       remarks: data.remarks,
-//       document_decisions: data.document_decisions,
-//       correction_fields: data.correction_fields,
-//     },
-//   )
-
-// // API018: Submit KYC approval / rejection decision
-// export const submitKycDecision = (
-//   helperId: string,
-//   data: KycDecisionRequest,
-// ) =>
-//   api.post<unknown>(
-//     ENDPOINTS.kyc.decision(encodeURIComponent(helperId)),
-//     {
-//       decision: data.decision,
-//       reason: data.remarks,
-//     },
-//   )
 
 // API018: Submit KYC approval / rejection decision
 export const submitKycDecision = (helperId: string, data: KycDecisionRequest) =>
