@@ -55,14 +55,34 @@ function redirectToLogin(message: string) {
   }
 }
 
+// axiosClient.interceptors.request.use((config) => {
+//   if (isUnauthenticatedEndpoint(config.url)) {
+//     config.headers.delete('Authorization')
+//     return config
+//   }
+
+//   const token = tokenStorage.getAccessToken()
+//   if (token) config.headers.Authorization = `Bearer ${token}`
+//   return config
+// })
+
 axiosClient.interceptors.request.use((config) => {
+  // Allow browser/Axios to set the correct multipart boundary
+  if (config.data instanceof FormData) {
+    config.headers.delete('Content-Type')
+  }
+
   if (isUnauthenticatedEndpoint(config.url)) {
     config.headers.delete('Authorization')
     return config
   }
 
   const token = tokenStorage.getAccessToken()
-  if (token) config.headers.Authorization = `Bearer ${token}`
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+
   return config
 })
 

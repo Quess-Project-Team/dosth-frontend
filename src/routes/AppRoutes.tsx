@@ -112,6 +112,8 @@ export default function AppRoutes() {
 
         <Route path="/bookings/:id" element={appPage(<BookingDetails />)} />
 
+        {/* <Route path="/bookings/:id" element={<BookingDetails />} /> */}
+
         {/* Categories */}
         <Route path={ROUTE_PATHS.categories} element={appPage(<Categories />)} />
         <Route
