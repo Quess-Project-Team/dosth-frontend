@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -16,339 +16,857 @@ import {
   CalendarDays,
   MessageSquareWarning,
   UserCog,
-  Plus,
   Settings2,
   Megaphone,
+  FileText,
 } from 'lucide-react'
 
-const menuItems = [
-  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { name: 'Helper Management', path: '/helpers', icon: Users },
-  { name: 'KYC Verification', path: '/kyc', icon: ShieldCheck },
-  { name: 'Customer Management', path: '/customers', icon: UserRound },
-  { name: 'User Management', path: '/users', icon: Users },
-  { name: 'Categories & Pricing', path: '/categories', icon: Tags },
-  { name: 'Service Configurations', path: '/service-configurations', icon: Settings2 },
-  { name: 'Promotions & Offers', path: '/promotions', icon: Megaphone },
-  { name: 'Booking Management', path: '/bookings', icon: CalendarDays },
-  { name: 'Dispute Management', path: '/disputes', icon: MessageSquareWarning },
-  { name: 'Payment Management', path: '/payments', icon: CreditCard },
-  { name: 'Reports & Analytics', path: '/reports', icon: ChartNoAxesCombined },
-  { name: 'Notifications & Activity', path: '/notifications', icon: Bell },
-  { name: 'Audit Logs', path: '/audit-logs', icon: ClipboardList },
-  { name: 'Admin Management', path: '/admins', icon: UserCog },
-  { name: 'Legal Content', path: '/legal-content', icon: Plus },
-  { name: 'Settings', path: '/settings', icon: Settings },
+interface MenuItem {
+  label: string
+  path: string
+  icon: typeof LayoutDashboard
+}
+
+interface MenuSection {
+  title: string
+  items: MenuItem[]
+}
+
+interface DisputeCountResponse {
+  totalElements?: number
+  data?: {
+    totalElements?: number
+  }
+  result?: {
+    totalElements?: number
+  }
+}
+
+const menuSections: MenuSection[] = [
+  {
+    title: 'Overview',
+    items: [
+      {
+        label: 'Dashboard',
+        path: '/dashboard',
+        icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    title: 'Operations',
+    items: [
+      {
+        label: 'Helper Management',
+        path: '/helpers',
+        icon: Users,
+      },
+      {
+        label: 'KYC Verification',
+        path: '/kyc',
+        icon: ShieldCheck,
+      },
+      {
+        label: 'Customer Management',
+        path: '/customers',
+        icon: UserRound,
+      },
+      {
+        label: 'User Management',
+        path: '/users',
+        icon: Users,
+      },
+      {
+        label: 'Categories & Pricing',
+        path: '/categories',
+        icon: Tags,
+      },
+    ],
+  },
+  {
+    title: 'Services',
+    items: [
+      {
+        label: 'Service Configurations',
+        path: '/service-configurations',
+        icon: Settings2,
+      },
+      {
+        label: 'Promotions & Offers',
+        path: '/promotions',
+        icon: Megaphone,
+      },
+      {
+        label: 'Booking Management',
+        path: '/bookings',
+        icon: CalendarDays,
+      },
+      {
+        label: 'Dispute Management',
+        path: '/disputes',
+        icon: MessageSquareWarning,
+      },
+      {
+        label: 'Payment Management',
+        path: '/payments',
+        icon: CreditCard,
+      },
+    ],
+  },
+  {
+    title: 'Insights',
+    items: [
+      {
+        label: 'Reports & Analytics',
+        path: '/reports',
+        icon: ChartNoAxesCombined,
+      },
+      {
+        label: 'Notifications & Activity',
+        path: '/notifications',
+        icon: Bell,
+      },
+      {
+        label: 'Audit Logs',
+        path: '/audit-logs',
+        icon: ClipboardList,
+      },
+    ],
+  },
+  {
+    title: 'Admin',
+    items: [
+      {
+        label: 'Admin Management',
+        path: '/admins',
+        icon: UserCog,
+      },
+      {
+        label: 'Legal Content',
+        path: '/legal-content',
+        icon: FileText,
+      },
+      {
+        label: 'Settings',
+        path: '/settings',
+        icon: Settings,
+      },
+    ],
+  },
 ]
 
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
+  const [openDisputeCount, setOpenDisputeCount] = useState(0)
+
+  const toggleSidebar = () => {
+    setCollapsed((previous) => !previous)
+  }
+
+  // Fetch and periodically refresh the OPEN dispute count.
+  useEffect(() => {
+    let isMounted = true
+
+    const fetchOpenDisputeCount = async () => {
+      try {
+        const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '')
+
+        const accessToken = localStorage.getItem('accessToken')
+
+        const response = await fetch(`${baseUrl}/admin/disputes?status=OPEN&size=1`, {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+          },
+          credentials: 'include',
+        })
+
+        if (!response.ok) {
+          throw new Error('Unable to fetch open disputes')
+        }
+
+        const result: DisputeCountResponse = await response.json()
+
+        const count =
+          result.totalElements ?? result.data?.totalElements ?? result.result?.totalElements ?? 0
+
+        if (isMounted) {
+          setOpenDisputeCount(Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0)
+        }
+      } catch {
+        // Keep the sidebar usable if the count request fails.
+        // Do not log API response data or personal information.
+      }
+    }
+
+    fetchOpenDisputeCount()
+
+    const intervalId = window.setInterval(fetchOpenDisputeCount, 30_000)
+
+    return () => {
+      isMounted = false
+      window.clearInterval(intervalId)
+    }
+  }, [])
 
   return (
-    <aside
-      className={`
-        sticky top-0 flex h-screen shrink-0 flex-col
-        border-r border-gray-200 bg-white
-        transition-[width] duration-300 ease-in-out
-        dark:border-slate-700 dark:bg-slate-900
-        ${collapsed ? 'w-20' : 'w-[284px]'}
-      `}
-    >
-      {/* Logo Section */}
-      <Link
-        to="/dashboard"
-        aria-label="Dosth dashboard"
-        title="Dashboard"
-        className={`
-          flex h-[82px] shrink-0 items-center
-          border-b border-gray-200 dark:border-slate-700
-          ${collapsed ? 'justify-center' : 'gap-3 px-[18px]'}
+    <>
+      <style>
+        {`
+          .admin-sidebar {
+            --sidebar-primary: var(--primary-color, #315D9E);
+
+            position: relative;
+            width: 260px;
+            height: 100%;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+            box-sizing: border-box;
+            isolation: isolate;
+
+            background: linear-gradient(
+              180deg,
+              #102744 0%,
+              #0D2340 55%,
+              #0A1D36 100%
+            );
+
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+
+            transition:
+              width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 200ms ease;
+          }
+
+          .admin-sidebar.collapsed {
+            width: 76px;
+          }
+
+          .admin-sidebar::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            left: -180px;
+            bottom: -80px;
+            border-radius: 50%;
+
+            background: radial-gradient(
+              circle,
+              color-mix(
+                in srgb,
+                var(--sidebar-primary) 35%,
+                transparent
+              ),
+              transparent 70%
+            );
+
+            filter: blur(18px);
+            pointer-events: none;
+            z-index: -1;
+
+            animation: sidebarGlow 12s ease-in-out infinite alternate;
+          }
+
+          .admin-sidebar::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            right: -180px;
+            top: 25%;
+            border-radius: 50%;
+
+            background: radial-gradient(
+              circle,
+              rgba(95, 150, 220, 0.15),
+              transparent 70%
+            );
+
+            filter: blur(20px);
+            pointer-events: none;
+            z-index: -1;
+
+            animation: sidebarGlow 16s ease-in-out infinite alternate-reverse;
+          }
+
+          @keyframes sidebarGlow {
+            from {
+              transform: translate3d(0, 0, 0) scale(0.9);
+            }
+            to {
+              transform: translate3d(22px, -24px, 0) scale(1.12);
+            }
+          }
+
+          /* Brand */
+
+          .admin-sidebar-brand {
+            position: relative;
+            z-index: 2;
+            height: 64px;
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            box-sizing: border-box;
+            overflow: hidden;
+          }
+
+          .admin-sidebar-logo {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+
+            background: color-mix(
+              in srgb,
+              var(--sidebar-primary) 85%,
+              #102744
+            );
+
+            box-shadow: 0 4px 13px color-mix(
+              in srgb,
+              var(--sidebar-primary) 35%,
+              transparent
+            );
+
+            transition:
+              transform 200ms ease,
+              box-shadow 200ms ease;
+          }
+
+          .admin-sidebar-logo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 17px color-mix(
+              in srgb,
+              var(--sidebar-primary) 45%,
+              transparent
+            );
+          }
+
+          .admin-sidebar-logo img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+          }
+
+          .admin-sidebar-brand-text {
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            animation: sidebarTextIn 220ms ease both;
+          }
+
+          .admin-sidebar-brand-name {
+            color: #FFFFFF;
+            font-size: 22px;
+            line-height: 1.2;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+          }
+
+          .admin-sidebar-brand-subtitle {
+            display: none;
+          }
+
+          .admin-sidebar.collapsed .admin-sidebar-brand {
+            justify-content: center;
+            padding: 0;
+          }
+
+          .admin-sidebar.collapsed .admin-sidebar-logo {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+          }
+
+          /* Navigation */
+
+          .admin-sidebar-nav {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 9px 13px 16px;
+            overflow-x: hidden;
+            overflow-y: auto;
+
+            /* Hide scrollbar while keeping navigation scrollable */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+
+            scroll-behavior: smooth;
+          }
+
+          /* Chrome, Edge and Safari */
+          .admin-sidebar-nav::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+          }
+
+          .admin-sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+          }
+
+          .admin-sidebar-group + .admin-sidebar-group {
+            margin-top: 10px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(210, 225, 245, 0.17);
+          }
+
+          .admin-sidebar-section {
+            min-height: 37px;
+            display: flex;
+            align-items: center;
+            padding: 10px 13px 5px;
+            color: #A8B9CE;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 0.75px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-sizing: border-box;
+          }
+
+          /* Navigation links */
+
+          .admin-nav-link {
+            position: relative;
+            width: 100%;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 0 13px;
+            border-radius: 9px;
+            color: #E1EAF5;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            box-sizing: border-box;
+            overflow: hidden;
+
+            transition:
+              background-color 180ms ease,
+              color 180ms ease,
+              transform 180ms ease,
+              box-shadow 180ms ease;
+          }
+
+          .admin-nav-link::before {
+            content: "";
+            position: absolute;
+            top: 7px;
+            bottom: 7px;
+            left: 0;
+            width: 3px;
+            border-radius: 0 5px 5px 0;
+            background: #FFFFFF;
+            opacity: 0;
+            transform: scaleY(0.5);
+
+            transition:
+              opacity 180ms ease,
+              transform 180ms ease;
+          }
+
+          .admin-nav-link:hover {
+            color: #FFFFFF;
+            background: color-mix(
+              in srgb,
+              var(--sidebar-primary) 20%,
+              transparent
+            );
+            transform: translateX(2px);
+          }
+
+          .admin-nav-link.active {
+            color: #FFFFFF;
+            background: var(--sidebar-primary);
+            font-weight: 700;
+
+            box-shadow:
+              0 3px 12px color-mix(
+                in srgb,
+                var(--sidebar-primary) 25%,
+                transparent
+              ),
+              inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          }
+
+          .admin-nav-link.active::before {
+            opacity: 1;
+            transform: scaleY(1);
+          }
+
+          .admin-nav-icon {
+            width: 19px;
+            height: 19px;
+            min-width: 19px;
+            stroke-width: 1.9;
+            color: #DCE8F7;
+
+            transition:
+              transform 180ms ease,
+              color 180ms ease;
+          }
+
+          .admin-nav-link:hover .admin-nav-icon {
+            color: #FFFFFF;
+            transform: scale(1.08);
+          }
+
+          .admin-nav-link.active .admin-nav-icon {
+            color: #FFFFFF;
+          }
+
+          .admin-nav-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            animation: sidebarTextIn 200ms ease both;
+          }
+
+          /* Open dispute count badge */
+
+          .admin-dispute-badge {
+            flex-shrink: 0;
+            min-width: 21px;
+            height: 21px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            padding: 0 6px;
+            box-sizing: border-box;
+            border-radius: 999px;
+
+            background: #DC3545;
+            color: #FFFFFF;
+
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 2px 7px rgba(220, 53, 69, 0.25);
+
+            transition:
+              transform 180ms ease,
+              background-color 180ms ease;
+          }
+
+          .admin-nav-link:hover .admin-dispute-badge {
+            transform: scale(1.08);
+          }
+
+          .admin-nav-link.active .admin-dispute-badge {
+            background: #FFFFFF;
+            color: #DC3545;
+            border-color: #FFFFFF;
+          }
+
+          /* Collapsed sidebar */
+
+          .admin-sidebar.collapsed .admin-sidebar-nav {
+            padding-left: 10px;
+            padding-right: 10px;
+          }
+
+          .admin-sidebar.collapsed .admin-sidebar-section {
+            justify-content: center;
+            min-height: 22px;
+            padding: 0;
+            overflow: hidden;
+          }
+
+          .admin-sidebar.collapsed .admin-sidebar-group + .admin-sidebar-group {
+            margin-top: 9px;
+            padding-top: 8px;
+          }
+
+          .admin-sidebar.collapsed .admin-nav-link {
+            justify-content: center;
+            padding: 0;
+          }
+
+          .admin-sidebar.collapsed .admin-nav-icon {
+            width: 21px;
+            height: 21px;
+          }
+
+          .admin-sidebar.collapsed .admin-dispute-badge {
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 3px;
+            font-size: 9px;
+            border: 1px solid #102744;
+          }
+
+          /* Footer */
+
+          .admin-sidebar-footer {
+            position: relative;
+            z-index: 2;
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(7, 24, 45, 0.42);
+            box-sizing: border-box;
+          }
+
+          .admin-sidebar-toggle {
+            width: 100%;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 0 13px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: transparent;
+            color: #C5D3E5;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+
+            transition:
+              background-color 180ms ease,
+              color 180ms ease,
+              border-color 180ms ease;
+          }
+
+          .admin-sidebar-toggle:hover {
+            background: color-mix(
+              in srgb,
+              var(--sidebar-primary) 24%,
+              transparent
+            );
+            border-color: color-mix(
+              in srgb,
+              var(--sidebar-primary) 35%,
+              transparent
+            );
+            color: #FFFFFF;
+          }
+
+          .admin-sidebar-toggle svg {
+            width: 19px;
+            height: 19px;
+            min-width: 19px;
+          }
+
+          .admin-sidebar.collapsed .admin-sidebar-footer {
+            justify-content: center;
+            padding: 0 8px;
+          }
+
+          .admin-sidebar.collapsed .admin-sidebar-toggle {
+            justify-content: center;
+            padding: 0;
+          }
+
+          @keyframes sidebarTextIn {
+            from {
+              opacity: 0;
+              transform: translateX(-5px);
+            }
+            to {
+              opacity: 1;
+              transform: translateX(0);
+            }
+          }
+
+          /* Accessibility */
+
+          .admin-nav-link:focus-visible,
+          .admin-sidebar-toggle:focus-visible,
+          .admin-sidebar-logo:focus-visible {
+            outline: 2px solid var(--sidebar-primary);
+            outline-offset: 3px;
+          }
+
+          /* Dark mode */
+
+          .dark .admin-sidebar {
+            background: linear-gradient(
+              180deg,
+              #102744 0%,
+              #0D2340 55%,
+              #0A1D36 100%
+            );
+            border-right-color: rgba(255, 255, 255, 0.08);
+          }
+
+          /* Responsive */
+
+          @media (max-width: 768px) {
+            .admin-sidebar {
+              width: 250px;
+            }
+
+            .admin-sidebar.collapsed {
+              width: 68px;
+            }
+
+            .admin-sidebar-brand {
+              height: 60px;
+              min-height: 60px;
+            }
+
+            .admin-nav-link {
+              min-height: 37px;
+              font-size: 12px;
+            }
+          }
+
+          @media (max-width: 380px) {
+            .admin-sidebar {
+              width: 225px;
+            }
+
+            .admin-sidebar.collapsed {
+              width: 64px;
+            }
+
+            .admin-sidebar-brand {
+              padding: 0 14px;
+            }
+
+            .admin-sidebar-nav {
+              padding-left: 9px;
+              padding-right: 9px;
+            }
+          }
+
+          /* Reduced motion */
+
+          @media (prefers-reduced-motion: reduce) {
+            .admin-sidebar,
+            .admin-sidebar *,
+            .admin-sidebar::before,
+            .admin-sidebar::after {
+              animation: none !important;
+              transition: none !important;
+              scroll-behavior: auto !important;
+            }
+          }
         `}
+      </style>
+
+      <aside
+        className={`admin-sidebar ${collapsed ? 'collapsed' : ''}`}
+        aria-label="Admin sidebar"
+        data-collapsed={collapsed}
       >
-        <img
-          src="/dosth-logo.png"
-          alt=""
-          className="h-12 w-12 shrink-0 rounded-xl object-contain"
-        />
+        {/* Brand */}
 
-        {!collapsed && (
-          <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
-            MyDosth
-          </span>
-        )}
-      </Link>
+        <div className="admin-sidebar-brand">
+          <Link
+            to="/dashboard"
+            className="admin-sidebar-logo"
+            aria-label="MyDosth Admin Dashboard"
+            title="MyDosth Admin Dashboard"
+          >
+            <img src="/dosth-logo-final (1).svg" alt="MyDosth" />
+          </Link>
 
-      {/* Navigation Menu */}
-      <nav
-        aria-label="Admin navigation"
-        className="scrollbar-hidden min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-2 py-4"
-      >
-        {menuItems.map((item) => {
-          const Icon = item.icon
-
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/dashboard'}
-              title={collapsed ? item.name : undefined}
-              className={({ isActive }) => `
-                group flex min-h-[45px] items-center
-                rounded-lg text-sm
-                transition-colors duration-200
-                ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}
-                ${
-                  isActive
-                    ? 'bg-[var(--primary-color-soft)] font-semibold text-[var(--primary-color)]'
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-[var(--primary-color)] dark:text-slate-300 dark:hover:bg-slate-800'
-                }
-              `}
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    size={19}
-                    strokeWidth={1.9}
-                    className={`
-                      shrink-0 transition-colors
-                      ${
-                        isActive
-                          ? 'text-[var(--primary-color)]'
-                          : 'text-gray-700 group-hover:text-[var(--primary-color)] dark:text-slate-400'
-                      }
-                    `}
-                  />
-
-                  {!collapsed && <span className="whitespace-nowrap">{item.name}</span>}
-                </>
-              )}
-            </NavLink>
-          )
-        })}
-      </nav>
-
-      {/* Collapse / Expand Button */}
-      <div className="h-[58px] shrink-0 border-t border-gray-200 px-3 py-2 dark:border-slate-700">
-        <button
-          type="button"
-          onClick={() => setCollapsed((prev) => !prev)}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={`
-            flex h-full w-full items-center
-            rounded-lg text-sm text-gray-500
-            transition-colors duration-200
-            hover:bg-gray-100 hover:text-[var(--primary-color)]
-            dark:text-slate-400 dark:hover:bg-slate-800
-            ${collapsed ? 'justify-center' : 'gap-2 px-1'}
-          `}
-        >
-          {collapsed ? (
-            <ChevronsRight size={20} strokeWidth={2} />
-          ) : (
-            <>
-              <ChevronsLeft size={20} strokeWidth={2} />
-              <span>Collapse</span>
-            </>
+          {!collapsed && (
+            <div className="admin-sidebar-brand-text">
+              <div className="admin-sidebar-brand-name">MyDosth</div>
+            </div>
           )}
-        </button>
-      </div>
-    </aside>
+        </div>
+
+        {/* Navigation */}
+
+        <nav className="admin-sidebar-nav" aria-label="Main navigation">
+          {menuSections.map((section) => (
+            <div key={section.title} className="admin-sidebar-group">
+              <div className="admin-sidebar-section">{!collapsed && section.title}</div>
+
+              {section.items.map((item) => {
+                const Icon = item.icon
+                const isDisputes = item.path === '/disputes'
+
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/dashboard'}
+                    title={
+                      collapsed
+                        ? isDisputes
+                          ? `${item.label} (${openDisputeCount} open)`
+                          : item.label
+                        : undefined
+                    }
+                    aria-label={
+                      isDisputes ? `${item.label}, ${openDisputeCount} open disputes` : item.label
+                    }
+                    className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}
+                  >
+                    <Icon className="admin-nav-icon" aria-hidden="true" />
+
+                    {!collapsed && <span className="admin-nav-label">{item.label}</span>}
+
+                    {isDisputes && openDisputeCount > 0 && (
+                      <span
+                        className="admin-dispute-badge"
+                        aria-label={`${openDisputeCount} open disputes`}
+                      >
+                        {openDisputeCount > 99 ? '99+' : openDisputeCount}
+                      </span>
+                    )}
+                  </NavLink>
+                )
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Collapse / Expand */}
+
+        <div className="admin-sidebar-footer">
+          <button
+            type="button"
+            className="admin-sidebar-toggle"
+            onClick={toggleSidebar}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronsRight aria-hidden="true" /> : <ChevronsLeft aria-hidden="true" />}
+
+            {!collapsed && <span>Collapse sidebar</span>}
+          </button>
+        </div>
+      </aside>
+    </>
   )
 }
-
-// import { useState } from 'react'
-// import { Link, NavLink } from 'react-router-dom'
-// import {
-//   LayoutDashboard,
-//   Users,
-//   ShieldCheck,
-//   UserRound,
-//   Tags,
-//   ClipboardList,
-//   CreditCard,
-//   ChartNoAxesCombined,
-//   Bell,
-//   Settings,
-//   ChevronsLeft,
-//   ChevronsRight,
-//   CalendarDays,
-//   MessageSquareWarning,
-//   UserCog,
-// } from 'lucide-react'
-
-// const menuItems = [
-//   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-//   { name: 'Helper Management', path: '/helpers', icon: Users },
-//   { name: 'KYC Verification', path: '/kyc', icon: ShieldCheck },
-//   { name: 'Customer Management', path: '/customers', icon: UserRound },
-//   { name: 'User Management', path: '/users', icon: Users },
-//   { name: 'Categories & Pricing', path: '/categories', icon: Tags },
-//   { name: 'Booking Management', path: '/bookings', icon: CalendarDays },
-//   { name: 'Dispute Management', path: '/disputes', icon: MessageSquareWarning },
-//   { name: 'Payment Management', path: '/payments', icon: CreditCard },
-//   { name: 'Reports & Analytics', path: '/reports', icon: ChartNoAxesCombined },
-//   { name: 'Notifications & Activity', path: '/notifications', icon: Bell },
-//   { name: 'Audit Logs', path: '/audit-logs', icon: ClipboardList },
-//   { name: 'Settings', path: '/settings', icon: Settings },
-//   { name: 'Admin Management', path: '/admins', icon: UserCog },
-// ]
-
-// const workspaceItems = menuItems.slice(0, 12)
-// const systemItems = menuItems.slice(12)
-
-// export default function Sidebar() {
-//   const [collapsed, setCollapsed] = useState(false)
-
-//   const renderMenuItem = (item: (typeof menuItems)[number]) => {
-//     const Icon = item.icon
-
-//     return (
-//       <NavLink
-//         key={item.path}
-//         to={item.path}
-//         end={item.path === '/dashboard'}
-//         title={collapsed ? item.name : undefined}
-//         className={({ isActive }) => `
-//           group relative flex min-h-[46px] items-center
-//           rounded-xl text-[13px] font-medium
-//           transition-all duration-200
-//           ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'}
-//           ${
-//             isActive
-//               ? 'bg-primary-soft text-primary font-semibold'
-//               : 'text-slate-600 hover:bg-primary-soft hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800'
-//           }
-//         `}
-//       >
-//         {({ isActive }) => (
-//           <>
-//             {/* Active menu indicator */}
-//             {isActive && (
-//               <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-primary" />
-//             )}
-
-//             <Icon
-//               size={19}
-//               strokeWidth={isActive ? 2.2 : 1.8}
-//               className={`
-//                 shrink-0 transition-colors duration-200
-//                 ${
-//                   isActive
-//                     ? 'text-primary'
-//                     : 'text-slate-500 group-hover:text-primary dark:text-slate-400'
-//                 }
-//               `}
-//             />
-
-//             {!collapsed && (
-//               <span className="min-w-0 flex-1 truncate">
-//                 {item.name}
-//               </span>
-//             )}
-//           </>
-//         )}
-//       </NavLink>
-//     )
-//   }
-
-//   return (
-//     <aside
-//       className={`
-//         sticky top-0 z-30 flex h-screen shrink-0 flex-col
-//         border-r border-slate-200 bg-white
-//         transition-[width] duration-300 ease-in-out
-//         dark:border-slate-700 dark:bg-slate-900
-//         ${collapsed ? 'w-[76px]' : 'w-[270px]'}
-//       `}
-//     >
-//       {/* Brand Header */}
-//       <Link
-//         to="/dashboard"
-//         aria-label="DOSTH Dashboard"
-//         title="DOSTH Dashboard"
-//         className={`
-//           flex h-[82px] shrink-0 items-center
-//           border-b border-slate-200 dark:border-slate-700
-//           ${collapsed ? 'justify-center' : 'gap-3 px-5'}
-//         `}
-//       >
-//         <img
-//           src="/dosth-logo.png"
-//           alt="DOSTH"
-//           className="h-11 w-11 shrink-0 rounded-xl object-contain"
-//         />
-
-//         {!collapsed && (
-//           <div className="min-w-0">
-//             <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-//               DOSTH
-//             </h1>
-//             <p className="text-[10px] font-semibold tracking-[0.16em] text-slate-400">
-//               ADMIN CONSOLE
-//             </p>
-//           </div>
-//         )}
-//       </Link>
-
-//       {/* Navigation */}
-//       <nav
-//         aria-label="Admin navigation"
-//         className="scrollbar-hidden min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-3 py-5"
-//       >
-//         {/* Workspace */}
-//         <div className="space-y-2">
-//           {!collapsed && (
-//             <p className="px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
-//               Workspace
-//             </p>
-//           )}
-
-//           <div className="space-y-1">
-//             {workspaceItems.map(renderMenuItem)}
-//           </div>
-//         </div>
-
-//         {/* System */}
-//         <div className="space-y-2">
-//           {!collapsed && (
-//             <p className="px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
-//               System
-//             </p>
-//           )}
-
-//           <div className="space-y-1">
-//             {systemItems.map(renderMenuItem)}
-//           </div>
-//         </div>
-//       </nav>
-
-//       {/* Collapse Button */}
-//       <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-700">
-//         <button
-//           type="button"
-//           onClick={() => setCollapsed((prev) => !prev)}
-//           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-//           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-//           className={`
-//             flex h-10 w-full items-center rounded-xl
-//             text-sm font-medium text-slate-500
-//             transition-all duration-200
-//             hover:bg-primary-soft hover:text-primary
-//             dark:text-slate-400 dark:hover:bg-slate-800
-//             ${collapsed ? 'justify-center' : 'gap-3 px-3'}
-//           `}
-//         >
-//           {collapsed ? (
-//             <ChevronsRight size={20} />
-//           ) : (
-//             <>
-//               <ChevronsLeft size={20} />
-//               <span>Collapse sidebar</span>
-//             </>
-//           )}
-//         </button>
-//       </div>
-//     </aside>
-//   )
-// }

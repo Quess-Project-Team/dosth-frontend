@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
+﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+
 import {
   Users,
   Search,
@@ -7,7 +9,6 @@ import {
   ShieldCheck,
   Eye,
   UserX,
-  Edit3,
   AlertCircle,
   RefreshCw,
   X,
@@ -21,22 +22,28 @@ import {
   Image as ImageIcon,
   Loader2,
 } from 'lucide-react'
+
 import type {
   AdminHelper,
   HelperApprovalStatus,
   HelperStatusFilter,
-  UpdateHelperPayload,
 } from '../../types/helper.types'
+
 import {
   deactivateHelper,
   fetchHelper,
   fetchHelpers,
   getHelperErrorMessage,
-  updateHelper,
 } from '../../services/helperService'
+
 import { isActiveApprovedHelper, mapHelperSummary } from '../../services/helperMapper'
+
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { HelperMetrics } from '../../types/dashboard.types'
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                     */
+/* -------------------------------------------------------------------------- */
 
 const AVATAR_COLORS = [
   'bg-blue-500',
@@ -51,23 +58,29 @@ const AVATAR_COLORS = [
 
 function getAvatarColor(idOrName: string): string {
   let hash = 0
+
   for (let i = 0; i < idOrName.length; i++) {
     hash = (hash << 5) - hash + idOrName.charCodeAt(i)
     hash |= 0
   }
-  const index = Math.abs(hash) % AVATAR_COLORS.length
-  return AVATAR_COLORS[index]
+
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
 }
 
-function getInitials(name: string): string {
-  if (!name.trim()) return 'H'
-  const parts = name.trim().split(/\s+/)
+function getInitials(name?: string): string {
+  const safeName = (name || '').trim()
+  if (!safeName) return 'H'
+
+  const parts = safeName.split(/\s+/)
+
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
 function isImageUri(keyOrUrl?: string): boolean {
   if (!keyOrUrl) return false
+
   return (
     keyOrUrl.startsWith('http://') ||
     keyOrUrl.startsWith('https://') ||
@@ -75,159 +88,122 @@ function isImageUri(keyOrUrl?: string): boolean {
   )
 }
 
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return 'â€”'
+
+  const date = new Date(dateStr)
+  if (Number.isNaN(date.getTime())) return dateStr
+
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function isHelperDeactivated(helper: AdminHelper): boolean {
+  return Boolean(helper.isDeactivated) || helper.accountStatus?.toUpperCase() === 'DEACTIVATED'
+}
+
+/* -------------------------------------------------------------------------- */
+/* Avatar                                                                      */
+/* -------------------------------------------------------------------------- */
+
 function HelperAvatar({
   helper,
   size = 'md',
 }: {
-  helper: { fullName: string; id: string; photoObjectKey?: string }
+  helper: {
+    fullName: string
+    id: string
+    photoObjectKey?: string
+  }
   size?: 'md' | 'lg'
 }) {
   const [imgError, setImgError] = useState(false)
-  const sizeClasses = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-9 w-9 text-xs'
+
+  const sizeClasses = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-10 w-10 text-xs'
+
+  const fullName = helper.fullName || 'Helper'
+  const avatarSeed = helper.id || fullName
 
   if (helper.photoObjectKey && isImageUri(helper.photoObjectKey) && !imgError) {
     return (
       <img
         src={helper.photoObjectKey}
-        alt={helper.fullName}
+        alt={fullName}
         onError={() => setImgError(true)}
-        className={`${sizeClasses} shrink-0 rounded-full object-cover ring-1 ring-slate-200`}
+        className={`${sizeClasses} shrink-0 rounded-full object-cover`}
       />
     )
   }
 
-  const color = getAvatarColor(helper.id || helper.fullName)
-  const initials = getInitials(helper.fullName)
-
   return (
     <div
-      className={`${sizeClasses} ${color} flex shrink-0 items-center justify-center rounded-full font-bold text-white shadow-xs`}
+      className={`${sizeClasses} ${getAvatarColor(
+        avatarSeed,
+      )} flex shrink-0 items-center justify-center rounded-full font-bold text-white shadow-sm`}
     >
-      {initials}
+      {getInitials(fullName)}
     </div>
   )
 }
 
-// function ApprovalStatusBadge({ status }: { status: HelperApprovalStatus }) {
-//   const normalized = status.toUpperCase()
-//   let bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
-//   let label = status
-
-//   if (normalized === 'APPROVED') {
-//     bg = 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
-//     label = 'Approved'
-//   }
-//    else if (normalized === 'PENDING') {
-//    bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
-//    label = 'Pending'
-
-//  {
-//   bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
-//   label = 'Pending Approval'
-// }
-
-//   }
-//   else if (normalized === 'REJECTED') {
-//     bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
-//     label = 'Rejected'
-//   } else if (normalized === 'SUSPENDED') {
-//     bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
-//     label = 'Suspended'
-//   } else if (normalized === 'DEACTIVATED') {
-//     bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
-//     label = 'Deactivated'
-//   }
-
-//   return (
-//     <span
-//       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${bg}`}
-//     >
-//       {label}
-//     </span>
-//   )
-
-// function formatDate(dateStr?: string): string {
-//   if (!dateStr) return '—'
-//   try {
-//     const d = new Date(dateStr)
-//     if (isNaN(d.getTime())) return dateStr
-//     return d.toLocaleDateString('en-IN', {
-//       day: '2-digit',
-//       month: 'short',
-//       year: 'numeric',
-//     })
-//   } catch {
-//     return dateStr
-//   }
-// }
+/* -------------------------------------------------------------------------- */
+/* Status badge                                                                */
+/* -------------------------------------------------------------------------- */
 
 function ApprovalStatusBadge({ status }: { status: HelperApprovalStatus }) {
-  const normalized = status.toUpperCase()
+  const normalized = String(status || '').toUpperCase()
 
-  let bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
-  let label = status
+  let statusClass = 'hm-status-neutral'
+  let label = status || 'Unknown'
 
   if (normalized === 'APPROVED') {
-    bg = 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+    statusClass = 'hm-status-approved'
     label = 'Approved'
   } else if (normalized === 'PENDING' || normalized === 'PENDING_APPROVAL') {
-    bg = 'bg-amber-50 text-amber-700 ring-amber-600/20'
+    statusClass = 'hm-status-pending'
     label = 'Pending Approval'
-  } else if (normalized === 'REJECTED') {
-    bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
-    label = 'Rejected'
-  } else if (normalized === 'SUSPENDED') {
-    bg = 'bg-rose-50 text-rose-700 ring-rose-600/20'
-    label = 'Suspended'
+  } else if (normalized === 'REJECTED' || normalized === 'SUSPENDED') {
+    statusClass = 'hm-status-rejected'
+    label = normalized === 'REJECTED' ? 'Rejected' : 'Suspended'
   } else if (normalized === 'DEACTIVATED') {
-    bg = 'bg-slate-100 text-slate-700 ring-slate-500/20'
     label = 'Deactivated'
   }
 
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${bg}`}
-    >
-      {label}
-    </span>
-  )
+  return <span className={`hm-status ${statusClass}`}>{label}</span>
 }
 
-function formatDate(dateStr?: string): string {
-  if (!dateStr) return '—'
+/* -------------------------------------------------------------------------- */
+/* Modal wrapper                                                               */
+/* -------------------------------------------------------------------------- */
 
-  try {
-    const d = new Date(dateStr)
+function ModalBackdrop({ children }: { children: ReactNode }) {
+  if (typeof document === 'undefined') return null
 
-    if (isNaN(d.getTime())) return dateStr
-
-    return d.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    })
-  } catch {
-    return dateStr
-  }
+  return createPortal(<div className="hm-modal-backdrop">{children}</div>, document.body)
 }
 
-// ─── Detail Modal (calls API 2: GET /api/v1/admin/helpers/{id}) ───────────────
+/* -------------------------------------------------------------------------- */
+/* Detail modal                                                                */
+/* -------------------------------------------------------------------------- */
+
 interface DetailModalProps {
   helperId: string
   initialData?: AdminHelper
   onClose: () => void
-  onEdit: (helper: AdminHelper) => void
-  onDeactivate: (helper: AdminHelper) => void
 }
 
-function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: DetailModalProps) {
+function DetailModal({ helperId, initialData, onClose }: DetailModalProps) {
   const [helper, setHelper] = useState<AdminHelper | null>(initialData || null)
-  const [loading, setLoading] = useState<boolean>(!initialData)
+  const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
 
   const loadDetail = useCallback(async () => {
     setLoading(true)
     setError(null)
+
     try {
       const data = await fetchHelper(helperId)
       setHelper(data)
@@ -239,393 +215,209 @@ function DetailModal({ helperId, initialData, onClose, onEdit, onDeactivate }: D
   }, [helperId])
 
   useEffect(() => {
-    void loadDetail()
-  }, [loadDetail])
+    if (!initialData) void loadDetail()
+  }, [initialData, loadDetail])
+
+  const categories = helper?.categories ?? []
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <ModalBackdrop>
       <div
-        className="scrollbar-hidden w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-xl"
-        style={{ maxHeight: '90vh' }}
+        className="hm-modal hm-detail-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="helper-detail-title"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 p-6">
+        <div className="hm-modal-header">
           {helper ? (
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-4">
               <HelperAvatar helper={helper} size="lg" />
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">{helper.fullName || '—'}</h2>
-                <p className="text-sm text-slate-500">ID: {helper.id || '—'}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+
+              <div className="min-w-0">
+                <h2 id="helper-detail-title" className="truncate text-lg font-bold">
+                  {helper.fullName || 'â€”'}
+                </h2>
+
+                <p className="hm-muted text-sm">ID: {helper.id || 'â€”'}</p>
+
+                <div className="mt-2 flex flex-wrap gap-2">
                   <ApprovalStatusBadge status={helper.approvalStatus} />
-                  {helper.isDeactivated && (
-                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-500/20">
-                      Deactivated
-                    </span>
+
+                  {isHelperDeactivated(helper) && (
+                    <span className="hm-status hm-status-neutral">Deactivated</span>
                   )}
                 </div>
               </div>
             </div>
           ) : (
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Helper Details</h2>
-              <p className="text-sm text-slate-500">ID: {helperId}</p>
+              <h2 id="helper-detail-title" className="text-lg font-bold">
+                Helper Details
+              </h2>
+              <p className="hm-muted text-sm">ID: {helperId}</p>
             </div>
           )}
+
           <button
+            type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Close details"
+            className="hm-icon-button"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6">
+        <div className="hm-modal-content">
           {loading && !helper && (
-            <div className="flex flex-col items-center justify-center py-12">
-              {/* <Loader2 className="h-8 w-8 animate-spin text-blue-600" /> */}
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="mt-2 text-sm text-slate-500">Loading helper details…</p>
+            <div className="flex flex-col items-center py-14">
+              <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-primary)]" />
+              <p className="hm-muted mt-3 text-sm">Loading helper detailsâ€¦</p>
             </div>
           )}
 
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-rose-800">{error}</p>
-                  <button
-                    onClick={() => void loadDetail()}
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" /> Try again
-                  </button>
-                </div>
+            <div className="hm-error-banner">
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              <div>
+                <p>{error}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadDetail()}
+                  className="mt-2 text-xs font-semibold underline"
+                >
+                  Try again
+                </button>
               </div>
             </div>
           )}
 
           {helper && (
             <div className="space-y-6">
-              {/* Contact & Meta */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-2.5 text-sm text-slate-600">
-                  <Phone className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span>{helper.phone || '—'}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-slate-600">
-                  <Mail className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span className="truncate">{helper.email || '—'}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-slate-600">
-                  <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span>{helper.city || '—'}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-slate-600">
-                  <Briefcase className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span>{helper.experience || '—'}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-slate-600">
-                  <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span>Joined: {formatDate(helper.createdAt)}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-slate-600">
-                  <Clock className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span>Last Active: {formatDate(helper.lastActive)}</span>
-                </div>
-              </div>
+              <section>
+                <h3 className="hm-section-heading">Contact information</h3>
 
-              {/* Photo Key */}
-              <div className="rounded-xl bg-slate-50 p-3.5 text-xs text-slate-600">
-                <div className="flex items-center gap-1.5 font-semibold text-slate-700">
-                  <ImageIcon className="h-3.5 w-3.5 text-slate-500" /> Photo Object Key
-                </div>
-                <p className="mt-1 font-mono text-slate-600 break-all">
-                  {helper.photoObjectKey || '—'}
-                </p>
-              </div>
-
-              {/* Metrics Grid */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-                  <p className="text-xs text-slate-500">Rating</p>
-                  <div className="mt-1 flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    <span className="text-base font-bold text-slate-900">
-                      {/* {helper.ratingAverage > 0 ? helper.ratingAverage.toFixed(1) : '—'} */}
-
-                      {helper.ratingAverage != null ? helper.ratingAverage.toFixed(1) : '—'}
-                    </span>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="hm-detail-item">
+                    <Phone />
+                    <span>{helper.phone || 'â€”'}</span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {helper.ratingCount > 0 ? `${helper.ratingCount} reviews` : '0 reviews'}
-                  </p>
+
+                  <div className="hm-detail-item">
+                    <Mail />
+                    <span className="break-all">{helper.email || 'â€”'}</span>
+                  </div>
+
+                  <div className="hm-detail-item">
+                    <MapPin />
+                    <span>{helper.city || 'â€”'}</span>
+                  </div>
+
+                  <div className="hm-detail-item">
+                    <Briefcase />
+                    <span>{helper.experience || 'â€”'}</span>
+                  </div>
+
+                  <div className="hm-detail-item">
+                    <Calendar />
+                    <span>Joined: {formatDate(helper.createdAt)}</span>
+                  </div>
+
+                  <div className="hm-detail-item">
+                    <Clock />
+                    <span>Last active: {formatDate(helper.lastActive)}</span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="hm-photo-key">
+                <div className="flex items-center gap-2 font-semibold">
+                  <ImageIcon className="h-4 w-4" />
+                  Photo Object Key
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-                  <p className="text-xs text-slate-500">Acceptance</p>
-                  <p className="mt-1 text-base font-bold text-slate-900">
-                    {/* {helper.acceptanceRate > 0 ? `${helper.acceptanceRate}%` : '—'} */}
-                    {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : '—'}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">job offers</p>
-                </div>
+                <p className="mt-2 break-all font-mono text-xs">{helper.photoObjectKey || 'â€”'}</p>
+              </section>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-                  <p className="text-xs text-slate-500">Bookings</p>
-                  <p className="mt-1 text-base font-bold text-slate-900">
-                    {helper.totalBookings !== undefined ? helper.totalBookings : '—'}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">fulfilled</p>
-                </div>
+              <section>
+                <h3 className="hm-section-heading">Performance overview</h3>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-                  <p className="text-xs text-slate-500">Account</p>
-                  <p className="mt-1 text-base font-bold text-slate-900">
-                    {helper.isDeactivated ? 'Inactive' : 'Active'}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">standing</p>
-                </div>
-              </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="hm-metric-card">
+                    <p className="hm-muted text-xs">Rating</p>
+                    <div className="mt-2 flex items-center gap-1">
+                      <Star className="hm-star-icon h-4 w-4" />
+                      <span className="font-bold">
+                        {helper.ratingAverage != null
+                          ? Number(helper.ratingAverage).toFixed(1)
+                          : 'â€”'}
+                      </span>
+                    </div>
+                    <p className="hm-muted text-xs">{helper.ratingCount ?? 0} reviews</p>
+                  </div>
 
-              {/* Categories */}
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Service Categories
-                </p>
-                {helper.categories.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {helper.categories.map((cat, i) => (
-                      <span
-                        key={i}
-                        className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
-                      >
-                        {cat}
+                  <div className="hm-metric-card">
+                    <p className="hm-muted text-xs">Acceptance</p>
+                    <p className="mt-2 font-bold">
+                      {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : 'â€”'}
+                    </p>
+                    <p className="hm-muted text-xs">Job offers</p>
+                  </div>
+
+                  <div className="hm-metric-card">
+                    <p className="hm-muted text-xs">Bookings</p>
+                    <p className="mt-2 font-bold">{helper.totalBookings ?? 'â€”'}</p>
+                    <p className="hm-muted text-xs">Fulfilled</p>
+                  </div>
+
+                  <div className="hm-metric-card">
+                    <p className="hm-muted text-xs">Account</p>
+                    <p className="mt-2 font-bold">
+                      {isHelperDeactivated(helper) ? 'Inactive' : 'Active'}
+                    </p>
+                    <p className="hm-muted text-xs">Account standing</p>
+                  </div>
+                </div>
+              </section>
+
+              <section>
+                <h3 className="hm-section-heading">Service categories</h3>
+
+                {categories.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map((category, index) => (
+                      <span key={`${category}-${index}`} className="hm-category-chip">
+                        {category}
                       </span>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500">—</p>
+                  <p className="hm-muted text-sm">No service categories available.</p>
                 )}
-              </div>
+              </section>
 
-              {/* Bio */}
-              <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  About
-                </p>
-                <p className="text-sm text-slate-600">{helper.bio || '—'}</p>
-              </div>
+              <section>
+                <h3 className="hm-section-heading">About</h3>
+                <p className="hm-muted text-sm">{helper.bio || 'â€”'}</p>
+              </section>
             </div>
           )}
         </div>
 
-        {/* Footer Actions */}
-        {helper && (
-          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-4">
-            <div>
-              {!helper.isDeactivated && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose()
-                    onDeactivate(helper)
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-600 shadow-2xs hover:bg-rose-50"
-                >
-                  <UserX className="h-4 w-4" /> Deactivate
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose()
-                  onEdit(helper)
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
-                style={{ backgroundColor: 'var(--primary-color)' }}
-              >
-                <Edit3 className="h-4 w-4" /> Edit Profile
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
-// ─── Edit Modal (calls API 3: PATCH /api/v1/admin/helpers/{id}) ────────────────
-interface EditModalProps {
-  helper: AdminHelper
-  onClose: () => void
-  onSuccess: (updated: AdminHelper) => void
-}
-
-function EditModal({ helper, onClose, onSuccess }: EditModalProps) {
-  const [fullName, setFullName] = useState(helper.fullName)
-  const [photoObjectKey, setPhotoObjectKey] = useState(helper.photoObjectKey || '')
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-
-    const trimmedName = fullName.trim()
-    const trimmedPhoto = photoObjectKey.trim()
-
-    if (!trimmedName) {
-      setError('Full name is required.')
-      return
-    }
-
-    const payload: UpdateHelperPayload = {}
-    let hasChanges = false
-
-    if (trimmedName !== helper.fullName.trim()) {
-      payload.full_name = trimmedName
-      hasChanges = true
-    }
-
-    const originalPhoto = (helper.photoObjectKey || '').trim()
-    if (trimmedPhoto !== originalPhoto) {
-      payload.photo_object_key = trimmedPhoto
-      hasChanges = true
-    }
-
-    if (!hasChanges) {
-      setError('No changes were made to full name or photo key.')
-      return
-    }
-
-    setSubmitting(true)
-    try {
-      const updated = await updateHelper(helper.id, payload)
-      onSuccess(updated)
-    } catch (err) {
-      setError(getHelperErrorMessage(err))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 p-6">
-          <div className="flex items-center gap-3">
-            {/* <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Edit3 className="h-5 w-5" />
-            </div> */}
-
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--primary-color) 12%, transparent)',
-                color: 'var(--primary-color)',
-              }}
-            >
-              <Edit3 className="h-5 w-5" />
-            </div>
-
-            <div>
-              <h3 className="text-base font-semibold text-slate-900">Edit Helper Profile</h3>
-              <p className="text-xs text-slate-500">ID: {helper.id}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-          >
-            <X className="h-4 w-4" />
+        <div className="hm-modal-footer hm-view-footer">
+          <button type="button" onClick={onClose} className="hm-secondary-button">
+            Close
           </button>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6">
-          {error && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Full Name <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Enter helper full name"
-                // className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:bg-white focus:outline-none"
-                disabled={submitting}
-              />
-              <p className="mt-1 text-xs text-slate-400">Permitted field for admin moderation.</p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Photo Object Key
-              </label>
-              <input
-                type="text"
-                value={photoObjectKey}
-                onChange={(e) => setPhotoObjectKey(e.target.value)}
-                placeholder="e.g. helpers/avatars/hlp-001.jpg or image URL"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:bg-white focus:outline-none"
-              />
-              <p className="mt-1 text-xs text-slate-400">
-                Storage key or public URL for profile photo.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              style={{ backgroundColor: 'var(--primary-color)' }}
-            >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save Changes
-            </button>
-          </div>
-        </form>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 
-// ─── Deactivate Modal (calls API 4: DELETE /api/v1/admin/helpers/{id}) ────────
+/* -------------------------------------------------------------------------- */
+/* Deactivate modal                                                            */
+/* -------------------------------------------------------------------------- */
+
 interface DeactivateModalProps {
   helper: AdminHelper
   onClose: () => void
@@ -637,8 +429,11 @@ function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
   const [error, setError] = useState<string | null>(null)
 
   const handleDeactivate = async () => {
+    if (submitting) return
+
     setError(null)
     setSubmitting(true)
+
     try {
       await deactivateHelper(helper.id)
       onSuccess()
@@ -650,107 +445,154 @@ function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-start gap-3">
-          {/* <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
-            <UserX className="h-5 w-5" />
-          </div> */}
+    <ModalBackdrop>
+      <div
+        className="hm-modal max-w-md"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deactivate-helper-title"
+      >
+        <div className="hm-modal-content">
+          <div className="flex items-start gap-4">
+            <div className="hm-deactivate-icon">
+              <UserX className="h-5 w-5" />
+            </div>
 
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-            style={{
-              backgroundColor: 'color-mix(in srgb, var(--primary-color) 12%, transparent)',
-              color: 'var(--primary-color)',
-            }}
-          >
-            <UserX className="h-5 w-5" />
-          </div>
+            <div className="flex-1">
+              <h3 id="deactivate-helper-title" className="text-base font-bold">
+                Deactivate Helper Account
+              </h3>
 
-          <div className="flex-1">
-            <h3 className="text-base font-semibold text-slate-900">Deactivate Helper Account</h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Are you sure you want to deactivate{' '}
-              <span className="font-semibold text-slate-900">{helper.fullName}</span> (ID:{' '}
-              {helper.id})?
-            </p>
-            <p className="mt-2 text-xs text-slate-500">
-              This action will soft-deactivate the account, preventing future bookings while
-              preserving all historical bookings, ratings, and KYC records.
-            </p>
-          </div>
-        </div>
+              <p className="hm-muted mt-2 text-sm">
+                Are you sure you want to deactivate{' '}
+                <span className="font-semibold">{helper.fullName}</span> (ID: {helper.id})?
+              </p>
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-              <p className="text-xs font-medium text-rose-800">{error}</p>
+              <p className="hm-muted mt-2 text-xs leading-5">
+                This action will soft-deactivate the account, preventing future bookings while
+                preserving historical bookings, ratings, and KYC records.
+              </p>
             </div>
           </div>
-        )}
 
-        <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
+          {error && <div className="hm-error-banner mt-5">{error}</div>}
+        </div>
+
+        <div className="hm-modal-footer hm-deactivate-footer">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="hm-secondary-button"
           >
             Cancel
           </button>
+
           <button
             type="button"
             onClick={() => void handleDeactivate()}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            style={{ backgroundColor: 'var(--primary-color)' }}
+            className="hm-danger-solid-button"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            Deactivate
+            Deactivate Account
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
+/* -------------------------------------------------------------------------- */
+/* Sparkline                                                                   */
+/* -------------------------------------------------------------------------- */
+
+const HELPER_SPARKLINE_PATHS = [
+  'M2 35 C12 34 15 27 24 28 S38 34 47 23 S61 18 70 13 S84 20 94 12 S108 5 118 3',
+  'M2 34 C12 31 16 24 25 27 S38 30 48 19 S63 23 72 13 S85 16 96 9 S108 12 118 2',
+  'M2 36 C13 32 16 29 25 30 S39 20 48 24 S61 18 71 19 S84 7 94 11 S108 9 118 3',
+  'M2 35 C12 33 18 25 27 29 S40 22 49 24 S61 13 71 16 S84 19 94 9 S107 7 118 2',
+]
+
+function HelperSparkline({ index, color }: { index: number; color: string }) {
+  const linePath = HELPER_SPARKLINE_PATHS[index % HELPER_SPARKLINE_PATHS.length]
+
+  const gradientId = `helper-sparkline-${index}`
+
+  return (
+    <svg
+      className="hm-sparkline"
+      viewBox="0 0 120 42"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+          <stop offset="100%" stopColor={color} stopOpacity="0.015" />
+        </linearGradient>
+      </defs>
+
+      <path d={`${linePath} L118 42 L2 42 Z`} fill={`url(#${gradientId})`} />
+
+      <path
+        d={linePath}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <circle cx="118" cy="3" r="2.5" fill={color} />
+    </svg>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main page                                                                   */
+/* -------------------------------------------------------------------------- */
+
 export default function HelperManagement() {
   const [helpers, setHelpers] = useState<AdminHelper[]>([])
   const [helperMetrics, setHelperMetrics] = useState<HelperMetrics | null>(null)
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
-  // Filters & Search
   const [search, setSearch] = useState('')
+
   const [statusFilter, setStatusFilter] = useState<HelperStatusFilter>('ALL')
+
   const [sortBy, setSortBy] = useState<'name' | 'rating'>('name')
 
-  // Modals state
   const [detailHelperId, setDetailHelperId] = useState<string | null>(null)
   const [detailHelperInitial, setDetailHelperInitial] = useState<AdminHelper | undefined>()
-  const [editTarget, setEditTarget] = useState<AdminHelper | null>(null)
+
   const [deactivateTarget, setDeactivateTarget] = useState<AdminHelper | null>(null)
 
   const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
-    setHelperMetrics(null)
+
     try {
       const [directory, dashboard] = await Promise.allSettled([fetchHelpers(), getAdminDashboard()])
+
       const errors: string[] = []
+
       if (directory.status === 'fulfilled') {
         setHelpers(directory.value)
       } else {
         errors.push(getHelperErrorMessage(directory.reason))
       }
+
       if (dashboard.status === 'fulfilled') {
         setHelperMetrics(dashboard.value.helpers)
       } else {
+        setHelperMetrics(null)
         errors.push(`Helper counts are unavailable. ${getHelperErrorMessage(dashboard.reason)}`)
       }
-      if (errors.length) setError(errors.join(' '))
+
+      if (errors.length > 0) setError(errors.join(' '))
     } catch (err) {
       setError(getHelperErrorMessage(err))
     } finally {
@@ -762,228 +604,127 @@ export default function HelperManagement() {
     void loadData()
   }, [loadData])
 
-  // Stats calculation
-  // const stats = useMemo(() => {
-  //   const { total, approved, deactivated } = mapHelperSummary(helperMetrics)
+  /* Statistics */
 
-  //   const rated = helpers.filter((h) => h.ratingAverage > 0 || h.ratingCount > 0)
-  //   const avgRating =
-  //     rated.length > 0 ? rated.reduce((sum, h) => sum + h.ratingAverage, 0) / rated.length : 0
-
-  //   return { total, approved, deactivated, avgRating }
-  // }, [helpers, helperMetrics])
-
-  useEffect(() => {
-    console.log('HELPER DIRECTORY:', helpers)
-    console.log('DASHBOARD METRICS:', helperMetrics)
-    console.log('MAPPED DASHBOARD:', mapHelperSummary(helperMetrics))
-  }, [helpers, helperMetrics])
-
-  // Stats calculation
   const stats = useMemo(() => {
-    // Total registered helpers
-    const total = helpers.length
+    const dashboardStats = mapHelperSummary(helperMetrics)
+    const total = helpers.length || dashboardStats.total
 
-    // Active and approved helpers
-    const approved = helpers.filter((helper) => {
-      return (
-        isActiveApprovedHelper(helper) &&
-        !helper.isDeactivated &&
-        helper.accountStatus !== 'DEACTIVATED'
-      )
-    }).length
+    const approvedFromDirectory = helpers.filter(
+      (helper) => isActiveApprovedHelper(helper) && !isHelperDeactivated(helper),
+    ).length
 
-    // Deactivated helpers
-    const deactivated = helpers.filter((helper) => {
-      return helper.isDeactivated === true || helper.accountStatus?.toUpperCase() === 'DEACTIVATED'
-    }).length
+    const deactivatedFromDirectory = helpers.filter(isHelperDeactivated).length
 
-    // Average rating
-    const rated = helpers.filter((helper) => helper.ratingAverage > 0 || helper.ratingCount > 0)
+    const approved = helpers.length ? approvedFromDirectory : dashboardStats.approved
+
+    const deactivated = helpers.length ? deactivatedFromDirectory : dashboardStats.deactivated
+
+    const rated = helpers.filter(
+      (helper) => Number(helper.ratingAverage || 0) > 0 || Number(helper.ratingCount || 0) > 0,
+    )
 
     const avgRating =
       rated.length > 0
-        ? rated.reduce((sum, helper) => sum + helper.ratingAverage, 0) / rated.length
+        ? rated.reduce((sum, helper) => sum + Number(helper.ratingAverage || 0), 0) / rated.length
         : 0
 
-    return {
-      total,
-      approved,
-      deactivated,
-      avgRating,
-    }
-  }, [helpers])
+    return { total, approved, deactivated, avgRating }
+  }, [helpers, helperMetrics])
 
-  // // Stats calculation
-  // const stats = useMemo(() => {
-  //   // Calculate counts directly from helper directory
-  //   const totalFromHelpers = helpers.length
+  /* Search, filter and sorting */
 
-  //   const approvedFromHelpers = helpers.filter(
-  //     (helper) => isActiveApprovedHelper(helper)
-  //   ).length
-
-  //   const deactivatedFromHelpers = helpers.filter(
-  //     (helper) =>
-  //       helper.isDeactivated ||
-  //       helper.accountStatus === 'DEACTIVATED'
-  //   ).length
-
-  //   // Use dashboard metrics when available.
-  //   // Otherwise, calculate counts from the helper directory.
-  //   const dashboardStats = mapHelperSummary(helperMetrics)
-
-  //   const total = helperMetrics
-  //     ? dashboardStats.total
-  //     : totalFromHelpers
-
-  //   const approved = helperMetrics
-  //     ? dashboardStats.approved
-  //     : approvedFromHelpers
-
-  //   const deactivated = helperMetrics
-  //     ? dashboardStats.deactivated
-  //     : deactivatedFromHelpers
-
-  //   const rated = helpers.filter(
-  //     (helper) => helper.ratingAverage > 0 || helper.ratingCount > 0
-  //   )
-
-  //   const avgRating =
-  //     rated.length > 0
-  //       ? rated.reduce((sum, helper) => sum + helper.ratingAverage, 0) /
-  //         rated.length
-  //       : 0
-
-  //   return {
-  //     total,
-  //     approved,
-  //     deactivated,
-  //     avgRating,
-  //   }
-  // }, [helpers, helperMetrics])
-
-  // Filtered & Sorted
   const filtered = useMemo(() => {
     let list = [...helpers]
 
     if (search.trim()) {
-      const q = search.toLowerCase().trim()
-      list = list.filter((h) => {
-        const nameMatch = h.fullName.toLowerCase().includes(q)
-        const idMatch = h.id.toLowerCase().includes(q)
-        const phoneMatch = h.phone ? h.phone.includes(q) : false
-        const emailMatch = h.email ? h.email.toLowerCase().includes(q) : false
+      const query = search.toLowerCase().trim()
+
+      list = list.filter((helper) => {
+        const nameMatch = (helper.fullName || '').toLowerCase().includes(query)
+
+        const idMatch = (helper.id || '').toLowerCase().includes(query)
+
+        const phoneMatch = helper.phone ? helper.phone.includes(query) : false
+
+        const emailMatch = helper.email ? helper.email.toLowerCase().includes(query) : false
+
         return nameMatch || idMatch || phoneMatch || emailMatch
       })
     }
 
-    //     if (statusFilter !== 'ALL') {
-    //       if (statusFilter === 'DEACTIVATED') {
-    //         list = list.filter((h) => h.isDeactivated || h.accountStatus === 'DEACTIVATED')
-    //       } else if (statusFilter === 'APPROVED') {
-    //         list = list.filter(isActiveApprovedHelper)
-    //       // } else {
-    //       //   list = list.filter((h) => h.approvalStatus === statusFilter && !h.isDeactivated)
-    //       // }
-
-    // } else if (statusFilter === 'PENDING') {
-    //   list = list.filter(
-    //     (helper) =>
-    //       helper.approvalStatus?.toUpperCase() === 'PENDING_APPROVAL' &&
-    //       !helper.isDeactivated &&
-    //       helper.accountStatus?.toUpperCase() !== 'DEACTIVATED',
-    //   )
-    // } else {
-    //   list = list.filter(
-    //     (helper) =>
-    //       helper.approvalStatus?.toUpperCase() === statusFilter &&
-    //       !helper.isDeactivated,
-    //   )
-    // }
-
-    //     }
-
     if (statusFilter !== 'ALL') {
       if (statusFilter === 'DEACTIVATED') {
-        list = list.filter(
-          (helper) => helper.isDeactivated || helper.accountStatus?.toUpperCase() === 'DEACTIVATED',
-        )
+        list = list.filter(isHelperDeactivated)
       } else if (statusFilter === 'APPROVED') {
-        list = list.filter(isActiveApprovedHelper)
+        list = list.filter(
+          (helper) => isActiveApprovedHelper(helper) && !isHelperDeactivated(helper),
+        )
       } else if (statusFilter === 'PENDING') {
         list = list.filter(
           (helper) =>
-            helper.approvalStatus?.toUpperCase() === 'PENDING_APPROVAL' &&
-            !helper.isDeactivated &&
-            helper.accountStatus?.toUpperCase() !== 'DEACTIVATED',
+            ['PENDING', 'PENDING_APPROVAL'].includes(helper.approvalStatus?.toUpperCase() || '') &&
+            !isHelperDeactivated(helper),
         )
       } else {
         list = list.filter(
           (helper) =>
-            helper.approvalStatus?.toUpperCase() === statusFilter && !helper.isDeactivated,
+            helper.approvalStatus?.toUpperCase() === statusFilter && !isHelperDeactivated(helper),
         )
       }
     }
 
     list.sort((a, b) => {
       if (sortBy === 'rating') {
-        return b.ratingAverage - a.ratingAverage
+        return Number(b.ratingAverage || 0) - Number(a.ratingAverage || 0)
       }
-      return a.fullName.localeCompare(b.fullName)
+
+      return (a.fullName || '').localeCompare(b.fullName || '')
     })
 
     return list
   }, [helpers, search, statusFilter, sortBy])
 
-  // Status Tab Counts
-  //       const statusCounts = useMemo(() => {
-  //   return {
-  //     ALL: stats.total,
-  //     APPROVED: stats.approved,
-  //     PENDING: helpers.filter((h) => h.approvalStatus === 'PENDING' && !h.isDeactivated).length,
-  //     DEACTIVATED: stats.deactivated,
-  //   }
-  // }, [helpers, stats.total, stats.approved, stats.deactivated])
+  /* Status counts */
 
-  // const statusCounts = useMemo(() => {
-  //   return {
-  //     ALL: stats.total,
-  //     APPROVED: stats.approved,
-  //     PENDING: helpers.filter(
-  //       (helper) =>
-  //         helper.approvalStatus?.toUpperCase() === 'PENDING' &&
-  //         !helper.isDeactivated &&
-  //         helper.accountStatus !== 'DEACTIVATED',
-  //     ).length,
-  //     DEACTIVATED: stats.deactivated,
-  //   }
-  // }, [helpers, stats])
-
-  const statusCounts = useMemo(() => {
-    return {
+  const statusCounts = useMemo(
+    () => ({
       ALL: stats.total,
-      APPROVED: stats.approved,
+
+      APPROVED: helpers.filter(
+        (helper) => isActiveApprovedHelper(helper) && !isHelperDeactivated(helper),
+      ).length,
+
       PENDING: helpers.filter(
         (helper) =>
-          helper.approvalStatus?.toUpperCase() === 'PENDING_APPROVAL' &&
-          !helper.isDeactivated &&
-          helper.accountStatus?.toUpperCase() !== 'DEACTIVATED',
+          ['PENDING', 'PENDING_APPROVAL'].includes(helper.approvalStatus?.toUpperCase() || '') &&
+          !isHelperDeactivated(helper),
       ).length,
+
       DEACTIVATED: stats.deactivated,
-    }
-  }, [helpers, stats])
+    }),
+    [helpers, stats],
+  )
+
+  /* Actions */
 
   const openDetail = (helper: AdminHelper) => {
+    setDeactivateTarget(null)
     setDetailHelperInitial(helper)
     setDetailHelperId(helper.id)
   }
 
-  const handleEditSuccess = (updated: AdminHelper) => {
-    setHelpers((prev) => prev.map((h) => (h.id === updated.id ? updated : h)))
-    setEditTarget(null)
-    // Also refresh to stay synchronized with backend audit
-    void loadData()
+  const closeDetail = () => {
+    setDetailHelperId(null)
+    setDetailHelperInitial(undefined)
+  }
+
+  const openDeactivate = (helper: AdminHelper) => {
+    if (isHelperDeactivated(helper)) return
+
+    setDetailHelperId(null)
+    setDetailHelperInitial(undefined)
+    setDeactivateTarget(helper)
   }
 
   const handleDeactivateSuccess = () => {
@@ -991,749 +732,1275 @@ export default function HelperManagement() {
     void loadData()
   }
 
+  const tabs = [
+    { key: 'ALL', label: 'All' },
+    { key: 'APPROVED', label: 'Approved' },
+    { key: 'PENDING', label: 'Pending' },
+    { key: 'DEACTIVATED', label: 'Deactivated' },
+  ] as const
+
   return (
-    <div className="helper-management-page space-y-6">
-      {/* <style>{`
-        .helper-management-page,
-        .helper-management-page * {
-          scrollbar-width: none !important;
-          -ms-overflow-style: none !important;
-        }
-
-        .helper-management-page::-webkit-scrollbar,
-        .helper-management-page *::-webkit-scrollbar {
-          display: none !important;
-          width: 0 !important;
-          height: 0 !important;
-        }
-      `}</style> */}
-
+    <div className="helper-management-page">
       <style>{`
-  /* Hide scrollbars */
-  .helper-management-page,
-  .helper-management-page * {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
+        :root {
+          --hm-primary: #2563EB;
+          --hm-primary-hover: #1D4ED8;
+          --hm-primary-button-text: #FFFFFF;
+          --hm-primary-soft: #EFF6FF;
+          --hm-focus-ring: rgba(37,99,235,.18);
+          --hm-accent: #F59E0B;
+          --hm-surface: #FFFFFF;
+          --hm-surface-soft: #F8FAFC;
+          --hm-text: #172033;
+          --hm-muted: #64748B;
+          --hm-border: #E2E8F0;
+        }
 
-  .helper-management-page::-webkit-scrollbar,
-  .helper-management-page *::-webkit-scrollbar {
-    display: none !important;
-  }
+        .dark {
+          --hm-primary: #60A5FA;
+          --hm-primary-hover: #3B82F6;
+          --hm-primary-button-text: #0B1729;
+          --hm-primary-soft: #172C4B;
+          --hm-focus-ring: rgba(96,165,250,.2);
+          --hm-accent: #FBBF24;
+          --hm-surface: #172334;
+          --hm-surface-soft: #1E2D40;
+          --hm-text: #F1F5F9;
+          --hm-muted: #A3B2C5;
+          --hm-border: #34445A;
+        }
 
-  /* Smooth theme transition */
-  .helper-management-page,
-  .helper-management-page * {
-    transition: background-color 0.2s ease,
-                border-color 0.2s ease,
-                color 0.2s ease;
-  }
+        /* Main page spacing:
+           Keeps the content away from the fixed sidebar and viewport edge.
+           Does not create or modify the dashboard navbar. */
+        .helper-management-page {
+          position: relative;
+          display: block;
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          min-height: 100%;
+          box-sizing: border-box;
+          padding: 18px 24px 32px;
+          overflow: visible;
+          color: var(--hm-text);
+        }
 
-  /* DARK MODE */
-  .dark .helper-management-page {
-    color: #e2e8f0;
-    color-scheme: dark;
-  }
+        .helper-management-page *,
+        .helper-management-page *::before,
+        .helper-management-page *::after {
+          box-sizing: border-box;
+        }
 
-  /* Main headings and text */
-  .dark .helper-management-page .text-slate-900 {
-    color: #f8fafc !important;
-  }
+        .helper-management-page > * {
+          min-width: 0;
+        }
 
-  .dark .helper-management-page .text-slate-800 {
-    color: #e2e8f0 !important;
-  }
+        .hm-muted { color: var(--hm-muted); }
 
-  .dark .helper-management-page .text-slate-700,
-  .dark .helper-management-page .text-slate-600 {
-    color: #cbd5e1 !important;
-  }
+        /* Header */
 
-  .dark .helper-management-page .text-slate-500,
-  .dark .helper-management-page .text-slate-400 {
-    color: #94a3b8 !important;
-  }
+        .hm-page-header {
+          display: flex;
+          width: 100%;
+          min-width: 0;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-bottom: 24px;
+        }
 
-  /* Cards and main containers */
-  .dark .helper-management-page .bg-white {
-    background-color: #1e293b !important;
-  }
+        .hm-page-heading {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          gap: 16px;
+        }
 
-  .dark .helper-management-page .bg-slate-50 {
-    background-color: #0f172a !important;
-  }
+        .hm-page-icon {
+          display: inline-flex;
+          width: 54px;
+          height: 54px;
+          min-width: 54px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #DBEAFE;
+          border-radius: 16px;
+          background: #EFF6FF;
+          color: #2563EB;
+          box-shadow: 0 5px 14px rgba(37,99,235,.10);
+        }
 
-  .dark .helper-management-page .bg-slate-100 {
-    background-color: #334155 !important;
-  }
+        .dark .hm-page-icon {
+          border-color: #29466F;
+          background: #172C4B;
+          color: #60A5FA;
+        }
 
-  /* Borders */
-  .dark .helper-management-page .border-slate-100,
-  .dark .helper-management-page .border-slate-200 {
-    border-color: #334155 !important;
-  }
+        .hm-page-icon svg {
+          width: 26px;
+          height: 26px;
+        }
 
-  .dark .helper-management-page .divide-slate-100 > :not(:last-child) {
-    border-color: #334155 !important;
-  }
+        .hm-page-heading-text {
+          min-width: 0;
+        }
 
-  /* Search input and dropdown */
-  .dark .helper-management-page input,
-  .dark .helper-management-page select {
-    background-color: #0f172a !important;
-    color: #f1f5f9 !important;
-    border-color: #475569 !important;
-  }
+        .hm-page-heading-text h1 {
+          margin: 0;
+          color: var(--hm-text);
+          font-size: 25px;
+          line-height: 1.25;
+          font-weight: 800;
+          letter-spacing: -.035em;
+        }
 
-  .dark .helper-management-page input::placeholder {
-    color: #94a3b8 !important;
-  }
+        .hm-page-heading-text p {
+          margin: 6px 0 0;
+          color: var(--hm-muted);
+          font-size: 13px;
+          line-height: 1.5;
+        }
 
-  .dark .helper-management-page select option {
-    background-color: #1e293b;
-    color: #f1f5f9;
-  }
+        /* Cards */
 
+        .hm-panel,
+        .hm-stat-card {
+          min-width: 0;
+          border: 1px solid var(--hm-border);
+          border-radius: 16px;
+          background: var(--hm-surface);
+          color: var(--hm-text);
+          box-shadow: 0 5px 20px rgba(15,23,42,.035);
+        }
 
-  // /* Table header */
-  // .dark .helper-management-page thead tr {
-  //   background-color: #0f172a !important;
-  //   border-color: #334155 !important;
-  // }
+        .hm-panel {
+          transition: border-color .2s ease, box-shadow .2s ease;
+        }
 
-/* Table header - use configured primary colour in dark mode */
-.dark .helper-management-page thead tr {
-  background-color: var(--primary-color) !important;
-  border-color: var(--primary-color) !important;
-}
+        .hm-panel:hover {
+          border-color: color-mix(in srgb, var(--hm-primary) 24%, var(--hm-border));
+          box-shadow: 0 9px 24px rgba(15,23,42,.065);
+        }
 
-  /* Table rows */
-  .dark .helper-management-page tbody tr {
-    border-color: #334155 !important;
-  }
+        .dark .hm-panel,
+        .dark .hm-stat-card {
+          box-shadow: 0 3px 14px rgba(0,0,0,.12);
+        }
 
-  .dark .helper-management-page tbody tr:hover {
-    background-color: #334155 !important;
-  }
+        .hm-stat-card {
+          position: relative;
+          min-height: 132px;
+          overflow: hidden;
+          padding: 18px;
+          transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
 
-  /* Table footer */
-  .dark .helper-management-page .border-t {
-    border-color: #334155 !important;
-  }
+        .hm-stat-card:hover {
+          transform: translateY(-3px);
+          border-color: color-mix(in srgb, var(--hm-primary) 34%, var(--hm-border));
+          box-shadow: 0 12px 28px rgba(15,23,42,.075);
+        }
 
-  /* Blue badges and icons */
-  .dark .helper-management-page .bg-blue-50 {
-    background-color: #172554 !important;
-  }
+        .hm-stat-icon {
+          display: flex;
+          width: 40px;
+          height: 40px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          background: var(--hm-primary-soft);
+          color: var(--hm-primary);
+        }
 
-  .dark .helper-management-page .bg-blue-100 {
-    background-color: #1e3a8a !important;
-  }
+        .hm-stat-value {
+          margin-top: 12px;
+          color: var(--hm-text);
+          font-size: 28px;
+          line-height: 1.1;
+          font-weight: 750;
+          letter-spacing: -.04em;
+        }
 
-  .dark .helper-management-page .text-blue-700 {
-    color: #93c5fd !important;
-  }
+        .hm-stat-label {
+          color: var(--hm-muted);
+          font-size: 12px;
+          font-weight: 600;
+        }
 
-  /* Green badges */
-  .dark .helper-management-page .bg-emerald-50 {
-    background-color: #064e3b !important;
-  }
+        .hm-stat-caption {
+          margin-top: 4px;
+          color: var(--hm-muted);
+          font-size: 11px;
+        }
 
-  .dark .helper-management-page .text-emerald-700 {
-    color: #6ee7b7 !important;
-  }
+        .hm-sparkline-wrap {
+          width: 46%;
+          min-width: 60px;
+          max-width: 136px;
+          height: 42px;
+          overflow: hidden;
+        }
 
-  /* Yellow badges */
-  .dark .helper-management-page .bg-amber-50 {
-    background-color: #78350f !important;
-  }
+        .hm-sparkline {
+          display: block;
+          width: 100%;
+          height: 100%;
+        }
 
-  .dark .helper-management-page .text-amber-700 {
-    color: #fde68a !important;
-  }
+        .hm-star-icon {
+          fill: var(--hm-accent);
+          color: var(--hm-accent);
+        }
 
-  /* Red badges */
-  .dark .helper-management-page .bg-rose-50 {
-    background-color: #4c0519 !important;
-  }
+        .hm-chip-green { background: #E8F7EF; color: #168653; }
+        .hm-chip-amber { background: #FFF5DD; color: #A66F0B; }
+        .hm-chip-red { background: #FDECEC; color: #D64545; }
 
-  .dark .helper-management-page .text-rose-700,
-  .dark .helper-management-page .text-rose-800 {
-    color: #fda4af !important;
-  }
+        .dark .hm-chip-green { background: #17392D; color: #68D6A0; }
+        .dark .hm-chip-amber { background: #3B3020; color: #F2C46D; }
+        .dark .hm-chip-red { background: #432323; color: #FF8585; }
 
-  /* Modal backgrounds */
-  .dark .helper-management-page .fixed.inset-0 .bg-white {
-    background-color: #1e293b !important;
-  }
+        /* Search and sorting */
 
-  .dark .helper-management-page .fixed.inset-0 .bg-slate-50 {
-    background-color: #0f172a !important;
-  }
+        .hm-filter-input,
+        .hm-filter-select {
+          width: 100%;
+          min-height: 44px;
+          border: 1px solid var(--hm-border);
+          border-radius: 11px;
+          background: var(--hm-surface);
+          color: var(--hm-text);
+          font-size: 13px;
+          outline: none;
+          transition: border-color .2s ease, box-shadow .2s ease;
+        }
 
-  /* Modal text */
-  .dark .helper-management-page .fixed.inset-0 .text-slate-900 {
-    color: #f8fafc !important;
-  }
+        .hm-filter-input {
+          padding: 10px 40px;
+        }
 
-  .dark .helper-management-page .fixed.inset-0 .text-slate-700,
-  .dark .helper-management-page .fixed.inset-0 .text-slate-600 {
-    color: #cbd5e1 !important;
-  }
+        .hm-filter-select {
+          appearance: none;
+          min-width: 210px;
+          padding: 10px 38px 10px 13px;
+          cursor: pointer;
+        }
 
-  /* Modal input fields */
-  .dark .helper-management-page .fixed.inset-0 input {
-    background-color: #0f172a !important;
-    color: #f1f5f9 !important;
-    border-color: #475569 !important;
-  }
+        .hm-filter-input::placeholder {
+          color: var(--hm-muted);
+          opacity: .85;
+        }
 
-  /* Hover backgrounds */
-  .dark .helper-management-page .hover\\:bg-slate-50:hover,
-  .dark .helper-management-page .hover\\:bg-slate-100:hover {
-    background-color: #334155 !important;
-  }
+        .hm-filter-select option {
+          background: var(--hm-surface);
+          color: var(--hm-text);
+        }
 
-  .dark .helper-management-page .hover\\:bg-blue-50:hover {
-    background-color: #1e3a8a !important;
-  }
+        .hm-filter-input:hover,
+        .hm-filter-select:hover {
+          border-color: var(--hm-primary);
+        }
 
-  .dark .helper-management-page .hover\\:bg-rose-50:hover {
-    background-color: #4c0519 !important;
-  }
+        .hm-filter-input:focus,
+        .hm-filter-select:focus,
+        .hm-form-input:focus {
+          border-color: var(--hm-primary);
+          box-shadow: 0 0 0 3px var(--hm-focus-ring);
+        }
 
+        /* Buttons */
 
-  /* Keep deactivate buttons red */
-  .dark .helper-management-page .bg-rose-600 {
-    background-color: #e11d48 !important;
-    color: white !important;
-  }
+        .hm-primary-button,
+        .hm-secondary-button,
+        .hm-danger-button,
+        .hm-danger-solid-button,
+        .hm-refresh-button {
+          display: inline-flex;
+          min-height: 38px;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          border-radius: 11px;
+          padding: 9px 14px;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          pointer-events: auto;
+          transition: background .18s ease, transform .18s ease, filter .18s ease;
+        }
 
-  .dark .helper-management-page .hover\\:bg-rose-700:hover {
-    background-color: #be123c !important;
-  }
-/* Dynamic primary colour in both themes */
-.helper-management-page input:focus,
-.helper-management-page select:focus,
-.helper-management-page textarea:focus {
-  border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
-  outline: none !important;
-}
+        .hm-primary-button,
+        .hm-refresh-button {
+          border: 1px solid var(--hm-primary);
+          background: var(--hm-primary);
+          color: var(--hm-primary-button-text);
+        }
 
-/* Stronger primary colour focus in dark mode */
-.dark .helper-management-page input:focus,
-.dark .helper-management-page select:focus,
-.dark .helper-management-page textarea:focus {
-  border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--primary-color) %, transparent) !important;
-  outline: none !important;
-}
+        .hm-refresh-button {
+          min-width: 112px;
+          min-height: 42px;
+          flex: 0 0 auto;
+          gap: 9px;
+          padding: 10px 18px;
+          border-radius: 12px;
+          font-size: 13px;
+          font-weight: 750;
+          white-space: nowrap;
+          box-shadow: 0 3px 8px rgba(37,99,235,.16);
+        }
 
-/* Primary colour for dark-mode table header */
-.dark .helper-management-page thead tr {
-  background-color: var(--primary-color) !important;
-}
+        .hm-primary-button:hover:not(:disabled),
+        .hm-refresh-button:hover:not(:disabled) {
+          background: var(--hm-primary-hover);
+          border-color: var(--hm-primary-hover);
+          filter: brightness(1.04);
+          transform: translateY(-1px);
+        }
 
-/* Dynamic primary buttons */
-.helper-management-page .btn-primary {
-  background-color: var(--primary-color) !important;
-  color: #fff !important;
-}
+        .hm-secondary-button {
+          border: 1px solid var(--hm-border);
+          background: var(--hm-surface);
+          color: var(--hm-text);
+        }
 
-/* Primary colour hover */
-.helper-management-page .helper-action-button:hover {
-  background-color: var(--primary-color-soft) !important;
-  color: var(--primary-color) !important;
-}
+        .hm-secondary-button:hover:not(:disabled) {
+          border-color: var(--hm-primary);
+          background: var(--hm-primary-soft);
+          color: var(--hm-primary);
+        }
 
-`}</style>
+        .hm-danger-button {
+          border: 1px solid #FECDD3;
+          background: transparent;
+          color: #E11D48;
+        }
 
-      {/* ── Header ── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
-          {/* <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
-            <Users className="h-6 w-6 text-blue-600" />
-          </div> */}
+        .hm-danger-button:hover:not(:disabled) {
+          background: #FFF1F2;
+        }
 
-          <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: 'var(--primary-color)' }}
-          >
-            <Users className="h-6 w-6 text-white" />
+        .dark .hm-danger-button:hover:not(:disabled) {
+          background: #432323;
+        }
+
+        .hm-danger-solid-button {
+          border: 1px solid #E11D48;
+          background: #E11D48;
+          color: #FFFFFF;
+        }
+
+        .hm-danger-solid-button:hover:not(:disabled) {
+          background: #BE123C;
+        }
+
+        .hm-icon-button {
+          display: inline-flex;
+          width: 36px;
+          height: 36px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 10px;
+          color: var(--hm-muted);
+          cursor: pointer;
+          pointer-events: auto;
+        }
+
+        .hm-icon-button:hover {
+          background: var(--hm-primary-soft);
+          color: var(--hm-primary);
+        }
+
+        .hm-deactivate-icon {
+          display: flex;
+          width: 42px;
+          height: 42px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 13px;
+          background: #FDECEC;
+          color: #D64545;
+        }
+
+        .dark .hm-deactivate-icon {
+          background: #432323;
+          color: #FF8585;
+        }
+
+        /* Status */
+
+        .hm-status {
+          display: inline-flex;
+          width: fit-content;
+          align-items: center;
+          border: 1px solid transparent;
+          border-radius: 999px;
+          padding: 4px 9px;
+          font-size: 10px;
+          font-weight: 750;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+
+        .hm-status-approved {
+          border-color: #A7F3D0;
+          background: #ECFDF5;
+          color: #047857;
+        }
+
+        .hm-status-pending {
+          border-color: #FDE68A;
+          background: #FFFBEB;
+          color: #B45309;
+        }
+
+        .hm-status-rejected {
+          border-color: #FECDD3;
+          background: #FFF1F2;
+          color: #BE123C;
+        }
+
+        .hm-status-neutral {
+          border-color: var(--hm-border);
+          background: var(--hm-surface-soft);
+          color: var(--hm-muted);
+        }
+
+        .dark .hm-status-approved {
+          border-color: #236B4B;
+          background: #17392D;
+          color: #68D6A0;
+        }
+
+        .dark .hm-status-pending {
+          border-color: #80602A;
+          background: #3B3020;
+          color: #F2C46D;
+        }
+
+        .dark .hm-status-rejected {
+          border-color: #883A48;
+          background: #432323;
+          color: #FF8585;
+        }
+
+        /* Categories and errors */
+
+        .hm-category-chip {
+          display: inline-flex;
+          align-items: center;
+          border: 1px solid color-mix(in srgb, var(--hm-primary) 24%, transparent);
+          border-radius: 999px;
+          padding: 4px 10px;
+          background: var(--hm-primary-soft);
+          color: var(--hm-primary);
+          font-size: 11px;
+          font-weight: 650;
+        }
+
+        .hm-error-banner {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          border: 1px solid #FECDD3;
+          border-radius: 12px;
+          padding: 12px;
+          background: #FFF1F2;
+          color: #BE123C;
+          font-size: 12px;
+        }
+
+        .dark .hm-error-banner {
+          border-color: #881337;
+          background: rgba(136,19,55,.22);
+          color: #FDA4AF;
+        }
+
+        /* Modal and modal scrolling */
+
+        .hm-modal-backdrop {
+          position: fixed;
+          z-index: 999999;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow-x: hidden;
+          overflow-y: auto;
+          padding: 16px;
+          background: rgba(12,10,25,.68);
+          backdrop-filter: blur(8px);
+          overscroll-behavior: contain;
+        }
+
+        .hm-modal {
+          display: flex;
+          width: 100%;
+          max-width: 560px;
+          max-height: calc(100dvh - 32px);
+          min-height: 0;
+          flex: 0 1 auto;
+          flex-direction: column;
+          margin: auto;
+          overflow: hidden;
+          border: 1px solid var(--hm-border);
+          border-radius: 20px;
+          background: var(--hm-surface);
+          color: var(--hm-text);
+          box-shadow: 0 24px 70px rgba(0,0,0,.3);
+        }
+
+        .hm-detail-modal {
+          max-width: 680px;
+        }
+
+        .hm-modal-header {
+          display: flex;
+          flex-shrink: 0;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 20px 24px;
+          border-bottom: 1px solid var(--hm-border);
+          background: var(--hm-surface);
+        }
+
+        .hm-modal-content {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-x: hidden;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          padding: 24px;
+          background: var(--hm-surface);
+          color: var(--hm-text);
+        }
+
+        .hm-modal-footer {
+          display: flex;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 12px;
+          padding: 16px 24px;
+          border-top: 1px solid var(--hm-border);
+          background: var(--hm-surface-soft);
+        }
+
+        .hm-view-footer,
+        .hm-deactivate-footer {
+          justify-content: flex-end;
+        }
+
+        .hm-section-heading {
+          margin-bottom: 12px;
+          color: var(--hm-muted);
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: .1em;
+          text-transform: uppercase;
+        }
+
+        .hm-detail-item {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          gap: 10px;
+          color: var(--hm-text);
+          font-size: 13px;
+        }
+
+        .hm-detail-item svg {
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
+          color: var(--hm-primary);
+        }
+
+        .hm-photo-key,
+        .hm-metric-card {
+          padding: 14px;
+          border: 1px solid var(--hm-border);
+          border-radius: 13px;
+          background: var(--hm-surface-soft);
+          color: var(--hm-text);
+        }
+
+        /* Table */
+
+        .hm-table-wrap {
+          position: relative;
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
+          overflow-y: hidden;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-x: contain;
+        }
+
+        .hm-table {
+          width: 100%;
+          min-width: 900px;
+          border-collapse: separate;
+          border-spacing: 0;
+          color: var(--hm-text);
+        }
+
+        .hm-table thead {
+          background: var(--hm-surface-soft);
+        }
+
+        .hm-table th {
+          padding: 13px 18px;
+          border-bottom: 1px solid var(--hm-border);
+          background: var(--hm-surface-soft);
+          color: var(--hm-muted);
+          text-align: left;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+
+        .hm-table td {
+          padding: 15px 18px;
+          border-bottom: 1px solid var(--hm-border);
+          vertical-align: middle;
+        }
+
+        .hm-table tbody tr {
+          background: var(--hm-surface);
+          transition: background .18s ease;
+        }
+
+        .hm-table tbody tr:hover {
+          background: color-mix(in srgb, var(--hm-primary) 5%, var(--hm-surface));
+        }
+
+        .hm-table tbody tr:last-child td {
+          border-bottom: 0;
+        }
+
+        .hm-table tbody tr:focus-visible {
+          outline: 2px solid var(--hm-primary);
+          outline-offset: -2px;
+        }
+
+        /* Filter tabs */
+
+        .hm-tab {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          border-radius: 10px;
+          padding: 8px 12px;
+          color: var(--hm-muted);
+          font-size: 12px;
+          font-weight: 700;
+          transition: background .18s ease, color .18s ease;
+          cursor: pointer;
+        }
+
+        .hm-tab:hover {
+          background: var(--hm-primary-soft);
+          color: var(--hm-primary);
+        }
+
+        .hm-tab-active,
+        .hm-tab-active:hover {
+          background: var(--hm-primary);
+          color: #FFFFFF;
+        }
+
+        .hm-tab-count {
+          border-radius: 999px;
+          padding: 2px 7px;
+          background: var(--hm-surface-soft);
+          color: var(--hm-muted);
+          font-size: 10px;
+          font-weight: 800;
+        }
+
+        .hm-tab-active .hm-tab-count {
+          background: rgba(255,255,255,.22);
+          color: inherit;
+        }
+
+        /* Row actions */
+
+        .hm-action-cell {
+          position: relative;
+          z-index: 2;
+          pointer-events: auto;
+        }
+
+        .hm-action-group {
+          position: relative;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 7px;
+          pointer-events: auto;
+        }
+
+        .hm-action-button {
+          position: relative;
+          z-index: 4;
+          display: inline-flex;
+          width: 36px;
+          height: 36px;
+          flex: 0 0 36px;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid transparent;
+          border-radius: 9px;
+          background: transparent;
+          color: var(--hm-primary);
+          cursor: pointer;
+          pointer-events: auto;
+          touch-action: manipulation;
+          transition: background .18s ease, color .18s ease;
+        }
+
+        .hm-action-button:hover {
+          border-color: color-mix(in srgb, var(--hm-primary) 20%, transparent);
+          background: var(--hm-primary-soft);
+        }
+
+        .hm-action-danger {
+          color: #E11D48;
+        }
+
+        .hm-action-danger:hover {
+          background: rgba(225,29,72,.12);
+        }
+
+        .helper-management-page button:focus-visible,
+        .hm-modal-backdrop button:focus-visible {
+          outline: 2px solid var(--hm-primary);
+          outline-offset: 2px;
+        }
+
+        .helper-management-page button:disabled,
+        .hm-modal-backdrop button:disabled {
+          cursor: not-allowed;
+          opacity: .55;
+        }
+
+        /* Responsive layout */
+
+        @media (max-width: 1024px) {
+          .helper-management-page {
+            padding-right: 20px;
+            padding-left: 20px;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .helper-management-page {
+            padding: 14px 14px 24px;
+          }
+
+          .hm-page-header {
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 20px;
+          }
+
+          .hm-page-heading {
+            gap: 12px;
+          }
+
+          .hm-page-icon {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 13px;
+          }
+
+          .hm-page-heading-text h1 {
+            font-size: 21px;
+          }
+
+          .hm-page-heading-text p {
+            font-size: 12px;
+          }
+
+          .hm-refresh-button {
+            margin-left: auto;
+          }
+
+          .hm-filter-select {
+            min-width: 0;
+            width: 100%;
+          }
+
+          .hm-modal-backdrop {
+            align-items: flex-start;
+            padding: 10px;
+          }
+
+          .hm-modal {
+            max-height: calc(100dvh - 20px);
+            margin-top: auto;
+            margin-bottom: auto;
+            border-radius: 16px;
+          }
+
+          .hm-modal-header,
+          .hm-modal-content {
+            padding: 16px;
+          }
+
+          .hm-modal-footer {
+            padding: 14px 16px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .helper-management-page *,
+          .hm-modal-backdrop * {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+          }
+        }
+      `}</style>
+
+      {/* Page heading */}
+      <div className="hm-page-header">
+        <div className="hm-page-heading">
+          <div className="hm-page-icon">
+            <Users />
           </div>
 
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Helper Management</h1>
-            <p className="text-sm text-slate-500">
-              Manage, monitor, and moderate all registered service helpers.
-            </p>
+          <div className="hm-page-heading-text">
+            <h1>Helper Management</h1>
+            <p>Manage, monitor, and moderate all registered service helpers.</p>
           </div>
         </div>
-        {/* <button
-          onClick={() => void loadData()}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50"
-        > */}
 
         <button
+          type="button"
           onClick={() => void loadData()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          style={{ backgroundColor: 'var(--primary-color)' }}
+          className="hm-refresh-button"
+          style={{
+            backgroundColor: 'var(--hm-primary)',
+            color: 'var(--hm-primary-button-text, #FFFFFF)',
+            border: '1px solid var(--hm-primary)',
+            opacity: loading ? 0.7 : 1,
+            cursor: loading ? 'wait' : 'pointer',
+            pointerEvents: 'auto',
+          }}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {loading ? 'Refreshingâ€¦' : 'Refresh'}
         </button>
       </div>
 
-      {/* ── Stats Cards ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Total */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Helpers
-            </p>
-            <div className="rounded-xl bg-primary-soft p-2 text-primary">
-              <Users className="h-4 w-4" />
+      {/* Statistics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="hm-stat-card">
+          <div className="flex items-center justify-between gap-2">
+            <p className="hm-stat-label">Total Helpers</p>
+            <div className="hm-stat-icon">
+              <Users className="h-5 w-5" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.total}</p>
-          <p className="mt-1 text-xs text-slate-500">Registered on platform</p>
+
+          <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
+            <div>
+              <p className="hm-stat-value">{stats.total}</p>
+              <p className="hm-stat-caption">Registered on platform</p>
+            </div>
+            <div className="hm-sparkline-wrap">
+              <HelperSparkline index={0} color="var(--hm-primary)" />
+            </div>
+          </div>
         </div>
 
-        {/* Approved */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Approved
-            </p>
-            <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
-              <ShieldCheck className="h-4 w-4" />
+        <div className="hm-stat-card">
+          <div className="flex items-center justify-between gap-2">
+            <p className="hm-stat-label">Approved</p>
+            <div className="hm-stat-icon hm-chip-green">
+              <ShieldCheck className="h-5 w-5" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.approved}</p>
-          <p className="mt-1 text-xs text-slate-500">Active approved helpers</p>
+
+          <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
+            <div>
+              <p className="hm-stat-value">{stats.approved}</p>
+              <p className="hm-stat-caption">Active approved helpers</p>
+            </div>
+            <div className="hm-sparkline-wrap">
+              <HelperSparkline index={1} color="#10B981" />
+            </div>
+          </div>
         </div>
 
-        {/* Avg Rating */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Avg. Rating
-            </p>
-            <div className="rounded-xl bg-amber-50 p-2 text-amber-500">
-              <Star className="h-4 w-4" />
+        <div className="hm-stat-card">
+          <div className="flex items-center justify-between gap-2">
+            <p className="hm-stat-label">Average Rating</p>
+            <div className="hm-stat-icon hm-chip-amber">
+              <Star className="hm-star-icon h-5 w-5" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : '—'}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">Across rated helpers</p>
+
+          <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
+            <div>
+              <p className="hm-stat-value">
+                {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : 'â€”'}
+              </p>
+              <p className="hm-stat-caption">Across rated helpers</p>
+            </div>
+            <div className="hm-sparkline-wrap">
+              <HelperSparkline index={2} color="var(--hm-accent)" />
+            </div>
+          </div>
         </div>
 
-        {/* Deactivated */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Deactivated
-            </p>
-            <div className="rounded-xl bg-slate-100 p-2 text-slate-600">
-              <UserX className="h-4 w-4" />
+        <div className="hm-stat-card">
+          <div className="flex items-center justify-between gap-2">
+            <p className="hm-stat-label">Deactivated</p>
+            <div className="hm-stat-icon hm-chip-red">
+              <UserX className="h-5 w-5" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">{stats.deactivated}</p>
-          <p className="mt-1 text-xs text-slate-500">Soft-deactivated accounts</p>
+
+          <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
+            <div>
+              <p className="hm-stat-value">{stats.deactivated}</p>
+              <p className="hm-stat-caption">Soft-deactivated accounts</p>
+            </div>
+            <div className="hm-sparkline-wrap">
+              <HelperSparkline index={3} color="#E63946" />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ── Filters & Search ── */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      {/* Search, sort and filters */}
+      <div className="hm-panel p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Search */}
-          <div className="relative max-w-sm flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full sm:max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hm-muted)]" />
 
             <input
-              type="text"
-              placeholder="Search by name, ID, phone, email…"
+              type="search"
+              placeholder="Search by name, ID, phone, emailâ€¦"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              // className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:bg-white focus:outline-none"
+              onChange={(event) => setSearch(event.target.value)}
+              className="hm-filter-input"
             />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--hm-muted)] hover:text-[var(--hm-primary)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Sort */}
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as 'name' | 'rating')}
-                // className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-700 appearance-none focus:border-blue-400 focus:outline-none"
-                className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-700 appearance-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] focus:outline-none"
-              >
-                <option value="name">Sort: Name (A-Z)</option>
-                <option value="rating">Sort: Rating (High to Low)</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            </div>
+          <div className="relative w-full sm:w-auto sm:min-w-[210px]">
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as 'name' | 'rating')}
+              className="hm-filter-select"
+              aria-label="Sort helpers"
+            >
+              <option value="name">Sort: Name (A-Z)</option>
+              <option value="rating">Sort: Rating (High to Low)</option>
+            </select>
+
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hm-muted)]" />
           </div>
         </div>
 
-        {/* Status Tabs */}
-        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
-          {(
-            [
-              { key: 'ALL', label: 'All' },
-              { key: 'APPROVED', label: 'Approved' },
-              { key: 'PENDING', label: 'Pending' },
-              { key: 'DEACTIVATED', label: 'Deactivated' },
-            ] as const
-          ).map((tab) => {
-            const count = statusCounts[tab.key]
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--hm-border)] pt-4">
+          {tabs.map((tab) => {
             const isActive = statusFilter === tab.key
+
             return (
               <button
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                // className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                //   isActive ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-                // }`}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  isActive ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-                style={isActive ? { backgroundColor: 'var(--primary-color)' } : undefined}
+                className={`hm-tab ${isActive ? 'hm-tab-active' : ''}`}
               >
                 {tab.label}
-                <span
-                  // className={`rounded-full px-1.5 py-0.2 text-xs font-semibold ${
-                  //   isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'
-                  // }`}
-
-                  className={`rounded-full px-1.5 py-0.2 text-xs font-semibold ${
-                    isActive ? 'text-white' : 'bg-slate-100 text-slate-500'
-                  }`}
-                  style={isActive ? { backgroundColor: 'rgba(255, 255, 255, 0.2)' } : undefined}
-                >
-                  {count}
-                </span>
+                <span className="hm-tab-count">{statusCounts[tab.key]}</span>
               </button>
             )
           })}
         </div>
       </div>
 
-      {/* ── Error Banner ── */}
+      {/* Error banner */}
       {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-rose-800">{error}</p>
-              <button
-                onClick={() => void loadData()}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline"
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Retry loading helpers
-              </button>
-            </div>
+        <div className="hm-error-banner">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+
+          <div className="flex-1">
+            <p className="font-semibold">{error}</p>
+
+            <button
+              type="button"
+              onClick={() => void loadData()}
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry loading helpers
+            </button>
           </div>
         </div>
       )}
 
-      {/* ── Table ── */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="overflow-x-auto scrollbar-hidden">
-          <table className="min-w-full">
+      {/* Helpers table */}
+      <div className="hm-panel min-w-0 overflow-hidden">
+        <div className="hm-table-wrap">
+          <table className="hm-table">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Helper
-                </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Contact
-                </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Categories
-                </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Rating
-                </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Acceptance
-                </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Bookings
-                </th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Status
-                </th>
-                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  Actions
-                </th>
+              <tr>
+                <th>Helper</th>
+                <th>Contact</th>
+                <th>Categories</th>
+                <th>Rating</th>
+                <th>Acceptance</th>
+                <th>Bookings</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+
+            <tbody>
               {loading && helpers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-sm text-slate-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-                      <span>Loading helper directory…</span>
+                  <td colSpan={8}>
+                    <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+                      <Loader2 className="h-7 w-7 animate-spin text-[var(--hm-primary)]" />
+                      <span className="hm-muted text-sm">Loading helper directoryâ€¦</span>
                     </div>
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-sm text-slate-400">
-                    No helpers found matching your criteria.
+                  <td colSpan={8}>
+                    <div className="flex flex-col items-center justify-center py-14 text-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--hm-primary-soft)] text-[var(--hm-primary)]">
+                        <Users className="h-6 w-6" />
+                      </div>
+
+                      <p className="text-sm font-semibold">No helpers found</p>
+
+                      <p className="hm-muted mt-1 text-xs">
+                        Try changing your search or selected status filter.
+                      </p>
+
+                      {(search || statusFilter !== 'ALL') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearch('')
+                            setStatusFilter('ALL')
+                          }}
+                          className="mt-3 text-xs font-bold text-[var(--hm-primary)] hover:underline"
+                        >
+                          Clear filters
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ) : (
-                filtered.map((helper) => (
-                  <tr
-                    key={helper.id}
-                    onClick={() => openDetail(helper)}
-                    className="cursor-pointer transition-colors hover:bg-slate-50/70"
-                  >
-                    {/* Helper Name & Avatar */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <HelperAvatar helper={helper} />
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900">
-                            {helper.fullName || '—'}
-                          </p>
-                          <p className="text-xs text-slate-400">
-                            ID: {helper.id || '—'}
-                            {helper.city ? ` · ${helper.city}` : ''}
-                          </p>
+                filtered.map((helper) => {
+                  const categories = helper.categories ?? []
+
+                  return (
+                    <tr
+                      key={helper.id}
+                      onClick={() => openDetail(helper)}
+                      onKeyDown={(event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          (event.key === 'Enter' || event.key === ' ')
+                        ) {
+                          event.preventDefault()
+                          openDetail(helper)
+                        }
+                      }}
+                      tabIndex={0}
+                      aria-label={`View details for ${helper.fullName || 'helper'}`}
+                      className="cursor-pointer"
+                    >
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <HelperAvatar helper={helper} />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold">{helper.fullName || 'â€”'}</p>
+                            <p className="hm-muted mt-0.5 text-xs">
+                              ID: {helper.id || 'â€”'}
+                              {helper.city ? ` Â· ${helper.city}` : ''}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* Contact */}
-                    {/* <td className="px-5 py-4">
-                      <p className="text-sm text-slate-700">{helper.phone || '—'}</p>
-                      <p className="max-w-[180px] truncate text-xs text-slate-400">
-                        {helper.email || '—'}
-                      </p>
-                    </td> */}
+                      <td>
+                        <div className="max-w-[180px]">
+                          <p className="truncate text-sm">{helper.phone || 'â€”'}</p>
+                          {helper.email && (
+                            <p className="hm-muted mt-0.5 truncate text-xs">{helper.email}</p>
+                          )}
+                        </div>
+                      </td>
 
-                    {/* Contact */}
-                    <td className="px-5 py-4">
-                      <p className="text-sm text-slate-700">{helper.phone || '—'}</p>
-                    </td>
+                      <td>
+                        {categories.length > 0 ? (
+                          <div className="flex max-w-[180px] flex-wrap gap-1.5">
+                            {categories.slice(0, 2).map((category, index) => (
+                              <span key={`${category}-${index}`} className="hm-category-chip">
+                                {category}
+                              </span>
+                            ))}
+                            {categories.length > 2 && (
+                              <span className="hm-category-chip">+{categories.length - 2}</span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="hm-muted text-xs">â€”</span>
+                        )}
+                      </td>
 
-                    {/* Categories */}
-                    <td className="px-5 py-4">
-                      {helper.categories.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {helper.categories.slice(0, 2).map((c, i) => (
-                            <span
-                              key={i}
-                              // className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20"
-                              className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-inset ring-[var(--primary-color)]/20"
-                            >
-                              {c}
+                      <td>
+                        {helper.ratingAverage != null ? (
+                          <div className="flex items-center gap-1.5">
+                            <Star className="hm-star-icon h-3.5 w-3.5" />
+                            <span className="text-sm font-bold">
+                              {Number(helper.ratingAverage).toFixed(1)}
                             </span>
-                          ))}
-                          {helper.categories.length > 2 && (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
-                              +{helper.categories.length - 2}
+                            <span className="hm-muted text-xs">({helper.ratingCount ?? 0})</span>
+                          </div>
+                        ) : (
+                          <span className="hm-muted text-xs">â€”</span>
+                        )}
+                      </td>
+
+                      <td>
+                        <span className="text-sm">
+                          {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : 'â€”'}
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className="text-sm font-bold">{helper.totalBookings ?? 'â€”'}</span>
+                      </td>
+
+                      <td>
+                        <div className="flex flex-col items-start gap-1.5">
+                          <ApprovalStatusBadge status={helper.approvalStatus} />
+                          {isHelperDeactivated(helper) && (
+                            <span className="hm-status hm-status-neutral">Deactivated</span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td
+                        className="hm-action-cell"
+                        onClick={(event) => event.stopPropagation()}
+                        onPointerDown={(event) => event.stopPropagation()}
+                      >
+                        <div
+                          className="hm-action-group"
+                          onClick={(event) => event.stopPropagation()}
+                          onPointerDown={(event) => event.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onPointerDown={(event) => event.stopPropagation()}
+                            onClick={(event) => {
+                              event.preventDefault()
+                              event.stopPropagation()
+                              openDetail(helper)
+                            }}
+                            title="View Details"
+                            aria-label={`View ${helper.fullName || 'helper'}`}
+                            className="hm-action-button"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+
+                          {!isHelperDeactivated(helper) ? (
+                            <button
+                              type="button"
+                              onPointerDown={(event) => event.stopPropagation()}
+                              onClick={(event) => {
+                                event.preventDefault()
+                                event.stopPropagation()
+                                openDeactivate(helper)
+                              }}
+                              title="Deactivate Helper"
+                              aria-label={`Deactivate ${helper.fullName || 'helper'}`}
+                              className="hm-action-button hm-action-danger"
+                            >
+                              <UserX className="h-4 w-4" />
+                            </button>
+                          ) : (
+                            <span
+                              title="Account Deactivated"
+                              className="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg opacity-50"
+                            >
+                              <UserX className="h-4 w-4" />
                             </span>
                           )}
                         </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
-                    </td>
-
-                    {/* Rating */}
-                    {/* <td className="px-5 py-4"> */}
-                    {/* {helper.ratingAverage > 0 ? (
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                          <span className="text-sm font-semibold text-slate-800">
-                            {helper.ratingAverage.toFixed(1)}
-                          </span>
-                          {helper.ratingCount > 0 && (
-                            <span className="text-xs text-slate-400">({helper.ratingCount})</span>
-                          )} */}
-                    {/*<div className="flex items-center gap-1">
-  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-  <span className="text-sm font-semibold text-slate-800">
-    {helper.ratingAverage.toFixed(1)}
-  </span>
-  <span className="text-xs text-slate-400">
-    ({helper.ratingCount})
-  </span>
-</div>
-
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
-                    </td> */}
-                    {/* Rating  <td className="px-5 py-4">
-  {helper.ratingAverage > 0 ? (
-    <div className="flex items-center gap-1">
-      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-
-      <span className="text-sm font-semibold text-slate-800">
-        {helper.ratingAverage.toFixed(1)}
-      </span>
-
-      <span className="text-xs text-slate-400">
-        ({helper.ratingCount})
-      </span>
-    </div>
-  ) : (
-    <span className="text-xs text-slate-400">—</span>
-  )}
-</td>*/}
-
-                    {/* Rating */}
-                    <td className="px-5 py-4">
-                      {helper.ratingAverage != null ? (
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                          <span className="text-sm font-semibold text-slate-800">
-                            {helper.ratingAverage.toFixed(1)}
-                          </span>
-                          <span className="text-xs text-slate-400">
-                            ({helper.ratingCount ?? 0})
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
-                    </td>
-
-                    {/* Acceptance */}
-
-                    {/* <td className="px-5 py-4">
-  <span className="text-sm text-slate-700">
-    {helper.acceptanceRate}%
-  </span>
-</td> */}
-
-                    {/* Acceptance */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-slate-700">
-                        {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : '—'}
-                      </span>
-                    </td>
-
-                    {/* Bookings */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm font-semibold text-slate-900">
-                        {helper.totalBookings !== undefined ? helper.totalBookings : '—'}
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className="px-5 py-4">
-                      <div className="flex flex-col items-start gap-1">
-                        <ApprovalStatusBadge status={helper.approvalStatus} />
-                        {helper.isDeactivated && (
-                          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-500/20">
-                            Deactivated
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1.5">
-                        {/* <button
-                          type="button"
-                          onClick={() => openDetail(helper)}
-                          title="View Details"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
-                        > */}
-
-                        <button
-                          type="button"
-                          onClick={() => openDetail(helper)}
-                          title="View Details"
-                          className="helper-action-button rounded-lg p-1.5 text-primary hover:bg-primary-soft"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setEditTarget(helper)}
-                          title="Edit Profile"
-                          className="rounded-lg p-1.5 text-primary hover:bg-primary-soft"
-                        >
-                          <Edit3 className="h-4 w-4" />
-                        </button>
-                        {!helper.isDeactivated ? (
-                          <button
-                            type="button"
-                            onClick={() => setDeactivateTarget(helper)}
-                            title="Deactivate Helper"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                          >
-                            <UserX className="h-4 w-4" />
-                          </button>
-                        ) : (
-                          <span
-                            title="Account Deactivated"
-                            className="rounded-lg p-1.5 text-slate-300 cursor-not-allowed"
-                          >
-                            <UserX className="h-4 w-4" />
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                    </tr>
+                  )
+                })
               )}
             </tbody>
           </table>
         </div>
 
-        {/* Footer */}
         {filtered.length > 0 && (
-          <div className="border-t border-slate-100 px-5 py-3">
-            <p className="text-xs text-slate-400">
-              Showing <span className="font-medium text-slate-600">{filtered.length}</span> of{' '}
-              <span className="font-medium text-slate-600">{helpers.length}</span> helpers
+          <div className="flex flex-col gap-1 border-t border-[var(--hm-border)] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="hm-muted text-xs">
+              Showing <span className="font-bold text-[var(--hm-text)]">{filtered.length}</span> of{' '}
+              <span className="font-bold text-[var(--hm-text)]">{helpers.length}</span> helpers
             </p>
+
+            {loading && (
+              <span className="hm-muted inline-flex items-center gap-1.5 text-xs">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Updatingâ€¦
+              </span>
+            )}
           </div>
         )}
       </div>
 
-      {/* ── Modals ── */}
+      {/* Detail modal */}
       {detailHelperId && (
         <DetailModal
           helperId={detailHelperId}
           initialData={detailHelperInitial}
-          onClose={() => {
-            setDetailHelperId(null)
-            setDetailHelperInitial(undefined)
-          }}
-          onEdit={(h) => setEditTarget(h)}
-          onDeactivate={(h) => setDeactivateTarget(h)}
+          onClose={closeDetail}
         />
       )}
 
-      {editTarget && (
-        <EditModal
-          helper={editTarget}
-          onClose={() => setEditTarget(null)}
-          onSuccess={handleEditSuccess}
-        />
-      )}
-
+      {/* Deactivate modal */}
       {deactivateTarget && (
         <DeactivateModal
           helper={deactivateTarget}

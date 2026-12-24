@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import {
   Sparkles,
   Zap,
@@ -28,8 +29,6 @@ import {
   Upload,
   Image as ImageIcon,
 } from 'lucide-react'
-
-import { Link } from 'react-router-dom'
 
 import type {
   CategoryStatusFilter,
@@ -84,41 +83,35 @@ export default function Categories() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
   const [notice, setNotice] = useState<string | null>(null)
 
-  // Category modal state
+  // Category modal
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null)
-
   const [editingCategory, setEditingCategory] = useState<ServiceCategory | null>(null)
-
   const [formDisplayOrder, setFormDisplayOrder] = useState(0)
   const [formImage, setFormImage] = useState<File | null>(null)
   const [categoryImageBusy, setCategoryImageBusy] = useState(false)
 
-  // Task Management state
+  // Task management
   const [tasksModalCategory, setTasksModalCategory] = useState<ServiceCategory | null>(null)
-
   const [categoryTasks, setCategoryTasks] = useState<CategoryTask[]>([])
   const [tasksLoading, setTasksLoading] = useState(false)
   const [taskEditor, setTaskEditor] = useState<CategoryTask | null>(null)
-
   const [taskName, setTaskName] = useState('')
   const [taskDescription, setTaskDescription] = useState('')
   const [taskActive, setTaskActive] = useState(true)
   const [taskDisplayOrder, setTaskDisplayOrder] = useState(0)
-
   const [isTaskFormOpen, setIsTaskFormOpen] = useState(false)
   const [taskImageBusyId, setTaskImageBusyId] = useState<string | null>(null)
   const [taskError, setTaskError] = useState<string | null>(null)
 
-  // Category form state
+  // Category form
   const [formName, setFormName] = useState('')
   const [formNameError, setFormNameError] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
-
   const [formDesc, setFormDesc] = useState('')
-  const [formRate, setFormRate] = useState<number>(350)
-  const [formMinHours, setFormMinHours] = useState<number>(1)
+  const [formRate, setFormRate] = useState(350)
+  const [formMinHours, setFormMinHours] = useState(1)
   const [formCommission, setFormCommission] = useState<number | ''>('')
   const [formActive, setFormActive] = useState(true)
   const [acceptPolicies, setAcceptPolicies] = useState(false)
@@ -142,11 +135,11 @@ export default function Categories() {
     void loadData()
   }, [])
 
-  // Filter and sort categories
+  // Search, filter and sort
   const filteredCategories = useMemo(() => {
     return categories
       .filter((cat) => {
-        const searchText = search.toLowerCase()
+        const searchText = search.toLowerCase().trim()
 
         const matchesSearch =
           cat.name.toLowerCase().includes(searchText) ||
@@ -161,12 +154,8 @@ export default function Categories() {
       })
       .sort((a, b) => {
         if (sortBy === 'name') return a.name.localeCompare(b.name)
-        if (sortBy === 'rate-desc') {
-          return b.baseHourlyRate - a.baseHourlyRate
-        }
-        if (sortBy === 'rate-asc') {
-          return a.baseHourlyRate - b.baseHourlyRate
-        }
+        if (sortBy === 'rate-desc') return b.baseHourlyRate - a.baseHourlyRate
+        if (sortBy === 'rate-asc') return a.baseHourlyRate - b.baseHourlyRate
         if (sortBy === 'commission') {
           return b.commissionPercent - a.commissionPercent
         }
@@ -174,7 +163,7 @@ export default function Categories() {
       })
   }, [categories, search, statusFilter, sortBy])
 
-  // Statistics
+  // Dashboard statistics
   const totalCategories = categories.length
 
   const activeCategoriesCount = categories.filter((category) => category.active).length
@@ -190,7 +179,12 @@ export default function Categories() {
 
   const totalHelpers = categories.reduce((acc, category) => acc + category.activeHelpersCount, 0)
 
-  // Open Add Category Modal
+  const calcHelperRate = (rate: number, commission: number | '') => {
+    if (commission === '') return 0
+    return Math.round(rate * (1 - commission / 100))
+  }
+
+  // Open Add Category modal
   const openAddModal = () => {
     setEditingCategory(null)
     setFormName('')
@@ -208,7 +202,7 @@ export default function Categories() {
     setIsModalOpen(true)
   }
 
-  // Open Edit Category Modal
+  // Open Edit Category modal
   const openEditModal = (category: ServiceCategory) => {
     setEditingCategory(category)
     setFormName(category.name)
@@ -226,10 +220,9 @@ export default function Categories() {
     setIsModalOpen(true)
   }
 
-  // Toggle Category Status
+  // Activate / deactivate category
   const toggleStatus = async (id: string) => {
     const target = categories.find((category) => category.id === id)
-
     if (!target) return
 
     const nextStatus = !target.active
@@ -249,7 +242,7 @@ export default function Categories() {
     }
   }
 
-  // Remove Category Image
+  // Remove category image
   const handleCategoryImageRemove = async () => {
     if (!editingCategory) return
 
@@ -288,34 +281,8 @@ export default function Categories() {
     }
   }
 
-  // Open Task Management Modal
-  /* const openTasksModal = async (category: ServiceCategory) => {
-    setTasksModalCategory(category)
-    setCategoryTasks([])
-    setTaskEditor(null)
-    setTaskName('')
-    setTaskDescription('')
-    setTaskActive(true)
-    setTaskDisplayOrder(category.tasksCount || 0)
-    setIsTaskFormOpen(false)
-    setTaskError(null)
-    setTasksLoading(true)
-
-    try {
-      const tasks = await fetchCategoryTasks(category.id)
-      setCategoryTasks(tasks)
-    } catch (err: unknown) {
-      setTaskError(
-        getApiErrorMessage(err, 'Could not load category tasks'),
-      )
-    } finally {
-      setTasksLoading(false)
-    }
-  }
- */
+  // Open Task Management modal immediately
   const openTasksModal = async (category: ServiceCategory) => {
-    console.log('Manage Tasks clicked:', category)
-
     setTasksModalCategory(category)
     setCategoryTasks([])
     setTaskEditor(null)
@@ -328,22 +295,16 @@ export default function Categories() {
     setTasksLoading(true)
 
     try {
-      console.log('Fetching tasks for category:', category.id)
-
       const tasks = await fetchCategoryTasks(category.id)
-
-      console.log('Tasks API response:', tasks)
-
       setCategoryTasks(tasks)
     } catch (err: unknown) {
-      console.error('Task loading error:', err)
-
       setTaskError(getApiErrorMessage(err, 'Could not load category tasks'))
     } finally {
       setTasksLoading(false)
     }
   }
-  // Refresh Tasks
+
+  // Refresh tasks
   const refreshTasks = async () => {
     if (!tasksModalCategory) return
 
@@ -360,7 +321,7 @@ export default function Categories() {
     }
   }
 
-  // Open Add / Edit Task Form
+  // Open task editor
   const openTaskEditor = (task?: CategoryTask) => {
     setTaskEditor(task ?? null)
     setTaskName(task?.name ?? '')
@@ -371,7 +332,7 @@ export default function Categories() {
     setIsTaskFormOpen(true)
   }
 
-  // Close Task Management Modal
+  // Close task modal
   const closeTasksModal = () => {
     setTasksModalCategory(null)
     setCategoryTasks([])
@@ -384,7 +345,7 @@ export default function Categories() {
     setTaskError(null)
   }
 
-  // Save Task
+  // Save task
   const saveTask = async () => {
     if (!tasksModalCategory) return
 
@@ -411,8 +372,8 @@ export default function Categories() {
       }
 
       const tasks = await fetchCategoryTasks(tasksModalCategory.id)
-      setCategoryTasks(tasks)
 
+      setCategoryTasks(tasks)
       setTaskEditor(null)
       setTaskName('')
       setTaskDescription('')
@@ -428,7 +389,7 @@ export default function Categories() {
     }
   }
 
-  // Upload Task Image
+  // Upload task image
   const handleTaskImage = async (task: CategoryTask, file: File) => {
     if (!tasksModalCategory) return
 
@@ -454,7 +415,7 @@ export default function Categories() {
     }
   }
 
-  // Remove Task Image
+  // Remove task image
   const handleTaskImageRemove = async (task: CategoryTask) => {
     if (!tasksModalCategory) return
 
@@ -479,7 +440,7 @@ export default function Categories() {
     }
   }
 
-  // Delete Category
+  // Delete category
   const handleDeleteCategory = async (category: ServiceCategory) => {
     const confirmed = window.confirm(
       `Permanently delete "${category.name}"? This action cannot be undone.`,
@@ -497,21 +458,20 @@ export default function Categories() {
       setNotice(`Category "${category.name}" deleted successfully.`)
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, 'Could not delete category')
-
       setError(`Could not delete "${category.name}": ${message}`)
     } finally {
       setDeletingCategoryId(null)
     }
   }
 
-  // Save Category Form
+  // Submit category form
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const trimmedName = formName.trim()
 
     if (!acceptPolicies) {
-      setNotice('Please accept the Terms & Conditions and Privacy Policy before continuing.')
+      setFormError('Please accept the Terms & Conditions and Privacy Policy before continuing.')
       return
     }
 
@@ -641,349 +601,785 @@ export default function Categories() {
     }
   }
 
-  // Calculate Helper Payout
-  const calcHelperRate = (rate: number, commission: number | '') => {
-    if (commission === '') return 0
+  // Close category modal
+  const closeCategoryModal = () => {
+    if (isSubmitting) return
 
-    return Math.round(rate * (1 - commission / 100))
+    setIsModalOpen(false)
+    setAcceptPolicies(false)
+    setFormError(null)
+    setFormNameError('')
   }
 
   return (
     <section className="categories-page space-y-6">
-      {/* Dark Theme Styles */}
       <style>{`
+        .categories-page {
+          --cat-bg: #FAF7FA;
+          --cat-card: #FFFFFF;
+          --cat-text: #29232B;
+          --cat-muted: #79717B;
+          --cat-primary: var(--primary-color, #D9468F);
+          --cat-primary-hover: color-mix(in srgb, var(--cat-primary) 82%, #000000);
+          --cat-primary-soft: color-mix(in srgb, var(--cat-primary) 10%, #FFFFFF);
+          --cat-ember: #C68A26;
+          --cat-ember-soft: #FFF5E3;
+          --cat-border: #EDE5EC;
+
+          position: relative;
+          isolation: isolate;
+          display: flow-root;
+          width: 100%;
+          min-width: 0;
+          min-height: 100%;
+          height: auto;
+          overflow: visible;
+          padding: 8px;
+          border-radius: 20px;
+          color: var(--cat-text);
+          background:
+            radial-gradient(circle at 5% 3%,
+              color-mix(in srgb, var(--cat-primary) 10%, transparent),
+              transparent 30rem
+            ),
+            radial-gradient(circle at 95% 12%,
+              rgba(217, 154, 36, .075),
+              transparent 25rem
+            ),
+            var(--cat-bg);
+          animation: cat-page-enter .45s ease both;
+        }
+
         .dark .categories-page {
-          color: #e5e7eb;
+          --cat-bg: #17151C;
+          --cat-card: #211E27;
+          --cat-text: #F5EFF5;
+          --cat-muted: #B8ADB9;
+          --cat-primary-soft: color-mix(in srgb, var(--cat-primary) 17%, #211E27);
+          --cat-ember: #F0C477;
+          --cat-ember-soft: #392E20;
+          --cat-border: #39313D;
         }
 
-        .dark .categories-page .bg-white {
-          background-color: #111827 !important;
+        @keyframes cat-page-enter {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
-        .dark .categories-page .bg-slate-50,
-        .dark .categories-page .bg-slate-50\\/75 {
-          background-color: #1f2937 !important;
+        @keyframes cat-modal-enter {
+          from { opacity: 0; transform: translateY(10px) scale(.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        .dark .categories-page .bg-slate-100 {
-          background-color: #374151 !important;
+        @keyframes cat-float-one {
+          from { transform: translate3d(0,0,0) scale(1); }
+          to { transform: translate3d(-35px,25px,0) scale(1.12); }
         }
 
-        .dark .categories-page .text-slate-900,
-        .dark .categories-page .text-slate-800 {
-          color: #f9fafb !important;
+        @keyframes cat-float-two {
+          from { transform: translate3d(0,0,0) scale(1); }
+          to { transform: translate3d(35px,-20px,0) scale(1.1); }
         }
 
-        .dark .categories-page .text-slate-700 {
-          color: #e5e7eb !important;
+        .categories-page::before,
+        .categories-page::after {
+          position: absolute;
+          z-index: -1;
+          content: '';
+          pointer-events: none;
+          border-radius: 50%;
+          filter: blur(2px);
+          opacity: .55;
         }
 
-        .dark .categories-page .text-slate-600 {
-          color: #d1d5db !important;
+        .categories-page::before {
+          top: 5%;
+          right: -90px;
+          width: 250px;
+          height: 250px;
+          background: radial-gradient(circle,
+            color-mix(in srgb, var(--cat-primary) 13%, transparent),
+            transparent 70%
+          );
+          animation: cat-float-one 13s ease-in-out infinite alternate;
         }
 
-        .dark .categories-page .text-slate-500,
-        .dark .categories-page .text-slate-400 {
-          color: #9ca3af !important;
+        .categories-page::after {
+          bottom: 5%;
+          left: -110px;
+          width: 280px;
+          height: 280px;
+          background: radial-gradient(circle, rgba(217,154,36,.09), transparent 70%);
+          animation: cat-float-two 16s ease-in-out infinite alternate;
         }
 
-        .dark .categories-page .border-slate-100,
-        .dark .categories-page .border-slate-200,
-        .dark .categories-page .border-slate-300 {
-          border-color: #374151 !important;
+        .categories-page .cat-surface,
+        .categories-page .cat-card {
+          background: var(--cat-card);
+          border: 1px solid var(--cat-border);
+          border-radius: 18px;
+          box-shadow: 0 4px 18px rgba(37,36,58,.035);
         }
 
-        .dark .categories-page .divide-slate-100 > :not(:first-child) {
-          border-color: #374151 !important;
+        .categories-page .cat-card {
+          position: relative;
+          min-width: 0;
+          overflow: hidden;
+          transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
         }
 
-        .dark .categories-page input,
-        .dark .categories-page textarea,
-        .dark .categories-page select {
-          background-color: #1f2937 !important;
-          color: #f9fafb !important;
-          border-color: #4b5563 !important;
+        .categories-page .cat-card:hover {
+          border-color: var(--cat-primary);
+          transform: translateY(-3px);
+          box-shadow: 0 12px 26px color-mix(in srgb, var(--cat-primary) 12%, transparent);
         }
 
-        .dark .categories-page input::placeholder,
-        .dark .categories-page textarea::placeholder {
-          color: #9ca3af !important;
+        .categories-page .cat-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          border-radius: 13px;
+          background: var(--cat-primary-soft);
+          color: var(--cat-primary);
         }
 
-        .dark .categories-page option {
-          background-color: #1f2937;
-          color: #f9fafb;
+        .categories-page .cat-icon-ember {
+          background: var(--cat-ember-soft);
+          color: var(--cat-ember);
         }
 
-        .categories-page input:focus,
-        .categories-page textarea:focus,
-        .categories-page select:focus {
-          border-color: var(--primary-color) !important;
-          box-shadow: 0 0 0 3px var(--primary-color-soft) !important;
-          outline: none !important;
+        .categories-page .cat-primary-button,
+        .categories-page .cat-secondary-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          min-height: 40px;
+          padding: 9px 15px;
+          border-radius: 11px;
+          font-size: 12px;
+          font-weight: 750;
+          cursor: pointer;
+          transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
         }
 
-        .dark .categories-page .hover\\:bg-slate-50:hover,
-        .dark .categories-page .hover\\:bg-slate-50\\/70:hover,
-        .dark .categories-page .hover\\:bg-slate-50\\/80:hover,
-        .dark .categories-page .hover\\:bg-slate-100:hover,
-        .dark .categories-page .hover\\:bg-slate-200:hover {
-          background-color: #374151 !important;
+        .categories-page .cat-primary-button {
+          border: 1px solid var(--cat-primary);
+          background: var(--cat-primary);
+          color: #FFFFFF;
+          box-shadow: 0 4px 12px color-mix(in srgb, var(--cat-primary) 20%, transparent);
         }
 
-        .dark .categories-page .hover\\:text-slate-900:hover,
-        .dark .categories-page .hover\\:text-slate-800:hover {
-          color: #ffffff !important;
+        .categories-page .cat-primary-button:hover:not(:disabled) {
+          background: var(--cat-primary-hover);
+          transform: translateY(-1px);
+          box-shadow: 0 7px 17px color-mix(in srgb, var(--cat-primary) 27%, transparent);
         }
 
-        .dark .categories-page .bg-emerald-50 {
-          background-color: #064e3b !important;
+        .categories-page .cat-secondary-button {
+          border: 1px solid var(--cat-border);
+          background: var(--cat-card);
+          color: var(--cat-text);
         }
 
-        .dark .categories-page .bg-emerald-100 {
-          background-color: #065f46 !important;
+        .categories-page .cat-secondary-button:hover:not(:disabled) {
+          border-color: var(--cat-primary);
+          background: var(--cat-primary-soft);
+          color: var(--cat-primary);
+          transform: translateY(-1px);
         }
 
-        .dark .categories-page .text-emerald-700 {
-          color: #a7f3d0 !important;
+        .categories-page .cat-input {
+          display: block;
+          width: 100%;
+          min-height: 41px;
+          padding: 9px 12px;
+          border: 1px solid var(--cat-border);
+          border-radius: 11px;
+          outline: none;
+          background: var(--cat-card);
+          color: var(--cat-text);
+          font-size: 13px;
+          transition: border-color .2s ease, box-shadow .2s ease;
         }
 
-        .dark .categories-page .text-emerald-600 {
-          color: #6ee7b7 !important;
+        .categories-page .cat-input:focus {
+          border-color: var(--cat-primary);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat-primary) 17%, transparent);
         }
 
-        .dark .categories-page .bg-amber-50 {
-          background-color: #78350f !important;
+        .categories-page .cat-input::placeholder {
+          color: var(--cat-muted);
+          opacity: .8;
         }
 
-        .dark .categories-page .text-amber-600 {
-          color: #fcd34d !important;
+        .categories-page .cat-input option {
+          background: var(--cat-card);
+          color: var(--cat-text);
         }
 
-        .dark .categories-page .bg-purple-50 {
-          background-color: #581c87 !important;
+        .categories-page .cat-search-wrap {
+          position: relative;
+          width: 100%;
+          min-width: 0;
         }
 
-        .dark .categories-page .text-purple-600 {
-          color: #d8b4fe !important;
+        .categories-page .cat-search-input {
+          padding-left: 46px !important;
+          padding-right: 14px !important;
         }
 
-        .dark .categories-page .bg-violet-50 {
-          background-color: #4c1d95 !important;
+        .categories-page .cat-search-icon {
+          position: absolute;
+          z-index: 2;
+          top: 50%;
+          left: 15px;
+          width: 17px;
+          height: 17px;
+          color: var(--cat-muted);
+          pointer-events: none;
+          transform: translateY(-50%);
         }
 
-        .dark .categories-page .text-violet-600 {
-          color: #c4b5fd !important;
+        .categories-page .cat-label {
+          display: block;
+          margin-bottom: 7px;
+          color: var(--cat-text);
+          font-size: 12px;
+          font-weight: 750;
         }
 
-        .dark .categories-page .bg-red-50 {
-          background-color: #7f1d1d !important;
+        .categories-page .cat-muted { color: var(--cat-muted); }
+        .categories-page .cat-heading {
+          color: var(--cat-text);
+          font-weight: 850;
+          letter-spacing: -.65px;
         }
 
-        .dark .categories-page .border-red-200 {
-          border-color: #991b1b !important;
+        .categories-page .cat-primary-text {
+          color: var(--cat-primary) !important;
         }
 
-        .dark .categories-page .text-red-700 {
-          color: #fecaca !important;
+        .categories-page .cat-ember-text {
+          color: var(--cat-ember) !important;
         }
 
-        .dark .categories-page button:disabled {
-          opacity: 0.5;
+        .categories-page .cat-metric {
+          min-width: 0;
+          min-height: 128px;
+          padding: 18px;
+          transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .categories-page .cat-metric:hover {
+          transform: translateY(-2px);
+          border-color: var(--cat-primary);
+          box-shadow: 0 9px 22px color-mix(in srgb, var(--cat-primary) 10%, transparent);
+        }
+
+        .categories-page .cat-metric-value {
+          color: var(--cat-text);
+          font-size: clamp(23px, 2.5vw, 29px);
+          font-weight: 850;
+          letter-spacing: -.8px;
+          line-height: 1.2;
+        }
+
+        .categories-page .cat-metric-label {
+          color: var(--cat-muted);
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: .75px;
+          text-transform: uppercase;
+        }
+
+        .categories-page .cat-notice {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 15px;
+          border: 1px solid color-mix(in srgb, var(--cat-primary) 25%, transparent);
+          border-radius: 12px;
+          background: var(--cat-primary-soft);
+          color: var(--cat-primary);
+          font-size: 13px;
+          animation: cat-page-enter .25s ease both;
+        }
+
+        .categories-page .cat-action {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 35px;
+          height: 35px;
+          border: 1px solid transparent;
+          border-radius: 9px;
+          color: var(--cat-primary);
+          transition: background .18s ease, border-color .18s ease, transform .18s ease;
+        }
+
+        .categories-page .cat-action:hover {
+          border-color: var(--cat-border);
+          background: var(--cat-primary-soft);
+          transform: translateY(-1px);
+        }
+
+        .categories-page .cat-action-danger { color: #D64545; }
+        .categories-page .cat-action-danger:hover {
+          border-color: #F3CACA;
+          background: #FDECEC;
+        }
+
+        .dark .categories-page .cat-action-danger:hover {
+          border-color: #6C3434;
+          background: #432323;
+          color: #FF8585;
+        }
+
+        .categories-page .cat-table-wrap {
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
+          overflow-y: visible;
+          border: 1px solid var(--cat-border);
+          border-radius: 17px;
+          background: var(--cat-card);
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .categories-page .cat-table {
+          width: 100%;
+          min-width: 850px;
+          border-collapse: collapse;
+          text-align: left;
+          color: var(--cat-text);
+          font-size: 13px;
+        }
+
+        .categories-page .cat-table thead {
+          background: var(--cat-primary-soft);
+          color: var(--cat-text);
+        }
+
+        .categories-page .cat-table th {
+          padding: 14px 16px;
+          font-size: 10px;
+          font-weight: 850;
+          letter-spacing: .65px;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+
+        .categories-page .cat-table td {
+          padding: 14px 16px;
+          border-top: 1px solid var(--cat-border);
+          white-space: nowrap;
+        }
+
+        .categories-page .cat-table tbody tr:hover {
+          background: var(--cat-primary-soft);
+        }
+
+        /* Status badges */
+        .categories-page .cat-status-active {
+          border: 1px solid #B9E9D0;
+          background: #E8F7EF;
+          color: #168653;
+        }
+
+        .categories-page .cat-status-inactive {
+          border: 1px solid var(--cat-border);
+          background: var(--cat-bg);
+          color: var(--cat-muted);
+        }
+
+        .dark .categories-page .cat-status-active {
+          border-color: #285B46;
+          background: #17392D;
+          color: #68D6A0;
+        }
+
+        .categories-page .cat-error {
+          border-color: #F3CACA;
+          background: #FDECEC;
+          color: #D64545;
+        }
+
+        .dark .categories-page .cat-error {
+          border-color: #6C3434;
+          background: #432323;
+          color: #FF8585;
+        }
+
+        .categories-page .cat-soft-panel {
+          border: 1px solid var(--cat-border);
+          border-radius: 13px;
+          background: var(--cat-bg);
+        }
+
+        .categories-page button:disabled {
           cursor: not-allowed;
+          opacity: .55;
+          transform: none !important;
+          box-shadow: none !important;
         }
 
-        .dark .categories-page table thead {
-          background-color: #1f2937 !important;
+        .categories-page button:focus-visible,
+        .categories-page a:focus-visible,
+        .categories-page input:focus-visible,
+        .categories-page select:focus-visible,
+        .categories-page textarea:focus-visible {
+          outline: 2px solid var(--cat-primary);
+          outline-offset: 3px;
         }
 
-        .dark .categories-page table tbody tr {
-          border-color: #374151 !important;
+        .categories-page input[type="checkbox"] {
+          accent-color: var(--cat-primary);
         }
 
-        .dark .categories-page .border-t,
-        .dark .categories-page .border-b {
-          border-color: #374151 !important;
+        /* =========================================
+           MODAL PORTAL
+           Portal is rendered directly under body.
+           Do not apply the page entrance transform.
+        ========================================= */
+
+        .categories-page.cat-modal-portal {
+          position: fixed !important;
+          inset: 0 !important;
+          z-index: 99999 !important;
+          display: block !important;
+          width: 100% !important;
+          height: 100% !important;
+          min-width: 0 !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          animation: none !important;
+          transform: none !important;
+          isolation: auto !important;
+          overflow: visible !important;
+          pointer-events: none !important;
+        }
+
+        .categories-page.cat-modal-portal::before,
+        .categories-page.cat-modal-portal::after {
+          display: none !important;
+          animation: none !important;
+        }
+
+        .categories-page.cat-modal-portal.cat-task-modal-portal {
+          z-index: 100000 !important;
+        }
+
+        .categories-page .cat-modal-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 99999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          min-height: 100vh;
+          min-height: 100dvh;
+          padding: 20px;
+          background: rgba(12, 10, 18, .68);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          overflow-x: hidden;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          pointer-events: auto;
+        }
+
+        .categories-page .cat-modal-overlay.cat-task-overlay {
+          z-index: 100000;
+        }
+
+        .categories-page .cat-modal-panel {
+          position: relative;
+          display: flex;
+          flex: 0 0 auto;
+          flex-direction: column;
+          width: min(100%, 720px);
+          max-height: calc(100vh - 40px);
+          max-height: calc(100dvh - 40px);
+          min-height: 0;
+          margin: auto;
+          overflow: hidden;
+          border: 1px solid var(--cat-border);
+          border-radius: 18px;
+          background: var(--cat-card);
+          color: var(--cat-text);
+          box-shadow: 0 25px 80px rgba(0,0,0,.35);
+          animation: cat-modal-enter .22s ease-out both;
+          pointer-events: auto;
+        }
+
+        .categories-page .cat-modal-panel.cat-task-panel {
+          width: min(100%, 900px);
+        }
+
+        .categories-page .cat-modal-header {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          min-height: 70px;
+          padding: 15px 22px;
+          border-bottom: 1px solid var(--cat-border);
+          background: var(--cat-card);
+        }
+
+        .categories-page .cat-modal-body {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-x: hidden;
+          overflow-y: auto;
+          padding: 20px 22px;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .categories-page .cat-modal-form {
+          display: flex;
+          flex: 1 1 auto;
+          flex-direction: column;
+          min-height: 0;
+          overflow: hidden;
+        }
+
+        .categories-page .cat-modal-footer {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 10px;
+          padding: 14px 22px;
+          border-top: 1px solid var(--cat-border);
+          background: var(--cat-card);
+        }
+
+        @media (max-width: 640px) {
+          .categories-page {
+            padding: 5px;
+            border-radius: 14px;
+          }
+
+          .categories-page .cat-metric {
+            min-height: 112px;
+            padding: 13px;
+          }
+
+          .categories-page .cat-modal-overlay {
+            align-items: center;
+            padding: 10px;
+          }
+
+          .categories-page .cat-modal-panel,
+          .categories-page .cat-modal-panel.cat-task-panel {
+            width: 100%;
+            max-height: calc(100vh - 20px);
+            max-height: calc(100dvh - 20px);
+            border-radius: 15px;
+          }
+
+          .categories-page .cat-modal-header {
+            min-height: 60px;
+            padding: 12px 15px;
+          }
+
+          .categories-page .cat-modal-body {
+            padding: 15px;
+          }
+
+          .categories-page .cat-modal-footer {
+            padding: 12px 15px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .categories-page,
+          .categories-page *,
+          .categories-page *::before,
+          .categories-page *::after {
+            animation: none !important;
+            transition: none !important;
+            scroll-behavior: auto !important;
+          }
         }
       `}</style>
 
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
+      {/* Page header */}
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="cat-icon h-12 w-12">
             <Tag className="h-6 w-6" />
           </div>
 
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Categories & Pricing
-            </h1>
-
-            <p className="text-sm text-slate-500">
-              Manage on-demand service offerings, hourly base pricing, and platform commissions.
+          <div className="min-w-0">
+            <h1 className="cat-heading text-2xl">Categories &amp; Pricing</h1>
+            <p className="cat-muted mt-1 max-w-2xl text-xs leading-5 sm:text-sm">
+              Manage service categories, hourly base pricing, platform commissions and tasks.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <button
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+            className="cat-secondary-button flex-1 sm:flex-none"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            <span>Refresh</span>
+            Refresh
           </button>
 
           <button
             type="button"
             onClick={openAddModal}
-            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-4 focus:ring-[var(--primary-color-soft)]"
+            className="cat-primary-button flex-1 sm:flex-none"
           >
-            <Plus className="h-4 w-4" />
+            <Plus size={16} />
             Add Category
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Success Notice */}
+      {/* Success notice */}
       {notice && (
-        <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-blue-600" />
-            <span>{notice}</span>
+        <div className="cat-notice">
+          <div className="flex min-w-0 items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span className="break-words">{notice}</span>
           </div>
 
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="text-blue-500 hover:text-blue-700"
+            className="cat-action shrink-0"
+            aria-label="Dismiss notification"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {/* Error */}
+      {/* Error notice */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} className="shrink-0" />
-          <span>{error}</span>
-
+        <div className="cat-error flex items-start gap-3 rounded-xl border p-4 text-sm">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1">{error}</span>
           <button
             type="button"
             onClick={() => void loadData()}
-            className="ml-auto font-semibold underline"
+            className="shrink-0 font-semibold underline underline-offset-2"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Categories
-            </span>
-            <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
+      {/* Statistics */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="cat-surface cat-metric">
+          <div className="flex items-center justify-between gap-2">
+            <span className="cat-metric-label">Total Categories</span>
+            <div className="cat-icon h-10 w-10">
               <Layers className="h-5 w-5" />
             </div>
           </div>
-
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {loading ? '...' : totalCategories}
-            </span>
-            <span className="text-xs font-medium text-emerald-600">
-              ({activeCategoriesCount} active)
+          <div className="mt-4 flex flex-wrap items-baseline gap-2">
+            <span className="cat-metric-value">{loading ? 'â€”' : totalCategories}</span>
+            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              {activeCategoriesCount} active
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Avg. Hourly Rate
-            </span>
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
+        <div className="cat-surface cat-metric">
+          <div className="flex items-center justify-between gap-2">
+            <span className="cat-metric-label">Average Hourly Rate</span>
+            <div className="cat-icon cat-icon-ember h-10 w-10">
               <DollarSign className="h-5 w-5" />
             </div>
           </div>
-
-          <div className="mt-3 flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              ₹{loading ? '...' : avgHourlyRate}
-            </span>
-            <span className="text-xs text-slate-500">/ hour base</span>
+          <div className="mt-4">
+            <span className="cat-metric-value">{loading ? 'â€”' : `â‚¹${avgHourlyRate}`}</span>
+            <span className="cat-muted ml-1 text-[11px]">/ hour</span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Avg Commission
-            </span>
-            <div className="rounded-xl bg-purple-50 p-2.5 text-purple-600">
+        <div className="cat-surface cat-metric">
+          <div className="flex items-center justify-between gap-2">
+            <span className="cat-metric-label">Average Commission</span>
+            <div className="cat-icon cat-icon-ember h-10 w-10">
               <Percent className="h-5 w-5" />
             </div>
           </div>
-
-          <div className="mt-3 flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {loading ? '...' : avgCommission}%
-            </span>
-            <span className="text-xs text-slate-500">platform fee</span>
+          <div className="mt-4">
+            <span className="cat-metric-value">{loading ? 'â€”' : `${avgCommission}%`}</span>
+            <span className="cat-muted ml-1 text-[11px]">platform fee</span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Active Helpers
-            </span>
-            <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600">
+        <div className="cat-surface cat-metric">
+          <div className="flex items-center justify-between gap-2">
+            <span className="cat-metric-label">Active Helpers</span>
+            <div className="cat-icon h-10 w-10">
               <Users className="h-5 w-5" />
             </div>
           </div>
-
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
-              {loading ? '...' : totalHelpers}
-            </span>
-            <span className="text-xs text-slate-500">across services</span>
+          <div className="mt-4">
+            <span className="cat-metric-value">{loading ? 'â€”' : totalHelpers}</span>
+            <span className="cat-muted ml-1 text-[11px]">across services</span>
           </div>
         </div>
       </div>
 
-      {/* Search and Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-
+      {/* Search and filters */}
+      <div className="cat-surface flex flex-col gap-3 p-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="cat-search-wrap xl:max-w-sm">
+          <Search className="cat-search-icon" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search categories..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:bg-white focus:ring-2 focus:ring-[var(--primary-color-soft)]"
+            className="cat-input cat-search-input"
+            aria-label="Search categories"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Status Filter */}
-          <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div
+            className="flex rounded-xl border p-1"
+            style={{
+              borderColor: 'var(--cat-border)',
+              background: 'var(--cat-bg)',
+            }}
+          >
             {(['ALL', 'ACTIVE', 'INACTIVE'] as CategoryStatusFilter[]).map((tab) => (
               <button
                 type="button"
                 key={tab}
                 onClick={() => setStatusFilter(tab)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-2 text-[11px] font-bold transition ${
                   statusFilter === tab
                     ? 'bg-primary-soft text-primary shadow-sm'
-                    : 'text-slate-500 hover:text-primary'
+                    : 'cat-muted hover:text-primary'
                 }`}
               >
                 {tab === 'ALL' ? 'All' : tab === 'ACTIVE' ? 'Active' : 'Inactive'}
@@ -991,46 +1387,48 @@ export default function Categories() {
             ))}
           </div>
 
-          {/* Sort */}
           <div className="relative">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-xs font-semibold text-slate-700 shadow-sm outline-none transition hover:bg-slate-50"
+              className="cat-input min-w-[145px] appearance-none pr-9"
             >
               <option value="name">Sort by Name</option>
               <option value="rate-desc">Highest Rate</option>
               <option value="rate-asc">Lowest Rate</option>
               <option value="commission">Commission</option>
             </select>
-
-            <ArrowUpDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <ArrowUpDown className="cat-muted pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
           </div>
 
-          {/* Grid / Table View */}
-          <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div
+            className="flex rounded-xl border p-1"
+            style={{
+              borderColor: 'var(--cat-border)',
+              background: 'var(--cat-bg)',
+            }}
+          >
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`rounded-lg p-1.5 transition ${
-                viewMode === 'grid'
-                  ? 'bg-primary-soft text-primary shadow-sm'
-                  : 'text-slate-400 hover:text-slate-600'
+              className={`cat-action ${
+                viewMode === 'grid' ? 'bg-primary-soft text-primary' : 'cat-muted'
               }`}
               title="Grid view"
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
             >
               <LayoutGrid className="h-4 w-4" />
             </button>
-
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`rounded-lg p-1.5 transition ${
-                viewMode === 'table'
-                  ? 'bg-primary-soft text-primary shadow-sm'
-                  : 'text-slate-400 hover:text-slate-600'
+              className={`cat-action ${
+                viewMode === 'table' ? 'bg-primary-soft text-primary' : 'cat-muted'
               }`}
               title="Table view"
+              aria-label="Table view"
+              aria-pressed={viewMode === 'table'}
             >
               <List className="h-4 w-4" />
             </button>
@@ -1038,227 +1436,259 @@ export default function Categories() {
         </div>
       </div>
 
-      {/* Main Content */}
+      {/* Category content */}
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-          <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
-          <p className="text-sm font-medium">Loading live categories and pricing...</p>
+        <div className="cat-surface flex min-h-64 flex-col items-center justify-center p-10 text-center">
+          <RefreshCw className="mb-3 h-7 w-7 animate-spin text-primary" />
+          <p className="text-sm font-semibold" style={{ color: 'var(--cat-text)' }}>
+            Loading categories and pricing...
+          </p>
+          <p className="cat-muted mt-1 text-xs">Please wait while we retrieve the latest data.</p>
         </div>
       ) : filteredCategories.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
-          <Tag className="h-10 w-10 text-slate-300" />
-
-          <h3 className="mt-3 text-base font-semibold text-slate-800">No categories found</h3>
-
-          <p className="mt-1 text-xs text-slate-500">
+        <div className="cat-surface flex min-h-64 flex-col items-center justify-center p-8 text-center">
+          <div className="cat-icon mb-3 h-14 w-14">
+            <Tag className="h-6 w-6" />
+          </div>
+          <h3 className="text-base font-bold" style={{ color: 'var(--cat-text)' }}>
+            No categories found
+          </h3>
+          <p className="cat-muted mt-1 max-w-sm text-xs leading-5">
             {search
               ? 'Try clearing or updating your search keywords.'
-              : 'Get started by creating your first category.'}
+              : 'Get started by creating your first service category.'}
           </p>
+          {!search && (
+            <button type="button" onClick={openAddModal} className="cat-primary-button mt-4">
+              <Plus className="h-4 w-4" />
+              Add Category
+            </button>
+          )}
         </div>
       ) : viewMode === 'grid' ? (
-        /* GRID VIEW */
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {filteredCategories.map((cat) => {
             const IconComp = getIconComponent(cat.iconName)
-
             const helperRate = calcHelperRate(cat.baseHourlyRate, cat.commissionPercent)
 
             return (
-              <div
-                key={cat.id}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="h-11 w-11 overflow-hidden rounded-xl bg-primary-soft text-primary transition group-hover:ring-2 group-hover:ring-primary/20">
-                        {cat.imageObjectKey ? (
-                          <img
-                            src={`/api/v1/catalog-media/categories/${cat.id}/image`}
-                            alt={cat.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center">
-                            <IconComp className="h-5 w-5" />
-                          </div>
-                        )}
-                      </div>
-
-                      <div>
-                        <h3 className="font-bold text-slate-900">{cat.name}</h3>
-                        <p className="text-xs text-slate-500">ID: #{cat.id}</p>
-                      </div>
+              <article key={cat.id} className="cat-card flex min-w-0 flex-col p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="cat-icon h-12 w-12 overflow-hidden">
+                      {cat.imageObjectKey ? (
+                        <img
+                          src={`/api/v1/catalog-media/categories/${cat.id}/image`}
+                          alt={cat.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <IconComp className="h-5 w-5" />
+                      )}
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => void toggleStatus(cat.id)}
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
-                        cat.active
-                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {cat.active ? 'Active' : 'Inactive'}
-                    </button>
+                    <div className="min-w-0">
+                      <h3
+                        className="truncate text-sm font-extrabold"
+                        style={{ color: 'var(--cat-text)' }}
+                      >
+                        {cat.name}
+                      </h3>
+                      <p className="cat-muted mt-1 truncate text-[11px]">ID: #{cat.id}</p>
+                    </div>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                    {cat.description || 'No description provided.'}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void toggleStatus(cat.id)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-bold ${
+                      cat.active ? 'cat-status-active' : 'cat-status-inactive'
+                    }`}
+                    aria-label={`Set ${cat.name} ${cat.active ? 'inactive' : 'active'}`}
+                  >
+                    {cat.active ? 'Active' : 'Inactive'}
+                  </button>
+                </div>
 
-                  {/* Pricing Matrix */}
-                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
-                    <div>
-                      <span className="text-[11px] text-slate-500">Hourly Rate</span>
-                      <p className="font-bold text-slate-900">₹{cat.baseHourlyRate}/hr</p>
-                    </div>
+                <p className="cat-muted mt-4 min-h-10 text-xs leading-5">
+                  {cat.description || 'No description provided.'}
+                </p>
 
-                    <div>
-                      <span className="text-[11px] text-slate-500">Commission</span>
-                      <p className="font-bold text-primary">{cat.commissionPercent}%</p>
-                    </div>
+                <div
+                  className="mt-4 grid grid-cols-2 gap-2 rounded-xl p-3.5"
+                  style={{ background: 'var(--cat-bg)' }}
+                >
+                  <div className="min-w-0">
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Hourly Rate
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                      â‚¹{cat.baseHourlyRate}
+                      <span className="cat-muted text-[10px]">/hr</span>
+                    </p>
+                  </div>
 
-                    <div>
-                      <span className="text-[11px] text-slate-500">Min. Hours</span>
-                      <p className="font-medium text-slate-800">{cat.minimumHours} hr(s)</p>
-                    </div>
+                  <div className="min-w-0">
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Commission
+                    </p>
+                    <p className="cat-ember-text mt-1 text-sm font-extrabold">
+                      {cat.commissionPercent}%
+                    </p>
+                  </div>
 
-                    <div>
-                      <span className="text-[11px] text-slate-500">Helper Earns</span>
-                      <p className="font-medium text-emerald-700">₹{helperRate}/hr</p>
-                    </div>
+                  <div
+                    className="min-w-0 border-t pt-2"
+                    style={{ borderColor: 'var(--cat-border)' }}
+                  >
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Minimum Hours
+                    </p>
+                    <p className="mt-1 text-sm font-bold" style={{ color: 'var(--cat-text)' }}>
+                      {cat.minimumHours} hr(s)
+                    </p>
+                  </div>
+
+                  <div
+                    className="min-w-0 border-t pt-2"
+                    style={{ borderColor: 'var(--cat-border)' }}
+                  >
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Helper Payout
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
+                      â‚¹{helperRate}/hr
+                    </p>
                   </div>
                 </div>
 
-                {/* Footer */}
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  <span>{cat.activeHelpersCount} Helpers registered</span>
+                <div
+                  className="mt-auto flex items-center justify-between gap-2 border-t pt-4"
+                  style={{ borderColor: 'var(--cat-border)' }}
+                >
+                  <span className="cat-muted min-w-0 truncate text-[11px]">
+                    <Users className="mr-1 inline h-3.5 w-3.5" />
+                    {cat.activeHelpersCount} Helpers
+                  </span>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       onClick={() => void openTasksModal(cat)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary-soft hover:text-primary"
+                      className="cat-action"
                       title="Manage tasks"
                       aria-label={`Manage tasks for ${cat.name}`}
                     >
                       <Layers className="h-4 w-4" />
                     </button>
-
                     <button
                       type="button"
                       onClick={() => openEditModal(cat)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary-soft hover:text-primary"
-                      title="Edit Category & Pricing"
+                      className="cat-action"
+                      title="Edit category"
+                      aria-label={`Edit ${cat.name}`}
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
-
                     <button
                       type="button"
                       onClick={() => void handleDeleteCategory(cat)}
                       disabled={deletingCategoryId === cat.id}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                      title={`Delete ${cat.name}`}
+                      className="cat-action cat-action-danger"
+                      title="Delete category"
                       aria-label={`Delete ${cat.name}`}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      {deletingCategoryId === cat.id ? (
+                        <RefreshCw className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
       ) : (
-        /* TABLE VIEW */
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold text-slate-600">
+        <div className="cat-table-wrap">
+          <table className="cat-table">
+            <thead>
               <tr>
-                <th className="px-5 py-3.5">Category</th>
-                <th className="px-5 py-3.5">Base Rate</th>
-                <th className="px-5 py-3.5">Min. Hours</th>
-                <th className="px-5 py-3.5">Commission</th>
-                <th className="px-5 py-3.5">Helper Payout</th>
-                <th className="px-5 py-3.5">Order</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th>Category</th>
+                <th>Base Rate</th>
+                <th>Min. Hours</th>
+                <th>Commission</th>
+                <th>Helper Payout</th>
+                <th>Order</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody>
               {filteredCategories.map((cat) => {
                 const helperRate = calcHelperRate(cat.baseHourlyRate, cat.commissionPercent)
 
                 return (
-                  <tr key={cat.id} className="transition hover:bg-slate-50/80">
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
-                      <div>
-                        <p>{cat.name}</p>
-                        <p className="text-xs font-normal text-slate-400">#{cat.id}</p>
+                  <tr key={cat.id}>
+                    <td>
+                      <div className="font-bold" style={{ color: 'var(--cat-text)' }}>
+                        {cat.name}
                       </div>
+                      <div className="cat-muted mt-1 text-[10px]">#{cat.id}</div>
                     </td>
-
-                    <td className="px-5 py-3.5 font-bold text-slate-900">₹{cat.baseHourlyRate}</td>
-
-                    <td className="px-5 py-3.5">{cat.minimumHours} hrs</td>
-
-                    <td className="px-5 py-3.5 font-semibold text-primary">
-                      {cat.commissionPercent}%
+                    <td className="font-bold">â‚¹{cat.baseHourlyRate}</td>
+                    <td>{cat.minimumHours} hrs</td>
+                    <td className="cat-ember-text font-bold">{cat.commissionPercent}%</td>
+                    <td className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      â‚¹{helperRate}
                     </td>
-
-                    <td className="px-5 py-3.5 font-medium text-emerald-700">₹{helperRate}</td>
-
-                    <td className="px-5 py-3.5">{cat.displayOrder ?? 0}</td>
-
-                    <td className="px-5 py-3.5">
+                    <td>{cat.displayOrder ?? 0}</td>
+                    <td>
                       <button
                         type="button"
                         onClick={() => void toggleStatus(cat.id)}
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
-                          cat.active
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-slate-100 text-slate-600'
+                        className={`rounded-full px-3 py-1 text-[10px] font-bold ${
+                          cat.active ? 'cat-status-active' : 'cat-status-inactive'
                         }`}
                       >
                         {cat.active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
-
-                    <td className="px-5 py-3.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => void openTasksModal(cat)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-primary"
-                        title="Manage tasks"
-                        aria-label={`Manage tasks for ${cat.name}`}
-                      >
-                        <Layers className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(cat)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800"
-                        title="Edit"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteCategory(cat)}
-                        disabled={deletingCategoryId === cat.id}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                        title={`Delete ${cat.name}`}
-                        aria-label={`Delete ${cat.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                    <td>
+                      <div className="flex justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void openTasksModal(cat)}
+                          className="cat-action"
+                          title="Manage tasks"
+                          aria-label={`Manage tasks for ${cat.name}`}
+                        >
+                          <Layers className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(cat)}
+                          className="cat-action"
+                          title="Edit category"
+                          aria-label={`Edit ${cat.name}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteCategory(cat)}
+                          disabled={deletingCategoryId === cat.id}
+                          className="cat-action cat-action-danger"
+                          title="Delete category"
+                          aria-label={`Delete ${cat.name}`}
+                        >
+                          {deletingCategoryId === cat.id ? (
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 )
@@ -1268,631 +1698,668 @@ export default function Categories() {
         </div>
       )}
 
-      {/* ADD / EDIT CATEGORY MODAL */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6">
-          <div className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:max-h-[calc(100vh-3rem)]">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-700 sm:px-6">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                {editingCategory ? 'Edit Category & Pricing' : 'Add New Category'}
-              </h2>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsModalOpen(false)
-                  setAcceptPolicies(false)
-                  setFormError(null)
-                }}
-                className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
-                aria-label="Close category modal"
+      {/* Add / Edit Category Modal */}
+      {isModalOpen &&
+        createPortal(
+          <div className="categories-page cat-modal-portal cat-category-modal-portal">
+            <div className="cat-modal-overlay">
+              <div
+                className="cat-modal-panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="category-modal-title"
               >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="min-h-0 space-y-4 overflow-y-auto p-5 sm:p-6">
-              {/* Category Name */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Category Name *
-                </label>
-
-                <input
-                  type="text"
-                  required
-                  value={formName}
-                  onChange={(e) => {
-                    const value = e.target.value
-
-                    setFormName(value)
-                    setFormError(null)
-
-                    if (value === '') {
-                      setFormNameError('')
-                    } else if (!/^[A-Za-z ]*$/.test(value)) {
-                      setFormNameError('Category name can contain only letters and spaces')
-                    } else {
-                      setFormNameError('')
-                    }
-                  }}
-                  placeholder="e.g. Electrician, Carpentry"
-                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
-                />
-
-                {formNameError && <p className="mt-1 text-xs text-red-600">{formNameError}</p>}
-              </div>
-
-              {/* Description */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">Description</label>
-
-                <textarea
-                  rows={2}
-                  value={formDesc}
-                  onChange={(e) => {
-                    setFormDesc(e.target.value)
-                    setFormError(null)
-                  }}
-                  placeholder="Summary of service tasks and scope..."
-                  className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
-                />
-              </div>
-
-              {/* Display Order and Category Image */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Display order
-                  </label>
-
-                  <input
-                    type="number"
-                    min={0}
-                    value={formDisplayOrder}
-                    onChange={(e) => setFormDisplayOrder(Math.max(0, Number(e.target.value) || 0))}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Category image
-                  </label>
-
-                  <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-                    <Upload className="h-4 w-4" />
-
-                    <span className="max-w-[150px] truncate">
-                      {formImage
-                        ? formImage.name
-                        : editingCategory
-                          ? 'Replace image'
-                          : 'Upload image'}
-                    </span>
-
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg"
-                      className="hidden"
-                      onChange={(e) => setFormImage(e.target.files?.[0] ?? null)}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              {/* Existing Category Image */}
-              {editingCategory && (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-                    {editingCategory.imageObjectKey ? (
-                      <img
-                        src={`/api/v1/catalog-media/categories/${editingCategory.id}/image`}
-                        alt={editingCategory.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-slate-400">
-                        <ImageIcon className="h-5 w-5" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                      Customer image preview
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      PNG or JPEG · catalog media API
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void openTasksModal(editingCategory)}
-                    className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary dark:border-slate-700 dark:text-slate-200"
-                  >
-                    Manage tasks
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleCategoryImageRemove()}
-                    disabled={categoryImageBusy || !editingCategory.imageObjectKey}
-                    className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900 dark:hover:bg-red-950/40"
-                  >
-                    {categoryImageBusy ? 'Removing...' : 'Remove'}
-                  </button>
-                </div>
-              )}
-
-              {/* Pricing */}
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Base Rate (₹/hr) *
-                  </label>
-
-                  <input
-                    type="number"
-                    min={1}
-                    required
-                    value={formRate}
-                    onChange={(e) => {
-                      setFormRate(Number(e.target.value))
-                      setFormError(null)
-                    }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">Min Hours *</label>
-
-                  <input
-                    type="number"
-                    min={0.5}
-                    step={0.5}
-                    required
-                    value={formMinHours}
-                    onChange={(e) => {
-                      setFormMinHours(Number(e.target.value))
-                      setFormError(null)
-                    }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Commission % *
-                  </label>
-
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={formCommission}
-                    onChange={(e) => {
-                      const value = e.target.value
-
-                      setFormCommission(value === '' ? '' : Number(value))
-
-                      setFormError(null)
-                    }}
-                    className="mt-1.5 block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color-soft)]"
-                  />
-                </div>
-              </div>
-
-              {/* Helper Payout */}
-              <div className="flex justify-between rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-                <span>Calculated Helper Payout:</span>
-
-                <span className="font-bold text-emerald-700">
-                  {formCommission === ''
-                    ? '—'
-                    : `₹${calcHelperRate(formRate, formCommission)} / hr`}
-                </span>
-              </div>
-
-              {/* Active */}
-              <div className="flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
-                  id="form-active"
-                  checked={formActive}
-                  onChange={(e) => {
-                    setFormActive(e.target.checked)
-                    setFormError(null)
-                  }}
-                  className="h-4 w-4 rounded border-slate-300 accent-[var(--primary-color)]"
-                />
-
-                <label htmlFor="form-active" className="text-xs font-semibold text-slate-700">
-                  Active (available for customer booking)
-                </label>
-              </div>
-
-              {/* Policies */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex items-start gap-2">
-                  <input
-                    type="checkbox"
-                    id="accept-policies"
-                    checked={acceptPolicies}
-                    onChange={(e) => {
-                      setAcceptPolicies(e.target.checked)
-                      setFormError(null)
-                    }}
-                    required
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[var(--primary-color)]"
-                  />
-
-                  <div className="text-xs leading-5 text-slate-600">
-                    <p>
-                      <label htmlFor="accept-policies">I agree to the </label>
-
-                      <Link
-                        to={ROUTE_PATHS.termsAndConditions}
-                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75"
+                <div className="cat-modal-header">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="cat-icon h-10 w-10">
+                      <Tag className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2
+                        id="category-modal-title"
+                        className="text-base font-extrabold"
+                        style={{ color: 'var(--cat-text)' }}
                       >
-                        Terms &amp; Conditions
-                      </Link>
-
-                      <span> and </span>
-
-                      <Link
-                        to={ROUTE_PATHS.privacyPolicy}
-                        className="font-semibold text-primary underline underline-offset-2 hover:opacity-75"
-                      >
-                        Privacy Policy
-                      </Link>
-
-                      <span>.</span>
-                    </p>
-
-                    <p className="mt-1 text-[11px] text-slate-500">
-                      The official policy documents have not been published in this app yet.
-                    </p>
+                        {editingCategory ? 'Edit Category & Pricing' : 'Add New Category'}
+                      </h2>
+                      <p className="cat-muted mt-0.5 text-[11px]">
+                        Configure service details and pricing information.
+                      </p>
+                    </div>
                   </div>
-                </div>
-
-                {!acceptPolicies && (
-                  <p className="mt-2 pl-6 text-[11px] text-slate-500">
-                    Please accept both policies before submitting the form.
-                  </p>
-                )}
-              </div>
-
-              {formError && <p className="mt-1 text-xs text-red-600">{formError}</p>}
-
-              {/* Category Form Actions */}
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(false)
-                    setAcceptPolicies(false)
-                    setFormError(null)
-                  }}
-                  disabled={isSubmitting}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !acceptPolicies}
-                  className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isSubmitting
-                    ? 'Saving...'
-                    : editingCategory
-                      ? 'Update Category'
-                      : 'Create Category'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* TASK MANAGEMENT MODAL */}
-      {tasksModalCategory && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6">
-          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-            {/* Task Modal Header */}
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-700">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Task Management
-                </h2>
-
-                <p className="mt-1 text-xs text-slate-500">Category: {tasksModalCategory.name}</p>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeTasksModal}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
-                aria-label="Close task management"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Task Modal Body */}
-            <div className="min-h-0 space-y-4 overflow-y-auto p-5">
-              {/* Task Error */}
-              {taskError && (
-                <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-                  <div className="flex items-center gap-2">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    <span>{taskError}</span>
-                  </div>
-
                   <button
                     type="button"
-                    onClick={() => setTaskError(null)}
-                    aria-label="Dismiss task error"
+                    onClick={closeCategoryModal}
+                    className="cat-action"
+                    aria-label="Close category modal"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
-              )}
 
-              {/* Add Task Button */}
-              {!isTaskFormOpen && (
-                <button
-                  type="button"
-                  onClick={() => openTaskEditor()}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add Task
-                </button>
-              )}
-
-              {/* Task Add / Edit Form */}
-              {isTaskFormOpen && (
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                  <h3 className="font-semibold text-slate-900 dark:text-white">
-                    {taskEditor ? 'Edit Task' : 'Create New Task'}
-                  </h3>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                      Task Name *
-                    </label>
-
-                    <input
-                      type="text"
-                      value={taskName}
-                      onChange={(e) => {
-                        setTaskName(e.target.value)
-                        setTaskError(null)
-                      }}
-                      placeholder="Enter task name"
-                      maxLength={120}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                      Description
-                    </label>
-
-                    <textarea
-                      rows={3}
-                      value={taskDescription}
-                      onChange={(e) => setTaskDescription(e.target.value)}
-                      placeholder="Describe this task..."
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <form onSubmit={handleSubmit} className="cat-modal-form">
+                  <div className="cat-modal-body space-y-5">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        Display Order
-                      </label>
-
+                      <label className="cat-label">Category Name *</label>
                       <input
-                        type="number"
-                        min={0}
-                        value={taskDisplayOrder}
-                        onChange={(e) =>
-                          setTaskDisplayOrder(Math.max(0, Number(e.target.value) || 0))
-                        }
-                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        type="text"
+                        required
+                        value={formName}
+                        onChange={(e) => {
+                          const value = e.target.value
+                          setFormName(value)
+                          setFormError(null)
+
+                          if (value === '') {
+                            setFormNameError('')
+                          } else if (!/^[A-Za-z ]*$/.test(value)) {
+                            setFormNameError('Category name can contain only letters and spaces')
+                          } else {
+                            setFormNameError('')
+                          }
+                        }}
+                        placeholder="e.g. Electrician, Carpentry"
+                        className="cat-input"
+                      />
+                      {formNameError && (
+                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                          {formNameError}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="cat-label">Description</label>
+                      <textarea
+                        rows={3}
+                        value={formDesc}
+                        onChange={(e) => {
+                          setFormDesc(e.target.value)
+                          setFormError(null)
+                        }}
+                        placeholder="Summary of service tasks and scope..."
+                        className="cat-input resize-y"
                       />
                     </div>
 
-                    <label className="flex items-center gap-2 self-end pb-3 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="cat-label">Display Order</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={formDisplayOrder}
+                          onChange={(e) =>
+                            setFormDisplayOrder(Math.max(0, Number(e.target.value) || 0))
+                          }
+                          className="cat-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="cat-label">Category Image</label>
+                        <label className="cat-secondary-button w-full cursor-pointer">
+                          <Upload className="h-4 w-4" />
+                          <span className="max-w-[200px] truncate">
+                            {formImage
+                              ? formImage.name
+                              : editingCategory
+                                ? 'Replace image'
+                                : 'Upload image'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            className="hidden"
+                            onChange={(e) => setFormImage(e.target.files?.[0] ?? null)}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    {editingCategory && (
+                      <div className="cat-soft-panel flex flex-wrap items-center gap-3 p-3">
+                        <div className="cat-icon h-14 w-14 overflow-hidden">
+                          {editingCategory.imageObjectKey ? (
+                            <img
+                              src={`/api/v1/catalog-media/categories/${editingCategory.id}/image`}
+                              alt={editingCategory.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <ImageIcon className="h-5 w-5" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold" style={{ color: 'var(--cat-text)' }}>
+                            Current category image
+                          </p>
+                          <p className="cat-muted mt-1 text-[10px]">
+                            PNG or JPEG Â· catalog media API
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const category = editingCategory
+                            if (!category || isSubmitting) return
+                            setIsModalOpen(false)
+                            void openTasksModal(category)
+                          }}
+                          disabled={isSubmitting}
+                          className="cat-secondary-button"
+                        >
+                          <Layers className="h-3.5 w-3.5" />
+                          Manage Tasks
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleCategoryImageRemove()}
+                          disabled={categoryImageBusy || !editingCategory.imageObjectKey}
+                          className="cat-secondary-button text-red-600"
+                        >
+                          {categoryImageBusy ? 'Removing...' : 'Remove Image'}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Pricing configuration */}
+                    <div className="cat-soft-panel p-4">
+                      <div className="mb-3 flex items-center gap-2">
+                        <div className="cat-icon h-8 w-8">
+                          <DollarSign className="h-4 w-4" />
+                        </div>
+                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                          Pricing Configuration
+                        </h3>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
+                          <label className="cat-label">Base Rate (â‚¹/hr) *</label>
+                          <input
+                            type="number"
+                            min={1}
+                            required
+                            value={formRate}
+                            onChange={(e) => {
+                              setFormRate(Number(e.target.value))
+                              setFormError(null)
+                            }}
+                            className="cat-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="cat-label">Min Hours *</label>
+                          <input
+                            type="number"
+                            min={0.5}
+                            step={0.5}
+                            required
+                            value={formMinHours}
+                            onChange={(e) => {
+                              setFormMinHours(Number(e.target.value))
+                              setFormError(null)
+                            }}
+                            className="cat-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="cat-label">Commission % *</label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            step={1}
+                            value={formCommission}
+                            onChange={(e) => {
+                              const value = e.target.value
+                              setFormCommission(value === '' ? '' : Number(value))
+                              setFormError(null)
+                            }}
+                            className="cat-input"
+                          />
+                        </div>
+                      </div>
+
+                      <div
+                        className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
+                        style={{
+                          borderColor: 'var(--cat-border)',
+                          background: 'var(--cat-card)',
+                        }}
+                      >
+                        <span className="cat-muted text-xs font-semibold">
+                          Calculated Helper Payout
+                        </span>
+                        <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
+                          {formCommission === ''
+                            ? 'â€”'
+                            : `â‚¹${calcHelperRate(formRate, formCommission)} / hr`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Active status */}
+                    <label
+                      className="flex cursor-pointer items-center gap-2 text-xs font-semibold"
+                      style={{ color: 'var(--cat-text)' }}
+                    >
                       <input
                         type="checkbox"
-                        checked={taskActive}
-                        onChange={(e) => setTaskActive(e.target.checked)}
-                        className="h-4 w-4 accent-[var(--primary-color)]"
+                        checked={formActive}
+                        onChange={(e) => {
+                          setFormActive(e.target.checked)
+                          setFormError(null)
+                        }}
+                        className="h-4 w-4 rounded"
                       />
-                      Active Task
+                      Active â€” available for customer booking
                     </label>
+
+                    {/* Policy acceptance */}
+                    <div className="cat-soft-panel p-3.5">
+                      <div className="flex items-start gap-2.5">
+                        <input
+                          type="checkbox"
+                          id="accept-policies"
+                          checked={acceptPolicies}
+                          onChange={(e) => {
+                            setAcceptPolicies(e.target.checked)
+                            setFormError(null)
+                          }}
+                          required
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded"
+                        />
+                        <div className="min-w-0 text-xs leading-5">
+                          <p style={{ color: 'var(--cat-text)' }}>
+                            <label htmlFor="accept-policies">I agree to the </label>
+                            <Link
+                              to={ROUTE_PATHS.termsAndConditions}
+                              className="cat-primary-text font-bold underline underline-offset-2"
+                            >
+                              Terms &amp; Conditions
+                            </Link>
+                            {' and '}
+                            <Link
+                              to={ROUTE_PATHS.privacyPolicy}
+                              className="cat-primary-text font-bold underline underline-offset-2"
+                            >
+                              Privacy Policy
+                            </Link>
+                            .
+                          </p>
+                          <p className="cat-muted mt-1 text-[10px]">
+                            The official policy documents have not been published in this app yet.
+                          </p>
+                        </div>
+                      </div>
+                      {!acceptPolicies && (
+                        <p className="cat-muted mt-2 pl-6 text-[10px]">
+                          Please accept both policies before submitting the form.
+                        </p>
+                      )}
+                    </div>
+
+                    {formError && (
+                      <div className="cat-error rounded-xl border p-3 text-xs">{formError}</div>
+                    )}
                   </div>
 
-                  <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                  <div className="cat-modal-footer flex-col-reverse sm:flex-row">
                     <button
                       type="button"
-                      onClick={() => {
-                        setIsTaskFormOpen(false)
-                        setTaskEditor(null)
-                        setTaskName('')
-                        setTaskDescription('')
-                        setTaskActive(true)
-                        setTaskDisplayOrder(categoryTasks.length)
-                        setTaskError(null)
-                      }}
-                      disabled={tasksLoading}
-                      className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-white dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                      onClick={closeCategoryModal}
+                      disabled={isSubmitting}
+                      className="cat-secondary-button w-full sm:w-auto"
                     >
                       Cancel
                     </button>
-
                     <button
-                      type="button"
-                      onClick={() => void saveTask()}
-                      disabled={tasksLoading || !taskName.trim()}
-                      className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold disabled:opacity-50"
+                      type="submit"
+                      disabled={isSubmitting || !acceptPolicies}
+                      className="cat-primary-button w-full sm:w-auto"
                     >
-                      {tasksLoading ? 'Saving...' : taskEditor ? 'Update Task' : 'Create Task'}
+                      {isSubmitting
+                        ? 'Saving...'
+                        : editingCategory
+                          ? 'Update Category'
+                          : 'Create Category'}
                     </button>
                   </div>
-                </div>
-              )}
+                </form>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
 
-              {/* Existing Tasks */}
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Existing Tasks ({categoryTasks.length})
-                  </h3>
-
+      {/* Task Management Modal */}
+      {tasksModalCategory &&
+        createPortal(
+          <div className="categories-page cat-modal-portal cat-task-modal-portal">
+            <div className="cat-modal-overlay cat-task-overlay">
+              <div
+                className="cat-modal-panel cat-task-panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="task-modal-title"
+              >
+                <div className="cat-modal-header">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="cat-icon h-10 w-10">
+                      <Layers className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2
+                        id="task-modal-title"
+                        className="text-base font-extrabold"
+                        style={{ color: 'var(--cat-text)' }}
+                      >
+                        Task Management
+                      </h2>
+                      <p className="cat-muted mt-0.5 truncate text-[11px]">
+                        Category: {tasksModalCategory.name}
+                      </p>
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => void refreshTasks()}
-                    disabled={tasksLoading}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    onClick={closeTasksModal}
+                    className="cat-action"
+                    aria-label="Close task management"
                   >
-                    <RefreshCw className={`h-3.5 w-3.5 ${tasksLoading ? 'animate-spin' : ''}`} />
-                    Refresh
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
 
-                {tasksLoading && categoryTasks.length === 0 ? (
-                  <div className="py-10 text-center text-sm text-slate-500">
-                    <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin text-primary" />
-                    Loading tasks...
-                  </div>
-                ) : categoryTasks.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center dark:border-slate-700">
-                    <Layers className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-
-                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      No tasks found
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      Add your first task to this category.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {categoryTasks.map((task) => (
-                      <div
-                        key={task.id}
-                        className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/40 sm:flex-row sm:items-center"
-                      >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-soft text-primary">
-                          <ImageIcon className="h-5 w-5" />
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                              {task.name}
-                            </h4>
-
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                task.active
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-slate-100 text-slate-600'
-                              }`}
-                            >
-                              {task.active ? 'Active' : 'Inactive'}
-                            </span>
-                          </div>
-
-                          <p className="mt-1 text-xs text-slate-500">
-                            {task.description || 'No description provided.'}
-                          </p>
-
-                          <p className="mt-1 text-[11px] text-slate-400">
-                            Display order: {task.displayOrder ?? 0}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          {/* Upload Task Image */}
-                          <label
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-primary hover:text-primary dark:border-slate-600 dark:text-slate-200 ${
-                              taskImageBusyId !== null ? 'pointer-events-none opacity-50' : ''
-                            }`}
-                          >
-                            <Upload className="h-3.5 w-3.5" />
-
-                            {taskImageBusyId === String(task.id) ? 'Working...' : 'Upload Image'}
-
-                            <input
-                              type="file"
-                              accept="image/png,image/jpeg"
-                              className="hidden"
-                              disabled={taskImageBusyId !== null}
-                              onChange={(e) => {
-                                const file = e.target.files?.[0]
-
-                                if (file) {
-                                  void handleTaskImage(task, file)
-                                }
-
-                                e.target.value = ''
-                              }}
-                            />
-                          </label>
-
-                          {/* Remove Task Image */}
-                          <button
-                            type="button"
-                            onClick={() => void handleTaskImageRemove(task)}
-                            disabled={taskImageBusyId !== null}
-                            className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                          >
-                            Remove Image
-                          </button>
-
-                          {/* Edit Task */}
-                          <button
-                            type="button"
-                            onClick={() => openTaskEditor(task)}
-                            className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-primary hover:bg-primary-soft hover:text-primary dark:border-slate-600"
-                            title="Edit task"
-                          >
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                        </div>
+                <div className="cat-modal-body space-y-5">
+                  {taskError && (
+                    <div className="cat-error flex items-start justify-between gap-3 rounded-xl border p-3 text-xs">
+                      <div className="flex min-w-0 items-start gap-2">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{taskError}</span>
                       </div>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={() => setTaskError(null)}
+                        aria-label="Dismiss task error"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {!isTaskFormOpen && (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                          Category Tasks
+                        </h3>
+                        <p className="cat-muted mt-1 text-[11px]">
+                          Add and maintain the tasks available under this category.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openTaskEditor()}
+                        className="cat-primary-button"
+                      >
+                        <Plus className="h-4 w-4" />
+                        Add Task
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Task editor */}
+                  {isTaskFormOpen && (
+                    <div className="cat-soft-panel space-y-4 p-4">
+                      <div className="flex items-center gap-2">
+                        <div className="cat-icon h-8 w-8">
+                          <Edit2 className="h-4 w-4" />
+                        </div>
+                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                          {taskEditor ? 'Edit Task' : 'Create New Task'}
+                        </h3>
+                      </div>
+
+                      <div>
+                        <label className="cat-label">Task Name *</label>
+                        <input
+                          type="text"
+                          value={taskName}
+                          onChange={(e) => {
+                            setTaskName(e.target.value)
+                            setTaskError(null)
+                          }}
+                          placeholder="Enter task name"
+                          maxLength={120}
+                          className="cat-input"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="cat-label">Description</label>
+                        <textarea
+                          rows={3}
+                          value={taskDescription}
+                          onChange={(e) => setTaskDescription(e.target.value)}
+                          placeholder="Describe this task..."
+                          className="cat-input resize-y"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="cat-label">Display Order</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={taskDisplayOrder}
+                            onChange={(e) =>
+                              setTaskDisplayOrder(Math.max(0, Number(e.target.value) || 0))
+                            }
+                            className="cat-input"
+                          />
+                        </div>
+                        <label
+                          className="flex cursor-pointer items-center gap-2 self-center pt-2 text-xs font-semibold"
+                          style={{ color: 'var(--cat-text)' }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={taskActive}
+                            onChange={(e) => setTaskActive(e.target.checked)}
+                            className="h-4 w-4"
+                          />
+                          Active Task
+                        </label>
+                      </div>
+
+                      <div
+                        className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end"
+                        style={{ borderColor: 'var(--cat-border)' }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsTaskFormOpen(false)
+                            setTaskEditor(null)
+                            setTaskName('')
+                            setTaskDescription('')
+                            setTaskActive(true)
+                            setTaskDisplayOrder(categoryTasks.length)
+                            setTaskError(null)
+                          }}
+                          disabled={tasksLoading}
+                          className="cat-secondary-button"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void saveTask()}
+                          disabled={tasksLoading || !taskName.trim()}
+                          className="cat-primary-button"
+                        >
+                          {tasksLoading ? 'Saving...' : taskEditor ? 'Update Task' : 'Create Task'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Existing tasks */}
+                  <div>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                          Existing Tasks
+                        </h3>
+                        <p className="cat-muted mt-1 text-[11px]">
+                          {categoryTasks.length} task
+                          {categoryTasks.length === 1 ? '' : 's'} configured
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void refreshTasks()}
+                        disabled={tasksLoading}
+                        className="cat-secondary-button"
+                      >
+                        <RefreshCw
+                          className={`h-3.5 w-3.5 ${tasksLoading ? 'animate-spin' : ''}`}
+                        />
+                        Refresh
+                      </button>
+                    </div>
+
+                    {tasksLoading && categoryTasks.length === 0 ? (
+                      <div className="flex min-h-40 flex-col items-center justify-center">
+                        <RefreshCw className="mb-2 h-6 w-6 animate-spin text-primary" />
+                        <p className="cat-muted text-xs">Loading tasks...</p>
+                      </div>
+                    ) : categoryTasks.length === 0 ? (
+                      <div className="cat-soft-panel flex min-h-40 flex-col items-center justify-center p-6 text-center">
+                        <div className="cat-icon mb-3 h-12 w-12">
+                          <Layers className="h-5 w-5" />
+                        </div>
+                        <p className="text-sm font-bold" style={{ color: 'var(--cat-text)' }}>
+                          No tasks found
+                        </p>
+                        <p className="cat-muted mt-1 text-xs">
+                          Add your first task to this category.
+                        </p>
+                        {!isTaskFormOpen && (
+                          <button
+                            type="button"
+                            onClick={() => openTaskEditor()}
+                            className="cat-primary-button mt-4"
+                          >
+                            <Plus className="h-4 w-4" />
+                            Add Task
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {categoryTasks.map((task) => (
+                          <article
+                            key={task.id}
+                            className="cat-card flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-center"
+                          >
+                            <div className="cat-icon h-12 w-12">
+                              <ImageIcon className="h-5 w-5" />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4
+                                  className="text-sm font-extrabold"
+                                  style={{ color: 'var(--cat-text)' }}
+                                >
+                                  {task.name}
+                                </h4>
+                                <span
+                                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                                    task.active ? 'cat-status-active' : 'cat-status-inactive'
+                                  }`}
+                                >
+                                  {task.active ? 'Active' : 'Inactive'}
+                                </span>
+                              </div>
+                              <p className="cat-muted mt-1 break-words text-xs leading-5">
+                                {task.description || 'No description provided.'}
+                              </p>
+                              <p className="cat-muted mt-1 text-[10px]">
+                                Display order: {task.displayOrder ?? 0}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                              <label
+                                className={`cat-secondary-button cursor-pointer ${
+                                  taskImageBusyId !== null ? 'pointer-events-none opacity-50' : ''
+                                }`}
+                              >
+                                <Upload className="h-3.5 w-3.5" />
+                                {taskImageBusyId === String(task.id)
+                                  ? 'Working...'
+                                  : 'Upload Image'}
+                                <input
+                                  type="file"
+                                  accept="image/png,image/jpeg"
+                                  className="hidden"
+                                  disabled={taskImageBusyId !== null}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0]
+                                    if (file) {
+                                      void handleTaskImage(task, file)
+                                    }
+                                    e.target.value = ''
+                                  }}
+                                />
+                              </label>
+
+                              <button
+                                type="button"
+                                onClick={() => void handleTaskImageRemove(task)}
+                                disabled={taskImageBusyId !== null}
+                                className="cat-secondary-button text-red-600"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Remove Image
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => openTaskEditor(task)}
+                                className="cat-action"
+                                title="Edit task"
+                                aria-label={`Edit ${task.name}`}
+                              >
+                                <Edit2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
+
+                <div className="cat-modal-footer justify-end">
+                  <button
+                    type="button"
+                    onClick={closeTasksModal}
+                    className="cat-secondary-button min-w-24"
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
             </div>
-
-            {/* Task Modal Footer */}
-            <div className="flex shrink-0 justify-end border-t border-slate-100 px-5 py-4 dark:border-slate-700">
-              <button
-                type="button"
-                onClick={closeTasksModal}
-                className="rounded-xl border border-slate-200 px-5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </section>
   )
 }

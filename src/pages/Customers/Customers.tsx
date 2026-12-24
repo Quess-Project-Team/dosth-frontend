@@ -1,6 +1,28 @@
-import { useCallback, useEffect, useState } from 'react'
+﻿import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import {
+  UsersRound,
+  UserRound,
+  UserCheck,
+  UserX,
+  RefreshCw,
+  Plus,
+  Search,
+  Mail,
+  Phone,
+  CalendarDays,
+  Eye,
+  Pencil,
+  Ban,
+  CheckCircle2,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+} from 'lucide-react'
+
 import type { Customer, CustomerStatus, CustomerSummary } from '../../types/customer.types'
+
 import {
   blockCustomer,
   fetchCustomer,
@@ -12,6 +34,7 @@ import {
   unblockCustomer,
   updateCustomer,
 } from '../../services/customerService'
+
 import {
   normalizeCustomerFullName,
   validateCustomerFullName,
@@ -23,25 +46,56 @@ type CustomerStatusFilter = 'ALL' | CustomerStatus
 const CUSTOMER_PAGE_SIZE = 20
 
 const statusClassNames: Record<CustomerStatus, string> = {
-  ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  BLOCKED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+  ACTIVE: 'customer-status-active',
+  BLOCKED: 'customer-status-blocked',
+}
+
+const EMPTY_SUMMARY: CustomerSummary = {
+  totalCustomers: 0,
+  activeCustomers: 0,
+  blockedCustomers: 0,
+}
+
+function formatDate(value: string | number | Date): string {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'â€”'
+  }
+
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function formatDateTime(value: string | number | Date): string {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'â€”'
+  }
+
+  return date.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 export default function Customers() {
   const [customers, setCustomers] = useState<Customer[]>([])
-
-  const [summary, setSummary] = useState<CustomerSummary>({
-    totalCustomers: 0,
-    activeCustomers: 0,
-    blockedCustomers: 0,
-  })
+  const [summary, setSummary] = useState<CustomerSummary>(EMPTY_SUMMARY)
 
   // Pagination
   const [page, setPage] = useState(0)
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
 
-  // Page loading and filtering
+  // Loading and filters
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -55,21 +109,23 @@ export default function Customers() {
 
   // Edit customer modal
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null)
+
   const [editForm, setEditForm] = useState({
     fullName: '',
     email: '',
     phone: '',
   })
+
   const [editSubmitting, setEditSubmitting] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
   const [editNameError, setEditNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [editPhoneError, setEditPhoneError] = useState<string | null>(null)
 
-  // Add customer notice modal
+  // Add customer information modal
   const [showAddModal, setShowAddModal] = useState(false)
 
-  // The list response controls table rows and pagination; summary only feeds the cards.
+  // Load customer list and summary
   const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -94,7 +150,7 @@ export default function Customers() {
         setPage(list.page)
       }
 
-      // If the current page no longer exists, return to the last valid page.
+      // Move to the last valid page when the current page is no longer available.
       if (list.totalPages > 0 && page >= list.totalPages) {
         setPage(list.totalPages - 1)
       } else if (list.totalPages === 0 && page !== 0) {
@@ -111,12 +167,12 @@ export default function Customers() {
     void loadData()
   }, [loadData])
 
-  // Calculate visible customer range.
+  // Visible customer range
   const firstVisibleCustomer = totalElements === 0 ? 0 : page * CUSTOMER_PAGE_SIZE + 1
 
   const lastVisibleCustomer = Math.min((page + 1) * CUSTOMER_PAGE_SIZE, totalElements)
 
-  // View customer details.
+  // Open customer details
   const handleOpenDetails = async (customer: Customer) => {
     setSelectedCustomer(customer)
     setSelectedCustomerId(customer.id)
@@ -132,7 +188,14 @@ export default function Customers() {
     }
   }
 
-  // Block or unblock customer.
+  // Close customer details
+  const handleCloseDetails = () => {
+    setSelectedCustomer(null)
+    setSelectedCustomerId(null)
+    setDetailLoading(false)
+  }
+
+  // Block or unblock customer
   async function toggleCustomerStatus(customer: Customer) {
     const nextStatus = customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
 
@@ -161,14 +224,15 @@ export default function Customers() {
           nextStatus === 'BLOCKED' ? 'blocked' : 'unblocked'
         } successfully.`,
       )
-      // Reload the list and summary so the counts remain accurate.
+
+      // Reload list and summary to keep counts accurate.
       void loadData()
     } catch (err) {
       setNotice(getCustomerErrorMessage(err))
     }
   }
 
-  // Open edit modal.
+  // Open edit modal
   function handleOpenEdit(customer: Customer) {
     setEditCustomer(customer)
 
@@ -184,7 +248,7 @@ export default function Customers() {
     setEditPhoneError(null)
   }
 
-  // Close edit modal.
+  // Close edit modal
   function handleCloseEdit() {
     if (editSubmitting) return
 
@@ -195,7 +259,7 @@ export default function Customers() {
     setEditPhoneError(null)
   }
 
-  // Save edited customer.
+  // Save edited customer
   async function handleSaveEdit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -216,12 +280,15 @@ export default function Customers() {
     if (nameValidationError) {
       setEditNameError(nameValidationError)
     }
+
     if (phoneValidationError) {
       setEditPhoneError(phoneValidationError)
     }
+
     if (!trimmedEmail) {
-      setEditError('Email address is required.')
+      setEmailError('Email address is required.')
     }
+
     if (nameValidationError || phoneValidationError || !trimmedEmail) {
       return
     }
@@ -257,6 +324,7 @@ export default function Customers() {
       const fieldErrors = getCustomerFieldErrors(err)
       const message = getCustomerErrorMessage(err)
       const duplicateField = getCustomerDuplicateField(err)
+
       if (duplicateField === 'email') {
         setEmailError(message)
       } else if (duplicateField === 'phone') {
@@ -276,26 +344,32 @@ export default function Customers() {
   }
 
   return (
-    <section className="customer-management-page space-y-5">
-      {/* Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Customer Management
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Review customer accounts and manage their access.
-          </p>
+    <section className="customer-management-page">
+      {/* Page heading */}
+      <header className="customer-page-header">
+        <div className="customer-heading-left">
+          <div className="customer-heading-icon">
+            <UsersRound size={23} strokeWidth={2} />
+          </div>
+
+          <div>
+            <h1 className="customer-page-title">Customer Management</h1>
+
+            <p className="customer-page-description">
+              Review customer accounts, manage profiles and control account access.
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="customer-header-actions">
           <button
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
+            className="customer-button customer-button-secondary"
           >
-            Refresh
+            <RefreshCw size={16} className={loading ? 'customer-spin' : ''} />
+            <span>Refresh</span>
           </button>
 
           <button
@@ -304,90 +378,127 @@ export default function Customers() {
               setNotice('')
               setShowAddModal(true)
             }}
-            // className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
-            className="btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-xs"
+            className="customer-button customer-button-primary"
           >
-            <span className="text-lg leading-none">+</span>
-            Add Customer
+            <Plus size={18} strokeWidth={2.5} />
+            <span>Add Customer</span>
           </button>
         </div>
       </header>
 
       {/* Error banner */}
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          <p className="font-medium">{error}</p>
+        <div className="customer-error-banner" role="alert">
+          <div>
+            <p className="font-semibold">{error}</p>
+
+            <button type="button" onClick={() => void loadData()} className="customer-error-retry">
+              Retry loading customers
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => void loadData()}
-            className="mt-2 text-xs font-semibold text-rose-700 underline"
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+            className="customer-close-button"
           >
-            Retry loading customers
+            <X size={18} />
           </button>
         </div>
       )}
 
-      {/* Customer Statistics */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            label: 'Total customers',
-            value: summary.totalCustomers,
-            tone: 'text-slate-900',
-          },
-          {
-            label: 'Active customers',
-            value: summary.activeCustomers,
-            tone: 'text-emerald-700',
-          },
-          {
-            label: 'Blocked customers',
-            value: summary.blockedCustomers,
-            tone: 'text-rose-700',
-          },
-        ].map((metric) => (
-          <article
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
-            key={metric.label}
-          >
-            <p className="text-sm text-slate-500">{metric.label}</p>
-            <p className={`mt-2 text-2xl font-semibold tracking-tight ${metric.tone}`}>
-              {metric.value}
-            </p>
-          </article>
-        ))}
-      </div>
-
-      {/* Customer Table */}
-      <section
-        aria-label="Customer list"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
-      >
-        {/* Table Header and Filters */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-semibold text-slate-900">Customers</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Showing {firstVisibleCustomer}–{lastVisibleCustomer} of {totalElements} customers
-            </p>
+      {/* Customer summary cards */}
+      <div className="customer-summary-grid">
+        <article className="customer-summary-card">
+          <div className="customer-summary-content">
+            <p className="customer-summary-label">Total Customers</p>
+            <p className="customer-summary-value">{summary.totalCustomers}</p>
+            <p className="customer-summary-description">Registered customer accounts</p>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <label className="sr-only" htmlFor="customer-search">
-              Search customers
-            </label>
+          <div className="customer-summary-icon customer-icon-indigo">
+            <UsersRound size={23} />
+          </div>
+        </article>
 
-            <input
-              id="customer-search"
-              type="search"
-              value={search}
-              placeholder="Search name, email or phone"
-              onChange={(event) => {
-                setPage(0)
-                setSearch(event.target.value)
-              }}
-              className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] placeholder:text-slate-400  sm:w-64"
-            />
+        <article className="customer-summary-card">
+          <div className="customer-summary-content">
+            <p className="customer-summary-label">Active Customers</p>
+            <p className="customer-summary-value">{summary.activeCustomers}</p>
+            <p className="customer-summary-description">Accounts with active access</p>
+          </div>
+
+          <div className="customer-summary-icon customer-icon-green">
+            <UserCheck size={23} />
+          </div>
+        </article>
+
+        <article className="customer-summary-card">
+          <div className="customer-summary-content">
+            <p className="customer-summary-label">Blocked Customers</p>
+            <p className="customer-summary-value">{summary.blockedCustomers}</p>
+            <p className="customer-summary-description">Accounts with restricted access</p>
+          </div>
+
+          <div className="customer-summary-icon customer-icon-red">
+            <UserX size={23} />
+          </div>
+        </article>
+      </div>
+
+      {/* Customer directory */}
+      <section aria-label="Customer list" className="customer-directory-card">
+        {/* Directory heading and filters */}
+        <div className="customer-directory-header">
+          <div className="customer-directory-title-group">
+            <div className="customer-directory-icon">
+              <UsersRound size={20} />
+            </div>
+
+            <div>
+              <h2 className="customer-directory-title">Customer Directory</h2>
+
+              <p className="customer-directory-subtitle">
+                Showing {firstVisibleCustomer}â€“{lastVisibleCustomer} of {totalElements} customers
+              </p>
+            </div>
+          </div>
+
+          <div className="customer-filters">
+            <div className="customer-search-wrapper">
+              <Search size={17} />
+
+              <label className="sr-only" htmlFor="customer-search">
+                Search customers
+              </label>
+
+              <input
+                id="customer-search"
+                type="search"
+                value={search}
+                placeholder="Search name, email or phone"
+                onChange={(event) => {
+                  setPage(0)
+                  setSearch(event.target.value)
+                }}
+                className="customer-search-input"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(0)
+                    setSearch('')
+                  }}
+                  aria-label="Clear search"
+                  className="customer-search-clear"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
 
             <label className="sr-only" htmlFor="customer-status">
               Filter by customer status
@@ -400,130 +511,172 @@ export default function Customers() {
                 setPage(0)
                 setStatusFilter(event.target.value as CustomerStatusFilter)
               }}
-              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)]"
+              className="customer-status-select"
             >
-              <option value="ALL">All statuses</option>
+              <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active</option>
               <option value="BLOCKED">Blocked</option>
             </select>
           </div>
         </div>
 
-        {/* Notification */}
+        {/* Success or action notice */}
         {notice && (
-          <div
-            aria-live="polite"
-            className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-sm text-emerald-800"
-          >
+          <div aria-live="polite" className="customer-notice">
+            <CheckCircle2 size={17} />
+
             <p>{notice}</p>
 
-            <button
-              type="button"
-              onClick={() => setNotice('')}
-              className="ml-3 font-medium hover:underline"
-            >
-              Dismiss
+            <button type="button" onClick={() => setNotice('')} aria-label="Dismiss notification">
+              <X size={17} />
             </button>
           </div>
         )}
 
-        {/* Customer Table */}
-        <div className="overflow-x-auto scrollbar-hidden">
-          <table className="w-full table-fixed text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        {/* Customer table */}
+        <div className="customer-table-scroll">
+          <table className="customer-table">
+            <thead>
               <tr>
-                <th className="w-1/2 px-3 py-3 sm:px-4 md:w-[30%] lg:w-[26%]" scope="col">
+                <th scope="col" className="customer-column-customer">
                   Customer
                 </th>
 
-                <th className="hidden px-4 py-3 md:table-cell md:w-[28%] lg:w-[25%]" scope="col">
-                  Contact
+                <th scope="col" className="customer-column-contact">
+                  Contact Information
                 </th>
 
-                <th className="hidden px-4 py-3 lg:table-cell lg:w-[18%]" scope="col">
+                <th scope="col" className="customer-column-date">
                   Registered
                 </th>
 
-                <th className="w-1/4 px-2 py-3 sm:px-4 md:w-[16%] lg:w-[12%]" scope="col">
+                <th scope="col" className="customer-column-status">
                   Status
                 </th>
 
-                <th
-                  className="w-1/4 px-2 py-3 text-right sm:px-4 md:w-[26%] lg:w-[19%]"
-                  scope="col"
-                >
+                <th scope="col" className="customer-column-actions">
                   Actions
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {loading && customers.length === 0 ? (
                 <tr>
-                  <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
-                    Loading customers…
+                  <td colSpan={5} className="customer-table-message">
+                    <Loader2 size={22} className="customer-spin" />
+                    <span>Loading customers...</span>
                   </td>
                 </tr>
               ) : customers.length === 0 ? (
                 <tr>
-                  <td className="px-4 py-12 text-center text-slate-500" colSpan={5}>
-                    No customers match your search or filter.
+                  <td colSpan={5} className="customer-table-message">
+                    <div className="customer-empty-icon">
+                      <UsersRound size={26} />
+                    </div>
+
+                    <span className="font-semibold">No customers found</span>
+
+                    <span className="customer-empty-description">
+                      No customers match your search or selected filter.
+                    </span>
                   </td>
                 </tr>
               ) : (
                 customers.map((customer) => (
-                  <tr className="hover:bg-slate-50/70" key={customer.id}>
-                    <td className="min-w-0 px-3 py-3.5 sm:px-4">
-                      <button
-                        type="button"
-                        onClick={() => void handleOpenDetails(customer)}
-                        className="truncate text-left font-medium text-slate-900 hover:text-primary hover:underline"
-                      >
-                        {customer.fullName}
-                      </button>
+                  <tr key={customer.id}>
+                    <td className="customer-cell">
+                      <div className="customer-person">
+                        <div className="customer-avatar">
+                          <UserRound size={21} />
+                        </div>
 
-                      <div className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-                        ID: {customer.id}
+                        <div className="customer-person-info">
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenDetails(customer)}
+                            className="customer-person-name"
+                          >
+                            {customer.fullName}
+                          </button>
+
+                          <span className="customer-person-id">ID: {customer.id}</span>
+                        </div>
                       </div>
                     </td>
 
-                    <td className="hidden px-4 py-3.5 md:table-cell">
-                      <div className="break-all text-slate-700">{customer.email}</div>
-                      <div className="mt-0.5 text-xs text-slate-500">{customer.phone}</div>
+                    <td className="customer-cell customer-contact-cell">
+                      <div className="customer-contact-line">
+                        <Mail size={15} />
+                        <span title={customer.email}>{customer.email}</span>
+                      </div>
+
+                      <div className="customer-contact-line">
+                        <Phone size={15} />
+                        <span>{customer.phone}</span>
+                      </div>
                     </td>
 
-                    <td className="hidden px-4 py-3.5 text-slate-600 lg:table-cell">
-                      {new Date(customer.registrationDate).toLocaleDateString()}
+                    <td className="customer-cell customer-date-cell">
+                      <div className="customer-date-content">
+                        <CalendarDays size={16} />
+                        <span>{formatDate(customer.registrationDate)}</span>
+                      </div>
                     </td>
 
-                    <td className="px-2 py-3.5 sm:px-4">
+                    <td className="customer-cell">
                       <span
-                        className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ring-1 ring-inset sm:text-xs ${statusClassNames[customer.status]}`}
+                        className={`customer-status-badge ${statusClassNames[customer.status]}`}
                       >
+                        <span className="customer-status-dot" />
                         {customer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                       </span>
                     </td>
 
-                    <td className="px-2 py-3.5 text-right sm:px-4">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="customer-cell">
+                      <div className="customer-row-actions">
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenDetails(customer)}
+                          className="customer-action-button"
+                          aria-label={`View ${customer.fullName}`}
+                          title="View customer"
+                        >
+                          <Eye size={17} />
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(customer)}
-                          className="rounded-md px-1.5 py-1 text-xs font-medium text-primary hover:underline"
+                          className="customer-action-button"
+                          aria-label={`Edit ${customer.fullName}`}
+                          title="Edit customer"
                         >
-                          Edit
+                          <Pencil size={16} />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => void toggleCustomerStatus(customer)}
-                          className={`rounded-md px-1 py-1 text-xs font-medium hover:underline focus:outline-none focus:ring-4 sm:px-2 sm:text-sm ${
+                          className={`customer-action-button ${
                             customer.status === 'ACTIVE'
-                              ? 'text-rose-700 focus:ring-rose-100'
-                              : 'text-emerald-700 focus:ring-emerald-100'
+                              ? 'customer-action-block'
+                              : 'customer-action-unblock'
                           }`}
+                          aria-label={
+                            customer.status === 'ACTIVE'
+                              ? `Block ${customer.fullName}`
+                              : `Unblock ${customer.fullName}`
+                          }
+                          title={
+                            customer.status === 'ACTIVE' ? 'Block customer' : 'Unblock customer'
+                          }
                         >
-                          {customer.status === 'ACTIVE' ? 'Block' : 'Unblock'}
+                          {customer.status === 'ACTIVE' ? (
+                            <Ban size={17} />
+                          ) : (
+                            <CheckCircle2 size={17} />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -536,28 +689,34 @@ export default function Customers() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3">
-            <p className="text-xs text-slate-500">
-              Page {page + 1} of {totalPages}
+          <div className="customer-pagination">
+            <p className="customer-pagination-info">
+              Showing {firstVisibleCustomer}â€“{lastVisibleCustomer} of {totalElements}
             </p>
 
-            <div className="flex gap-2">
+            <div className="customer-pagination-controls">
               <button
                 type="button"
                 onClick={() => setPage((current) => Math.max(0, current - 1))}
                 disabled={page === 0 || loading}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="customer-pagination-button"
               >
+                <ChevronLeft size={16} />
                 Previous
               </button>
+
+              <span className="customer-page-number">
+                Page {page + 1} of {totalPages}
+              </span>
 
               <button
                 type="button"
                 onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
                 disabled={page + 1 >= totalPages || loading}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="customer-pagination-button"
               >
                 Next
+                <ChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -566,172 +725,189 @@ export default function Customers() {
 
       {/* Edit Customer Modal */}
       {editCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div
+          className="customer-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              handleCloseEdit()
+            }
+          }}
+        >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-customer-title"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="customer-modal"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 id="edit-customer-title" className="text-lg font-semibold text-slate-900">
-                Edit Customer Profile
-              </h2>
+            <div className="customer-modal-header">
+              <div className="customer-modal-heading">
+                <div className="customer-modal-icon">
+                  <Pencil size={19} />
+                </div>
+
+                <div>
+                  <h2 id="edit-customer-title">Edit Customer Profile</h2>
+
+                  <p>Update customer account information.</p>
+                </div>
+              </div>
 
               <button
                 type="button"
                 onClick={handleCloseEdit}
                 disabled={editSubmitting}
-                className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                className="customer-modal-close"
                 aria-label="Close edit form"
               >
-                &times;
+                <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
-              {editError && (
-                <div role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-800">
-                  {editError}
-                </div>
-              )}
-
-              <p className="text-xs text-slate-500">
-                <span aria-hidden="true" className="font-semibold text-rose-600">
-                  *
-                </span>{' '}
-                Required fields
-              </p>
-
-              <div>
-                <label
-                  htmlFor="edit-customer-name"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Name{' '}
-                  <span aria-hidden="true" className="text-rose-600">
-                    *
-                  </span>
-                </label>
-
-                <input
-                  id="edit-customer-name"
-                  type="text"
-                  required
-                  aria-required="true"
-                  aria-invalid={Boolean(editNameError)}
-                  value={editForm.fullName}
-                  onChange={(e) => {
-                    setEditForm((previous) => ({
-                      ...previous,
-                      fullName: e.target.value,
-                    }))
-                    if (editNameError) setEditNameError(null)
-                  }}
-                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none ${
-                    editNameError
-                      ? 'border-red-400 focus:border-red-500'
-                      : 'border-slate-300 focus:border-blue-500'
-                  }`}
-                  disabled={editSubmitting}
-                />
-                {editNameError && (
-                  <p className="mt-1 text-xs text-red-600" role="alert">
-                    {editNameError}
-                  </p>
+            <form onSubmit={handleSaveEdit}>
+              <div className="customer-modal-body">
+                {editError && (
+                  <div role="alert" className="customer-field-error-box">
+                    {editError}
+                  </div>
                 )}
-              </div>
 
-              <div>
-                <label
-                  htmlFor="edit-customer-email"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Email{' '}
-                  <span aria-hidden="true" className="text-rose-600">
-                    *
-                  </span>
-                </label>
+                <p className="customer-required-note">
+                  <span>*</span> Required fields
+                </p>
 
-                <input
-                  id="edit-customer-email"
-                  type="email"
-                  required
-                  aria-required="true"
-                  value={editForm.email}
-                  onChange={(event) => {
-                    setEditForm((previous) => ({
-                      ...previous,
-                      email: event.target.value,
-                    }))
-                    setEmailError(null)
-                    setEditError(null)
-                  }}
-                  aria-invalid={Boolean(emailError)}
-                  aria-describedby={emailError ? 'customer-email-error' : undefined}
-                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
-                    emailError
-                      ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
-                      : ':border-slate-300 focus:border-[var(--primary-color)] focus:ring-blue-100'
-                  }`}
-                  disabled={editSubmitting}
-                />
+                {/* Name */}
+                <div className="customer-form-field">
+                  <label htmlFor="edit-customer-name">
+                    Full Name <span>*</span>
+                  </label>
 
-                {emailError && (
-                  <p
-                    id="customer-email-error"
-                    role="alert"
-                    className="mt-1 text-xs font-medium text-rose-600"
+                  <div
+                    className={`customer-input-wrapper ${
+                      editNameError ? 'customer-input-invalid' : ''
+                    }`}
                   >
-                    {emailError}
-                  </p>
-                )}
+                    <UserRound size={17} />
+
+                    <input
+                      id="edit-customer-name"
+                      type="text"
+                      required
+                      aria-required="true"
+                      aria-invalid={Boolean(editNameError)}
+                      value={editForm.fullName}
+                      onChange={(event) => {
+                        setEditForm((previous) => ({
+                          ...previous,
+                          fullName: event.target.value,
+                        }))
+
+                        if (editNameError) {
+                          setEditNameError(null)
+                        }
+                      }}
+                      disabled={editSubmitting}
+                      placeholder="Enter customer name"
+                    />
+                  </div>
+
+                  {editNameError && (
+                    <p className="customer-field-error" role="alert">
+                      {editNameError}
+                    </p>
+                  )}
+                </div>
+
+                {/* Email */}
+                <div className="customer-form-field">
+                  <label htmlFor="edit-customer-email">
+                    Email Address <span>*</span>
+                  </label>
+
+                  <div
+                    className={`customer-input-wrapper ${
+                      emailError ? 'customer-input-invalid' : ''
+                    }`}
+                  >
+                    <Mail size={17} />
+
+                    <input
+                      id="edit-customer-email"
+                      type="email"
+                      required
+                      aria-required="true"
+                      aria-invalid={Boolean(emailError)}
+                      aria-describedby={emailError ? 'customer-email-error' : undefined}
+                      value={editForm.email}
+                      onChange={(event) => {
+                        setEditForm((previous) => ({
+                          ...previous,
+                          email: event.target.value,
+                        }))
+
+                        setEmailError(null)
+                        setEditError(null)
+                      }}
+                      disabled={editSubmitting}
+                      placeholder="Enter email address"
+                    />
+                  </div>
+
+                  {emailError && (
+                    <p id="customer-email-error" role="alert" className="customer-field-error">
+                      {emailError}
+                    </p>
+                  )}
+                </div>
+
+                {/* Phone */}
+                <div className="customer-form-field">
+                  <label htmlFor="edit-customer-phone">
+                    Mobile Number <span>*</span>
+                  </label>
+
+                  <div
+                    className={`customer-input-wrapper ${
+                      editPhoneError ? 'customer-input-invalid' : ''
+                    }`}
+                  >
+                    <Phone size={17} />
+
+                    <input
+                      id="edit-customer-phone"
+                      type="tel"
+                      required
+                      aria-required="true"
+                      aria-invalid={Boolean(editPhoneError)}
+                      value={editForm.phone}
+                      onChange={(event) => {
+                        setEditForm((previous) => ({
+                          ...previous,
+                          phone: event.target.value,
+                        }))
+
+                        if (editPhoneError) {
+                          setEditPhoneError(null)
+                        }
+                      }}
+                      disabled={editSubmitting}
+                      placeholder="Enter mobile number"
+                    />
+                  </div>
+
+                  {editPhoneError && (
+                    <p className="customer-field-error" role="alert">
+                      {editPhoneError}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="edit-customer-phone"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Mobile Number{' '}
-                  <span aria-hidden="true" className="text-rose-600">
-                    *
-                  </span>
-                </label>
-                <input
-                  id="edit-customer-phone"
-                  type="tel"
-                  required
-                  aria-required="true"
-                  aria-invalid={Boolean(editPhoneError)}
-                  value={editForm.phone}
-                  onChange={(event) => {
-                    setEditForm((previous) => ({
-                      ...previous,
-                      phone: event.target.value,
-                    }))
-                    if (editPhoneError) setEditPhoneError(null)
-                  }}
-                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
-                    editPhoneError
-                      ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 focus:border-[var(--primary-color)] focus:ring-[var(--primary-color-soft)] '
-                  }`}
-                  disabled={editSubmitting}
-                />
-                {editPhoneError && (
-                  <p className="mt-1 text-xs text-red-600" role="alert">
-                    {editPhoneError}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="customer-modal-footer">
                 <button
                   type="button"
                   onClick={handleCloseEdit}
                   disabled={editSubmitting}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  className="customer-button customer-button-secondary"
                 >
                   Cancel
                 </button>
@@ -739,9 +915,19 @@ export default function Customers() {
                 <button
                   type="submit"
                   disabled={editSubmitting}
-                  className="btn-primary rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+                  className="customer-button customer-button-primary"
                 >
-                  {editSubmitting ? 'Saving…' : 'Save Changes'}
+                  {editSubmitting ? (
+                    <>
+                      <Loader2 size={16} className="customer-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={17} />
+                      Save Changes
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -749,33 +935,52 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Add Customer Registration Notice */}
+      {/* Add Customer Information Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div
+          className="customer-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowAddModal(false)
+            }
+          }}
+        >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-customer-title"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="customer-modal"
           >
-            <div className="flex items-center justify-between">
-              <h2 id="add-customer-title" className="text-lg font-semibold text-slate-900">
-                Customer Registration Notice
-              </h2>
+            <div className="customer-modal-header">
+              <div className="customer-modal-heading">
+                <div className="customer-modal-icon">
+                  <UsersRound size={20} />
+                </div>
+
+                <div>
+                  <h2 id="add-customer-title">Customer Registration</h2>
+
+                  <p>Information about adding customer accounts.</p>
+                </div>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100"
+                className="customer-modal-close"
                 aria-label="Close"
               >
-                &times;
+                <X size={20} />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-sm text-slate-600">
+            <div className="customer-modal-body customer-information-body">
+              <div className="customer-information-icon">
+                <UsersRound size={27} />
+              </div>
+
               <p>
-                Customer accounts are registered via the{' '}
+                Customer accounts are registered through the{' '}
                 <strong>DOSTH Customer Mobile Application</strong> using phone number OTP
                 authentication.
               </p>
@@ -785,19 +990,17 @@ export default function Customers() {
                 authentication security and guarantee verified phone numbers.
               </p>
 
-              {/* <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-700"> */}
-              <p className="rounded-lg bg-primary-soft p-3 text-xs text-primary">
-                You can manage registered customers below: view details, update profiles, or toggle
+              <div className="customer-information-note">
+                You can manage registered customers below: view details, update profiles, or change
                 active/blocked account status.
-              </p>
+              </div>
             </div>
 
-            <div className="mt-6 flex justify-end border-t border-slate-100 pt-4">
+            <div className="customer-modal-footer">
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                // className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                className="btn-primary rounded-lg px-4 py-2 text-sm font-medium"
+                className="customer-button customer-button-primary"
               >
                 Understood
               </button>
@@ -808,96 +1011,144 @@ export default function Customers() {
 
       {/* Customer Details Modal */}
       {selectedCustomerId !== null && selectedCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div
+          className="customer-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              handleCloseDetails()
+            }
+          }}
+        >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="customer-details-title"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="customer-modal"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h2 id="customer-details-title" className="text-lg font-semibold text-slate-900">
-                  Customer Details
-                </h2>
+            <div className="customer-modal-header">
+              <div className="customer-modal-heading">
+                <div className="customer-modal-icon">
+                  <UserRound size={20} />
+                </div>
 
-                {detailLoading && <p className="text-xs text-primary">Refreshing details…</p>}
+                <div>
+                  <h2 id="customer-details-title">Customer Details</h2>
+
+                  <p>
+                    {detailLoading
+                      ? 'Refreshing customer information...'
+                      : 'Customer account information'}
+                  </p>
+                </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCustomer(null)
-                  setSelectedCustomerId(null)
-                }}
-                className="rounded-md px-2 py-1 text-xl text-slate-500 hover:bg-slate-100"
+                onClick={handleCloseDetails}
+                className="customer-modal-close"
                 aria-label="Close details"
               >
-                &times;
+                <X size={20} />
               </button>
             </div>
 
-            <div className="mt-4 space-y-4">
-              <div>
-                <p className="text-xs text-slate-500">Customer ID</p>
-                <p className="font-medium text-slate-900">{selectedCustomer.id}</p>
+            <div className="customer-modal-body">
+              {detailLoading && (
+                <div className="customer-detail-loading">
+                  <Loader2 size={16} className="customer-spin" />
+                  Refreshing details...
+                </div>
+              )}
+
+              <div className="customer-details-profile">
+                <div className="customer-details-avatar">
+                  <UserRound size={27} />
+                </div>
+
+                <div>
+                  <h3>{selectedCustomer.fullName}</h3>
+                  <p>Customer ID: {selectedCustomer.id}</p>
+                </div>
               </div>
 
-              <div>
-                <p className="text-xs text-slate-500">Full Name</p>
-                <p className="font-medium text-slate-900">{selectedCustomer.fullName}</p>
-              </div>
+              <div className="customer-detail-list">
+                <div className="customer-detail-item">
+                  <span className="customer-detail-icon">
+                    <Mail size={17} />
+                  </span>
 
-              <div>
-                <p className="text-xs text-slate-500">Email Address</p>
-                <p className="break-all font-medium text-slate-900">{selectedCustomer.email}</p>
-              </div>
+                  <div>
+                    <p>Email Address</p>
+                    <strong>{selectedCustomer.email}</strong>
+                  </div>
+                </div>
 
-              <div>
-                <p className="text-xs text-slate-500">Phone Number</p>
-                <p className="font-medium text-slate-900">{selectedCustomer.phone}</p>
-              </div>
+                <div className="customer-detail-item">
+                  <span className="customer-detail-icon">
+                    <Phone size={17} />
+                  </span>
 
-              <div>
-                <p className="text-xs text-slate-500">Registration Date</p>
-                <p className="font-medium text-slate-900">
-                  {new Date(selectedCustomer.registrationDate).toLocaleString()}
-                </p>
-              </div>
+                  <div>
+                    <p>Phone Number</p>
+                    <strong>{selectedCustomer.phone}</strong>
+                  </div>
+                </div>
 
-              <div>
-                <p className="text-xs text-slate-500">Account Status</p>
-                <span
-                  className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${statusClassNames[selectedCustomer.status]}`}
-                >
-                  {selectedCustomer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
-                </span>
+                <div className="customer-detail-item">
+                  <span className="customer-detail-icon">
+                    <CalendarDays size={17} />
+                  </span>
+
+                  <div>
+                    <p>Registration Date</p>
+                    <strong>{formatDateTime(selectedCustomer.registrationDate)}</strong>
+                  </div>
+                </div>
+
+                <div className="customer-detail-item">
+                  <span className="customer-detail-icon">
+                    {selectedCustomer.status === 'ACTIVE' ? (
+                      <UserCheck size={17} />
+                    ) : (
+                      <UserX size={17} />
+                    )}
+                  </span>
+
+                  <div>
+                    <p>Account Status</p>
+
+                    <span
+                      className={`customer-status-badge ${
+                        statusClassNames[selectedCustomer.status]
+                      }`}
+                    >
+                      <span className="customer-status-dot" />
+                      {selectedCustomer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="mt-6 flex justify-between border-t border-slate-100 pt-4">
+            <div className="customer-modal-footer customer-details-footer">
               <button
                 type="button"
                 onClick={() => {
                   const customerToEdit = selectedCustomer
-                  setSelectedCustomer(null)
-                  setSelectedCustomerId(null)
+                  handleCloseDetails()
                   handleOpenEdit(customerToEdit)
                 }}
-                //   className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"
-                className="rounded-lg border border-primary bg-primary-soft px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:opacity-80"
+                className="customer-button customer-button-secondary customer-edit-profile-button"
               >
+                <Pencil size={16} />
                 Edit Profile
               </button>
 
-              <div className="flex gap-2">
+              <div className="customer-details-footer-right">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedCustomer(null)
-                    setSelectedCustomerId(null)
-                  }}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  onClick={handleCloseDetails}
+                  className="customer-button customer-button-secondary"
                 >
                   Close
                 </button>
@@ -905,13 +1156,23 @@ export default function Customers() {
                 <button
                   type="button"
                   onClick={() => void toggleCustomerStatus(selectedCustomer)}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
+                  className={`customer-button ${
                     selectedCustomer.status === 'ACTIVE'
-                      ? 'bg-rose-600 hover:bg-rose-700'
-                      : 'bg-emerald-600 hover:bg-emerald-700'
+                      ? 'customer-button-danger'
+                      : 'customer-button-success'
                   }`}
                 >
-                  {selectedCustomer.status === 'ACTIVE' ? 'Block Customer' : 'Unblock Customer'}
+                  {selectedCustomer.status === 'ACTIVE' ? (
+                    <>
+                      <Ban size={16} />
+                      Block Customer
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={16} />
+                      Unblock Customer
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -919,157 +1180,1536 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Theme styles: follow the global Settings theme */}
+      {/* Customer page styling */}
       <style>{`
+        /* =========================================
+           CUSTOMER PAGE - GLOBAL THEME
+        ========================================= */
+
+        .customer-management-page {
+          --customer-bg: var(--dashboard-bg, #F6F5FA);
+          --customer-card: var(--surface-color, #FFFFFF);
+          --customer-text: var(--text-color, #25243A);
+          --customer-primary: var(--primary-color, #5145A5);
+          --customer-border: var(--border-color, #E9E5F2);
+          --customer-muted: var(--text-muted, #716D85);
+
+          --customer-primary-soft: color-mix(
+            in srgb,
+            var(--customer-primary) 11%,
+            var(--customer-card)
+          );
+
+          --customer-primary-hover: color-mix(
+            in srgb,
+            var(--customer-primary) 85%,
+            #000000
+          );
+
+          position: relative;
+          isolation: isolate;
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
+          min-height: 100%;
+          box-sizing: border-box;
+          padding: 20px;
+          color: var(--customer-text);
+          background: var(--customer-bg);
+          overflow-x: clip;
+          animation: customerPageEnter 0.4s ease-out;
+        }
+
         .dark .customer-management-page {
-          color: #f9fafb;
+          --customer-bg: var(--dashboard-bg, #151422);
+          --customer-card: var(--surface-color, #211F32);
+          --customer-text: var(--text-color, #F2F0FA);
+          --customer-primary: var(--primary-color, #A99BF5);
+          --customer-border: var(--border-color, #39354F);
+          --customer-muted: var(--text-muted, #B2ADC5);
+
+          --customer-primary-soft: color-mix(
+            in srgb,
+            var(--customer-primary) 17%,
+            var(--customer-card)
+          );
+
+          --customer-primary-hover: color-mix(
+            in srgb,
+            var(--customer-primary) 85%,
+            #FFFFFF
+          );
         }
 
-        .dark .customer-management-page .bg-white {
-          background-color: #111827 !important;
-          color: #f9fafb !important;
+        .customer-management-page *,
+        .customer-management-page *::before,
+        .customer-management-page *::after {
+          box-sizing: border-box;
         }
 
-        .dark .customer-management-page .bg-slate-50 {
-          background-color: #1f2937 !important;
+        /* =========================================
+           ANIMATED BACKGROUND
+        ========================================= */
+
+        .customer-management-page::before,
+        .customer-management-page::after {
+          position: absolute;
+          z-index: -1;
+          width: 300px;
+          height: 300px;
+          border-radius: 50%;
+          content: '';
+          pointer-events: none;
+          filter: blur(75px);
+          opacity: 0.12;
         }
 
-        .dark .customer-management-page .bg-slate-100 {
-          background-color: #374151 !important;
+        .customer-management-page::before {
+          top: 30px;
+          right: -100px;
+          background: var(--customer-primary);
+          animation: customerAmbientOne 12s ease-in-out infinite alternate;
         }
 
-        .dark .customer-management-page .text-slate-900,
-        .dark .customer-management-page .text-slate-800 {
-          color: #f9fafb !important;
+        .customer-management-page::after {
+          bottom: 100px;
+          left: -130px;
+          background: color-mix(
+            in srgb,
+            var(--customer-primary) 65%,
+            #8B9CF5
+          );
+          animation: customerAmbientTwo 15s ease-in-out infinite alternate;
         }
 
-        .dark .customer-management-page .text-slate-700,
-        .dark .customer-management-page .text-slate-600 {
-          color: #d1d5db !important;
+        @keyframes customerPageEnter {
+          from {
+            opacity: 0;
+            transform: translateY(5px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
 
-        .dark .customer-management-page .text-slate-500,
-        .dark .customer-management-page .text-slate-400 {
-          color: #9ca3af !important;
+        @keyframes customerAmbientOne {
+          from {
+            transform: translate(0, 0) scale(1);
+          }
+          to {
+            transform: translate(-45px, 35px) scale(1.2);
+          }
         }
 
-        .dark .customer-management-page .border-slate-100,
-        .dark .customer-management-page .border-slate-200,
-        .dark .customer-management-page .border-slate-300 {
-          border-color: #374151 !important;
+        @keyframes customerAmbientTwo {
+          from {
+            transform: translate(0, 0) scale(1);
+          }
+          to {
+            transform: translate(45px, -35px) scale(1.15);
+          }
         }
 
-        .dark .customer-management-page input,
-        .dark .customer-management-page select {
-          background-color: #1f2937 !important;
-          color: #f9fafb !important;
-          border-color: #4b5563 !important;
+        /* Hide scrollbars while keeping scrolling functional */
+        .customer-management-page,
+        .customer-management-page * {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
         }
 
-        .dark .customer-management-page input::placeholder {
-          color: #9ca3af !important;
+        .customer-management-page::-webkit-scrollbar,
+        .customer-management-page *::-webkit-scrollbar {
+          display: none;
+          width: 0;
+          height: 0;
         }
 
-        .dark .customer-management-page option {
-          background-color: #1f2937;
-          color: #f9fafb;
+        html:has(.customer-management-page),
+        body:has(.customer-management-page),
+        #root:has(.customer-management-page),
+        .dashboard-content:has(.customer-management-page) {
+          scrollbar-width: none !important;
+          -ms-overflow-style: none !important;
         }
 
-        .dark .customer-management-page thead,
-        .dark .customer-management-page thead tr {
-          background-color: #1f2937 !important;
-          color: #d1d5db !important;
+        html:has(.customer-management-page)::-webkit-scrollbar,
+        body:has(.customer-management-page)::-webkit-scrollbar,
+        #root:has(.customer-management-page)::-webkit-scrollbar,
+        .dashboard-content:has(.customer-management-page)::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
         }
 
-        .dark .customer-management-page tbody tr {
-          border-color: #374151 !important;
+        /* =========================================
+           PAGE HEADER
+        ========================================= */
+
+        .customer-page-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          margin-bottom: 22px;
         }
 
-        .dark .customer-management-page tbody tr:hover {
-          background-color: #1f2937 !important;
+        .customer-heading-left {
+          display: flex;
+          align-items: center;
+          min-width: 0;
+          gap: 13px;
         }
 
-        .dark .customer-management-page .divide-slate-100 > :not(:first-child) {
-          border-color: #374151 !important;
+        .customer-heading-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 48px;
+          width: 48px;
+          height: 48px;
+          border-radius: 14px;
+          color: #FFFFFF;
+          background: var(--customer-primary);
+          box-shadow: 0 5px 14px color-mix(
+            in srgb,
+            var(--customer-primary) 20%,
+            transparent
+          );
         }
 
-        /* Active status */
-        .dark .customer-management-page .bg-emerald-50 {
-          background-color: #064e3b !important;
+        .dark .customer-heading-icon {
+          color: #FFFFFF;
+          background: var(--customer-primary);
         }
 
-        .dark .customer-management-page .text-emerald-700 {
-          color: #a7f3d0 !important;
+        .customer-page-title {
+          margin: 0;
+          color: var(--customer-text);
+          font-size: 24px;
+          line-height: 1.3;
+          font-weight: 750;
+          letter-spacing: -0.55px;
         }
 
-        /* Blocked status */
-        .dark .customer-management-page .bg-rose-50 {
-          background-color: #4c0519 !important;
+        .customer-page-description {
+          margin: 5px 0 0;
+          color: var(--customer-muted);
+          font-size: 13px;
+          line-height: 1.5;
         }
 
-        .dark .customer-management-page .text-rose-700,
-        .dark .customer-management-page .text-rose-800 {
-          color: #fecdd3 !important;
+        .customer-header-actions {
+          display: flex;
+          flex-shrink: 0;
+          align-items: center;
+          gap: 10px;
         }
 
-        /* Error message */
-        .dark .customer-management-page .border-rose-200 {
-          border-color: #881337 !important;
+        /* =========================================
+           BUTTONS
+        ========================================= */
+
+        .customer-button {
+          display: inline-flex;
+          min-height: 42px;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 0 16px;
+          border: 1px solid transparent;
+          border-radius: 11px;
+          font-size: 13px;
+          font-weight: 650;
+          line-height: 1;
+          cursor: pointer;
+          white-space: nowrap;
+          transition:
+            background 0.18s ease,
+            border-color 0.18s ease,
+            color 0.18s ease,
+            box-shadow 0.18s ease,
+            transform 0.18s ease;
         }
 
-        /* Success notification */
-        .dark .customer-management-page .bg-emerald-50 {
-          background-color: #064e3b !important;
+        .customer-button:active:not(:disabled) {
+          transform: scale(0.98);
         }
 
-        .dark .customer-management-page .border-emerald-100 {
-          border-color: #065f46 !important;
+        .customer-button:disabled {
+          cursor: not-allowed;
+          opacity: 0.55;
         }
 
-        .dark .customer-management-page .text-emerald-800 {
-          color: #a7f3d0 !important;
+        .customer-button-primary {
+          color: #FFFFFF;
+          background: var(--customer-primary);
+          border-color: var(--customer-primary);
+          box-shadow: 0 4px 12px color-mix(
+            in srgb,
+            var(--customer-primary) 23%,
+            transparent
+          );
         }
 
-        /* Information notice */
-        .dark .customer-management-page .bg-blue-50 {
-          background-color: #172554 !important;
+        .customer-button-primary:hover:not(:disabled) {
+          color: #FFFFFF;
+          background: var(--customer-primary-hover);
+          border-color: var(--customer-primary-hover);
+          box-shadow: 0 6px 16px color-mix(
+            in srgb,
+            var(--customer-primary) 28%,
+            transparent
+          );
         }
 
-        .dark .customer-management-page .text-blue-700 {
-          color: #bfdbfe !important;
+        .dark .customer-button-primary {
+          color: #FFFFFF;
+          background: var(--customer-primary);
+          border-color: var(--customer-primary);
+          box-shadow: none;
         }
 
-        .dark .customer-management-page .border-blue-200 {
-          border-color: #1d4ed8 !important;
+        .dark .customer-button-primary:hover:not(:disabled) {
+          color: #FFFFFF;
+          background: var(--customer-primary-hover);
+          border-color: var(--customer-primary-hover);
         }
 
-        /* Modal separators and close button hover */
-        .dark .customer-management-page .hover\\:bg-slate-100:hover {
-          background-color: #374151 !important;
+        .customer-button-secondary {
+          color: var(--customer-text);
+          background: var(--customer-card);
+          border-color: var(--customer-border);
         }
 
-        .dark .customer-management-page .hover\\:bg-slate-50:hover {
-          background-color: #374151 !important;
+        .customer-button-secondary:hover:not(:disabled) {
+          color: var(--customer-primary);
+          border-color: var(--customer-primary);
+          background: var(--customer-primary-soft);
         }
 
-        /* Modal overlay */
-        .dark .customer-management-page .bg-slate-900\\/50 {
-          background-color: rgb(0 0 0 / 70%) !important;
+        .customer-button-danger {
+          color: #FFFFFF;
+          background: #D64545;
+          border-color: #D64545;
         }
 
-        /* Customer page - dynamic primary colour in dark mode */
-html.dark .customer-management-page input,
-html.dark .customer-management-page select {
-  border-color: color-mix(in srgb, var(--primary-color) 55%, #4b5563) !important;
-}
+        .customer-button-danger:hover:not(:disabled) {
+          background: #BD3535;
+        }
 
-html.dark .customer-management-page input:focus,
-html.dark .customer-management-page select:focus {
-  border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
-  outline: none !important;
-}
+        .customer-button-success {
+          color: #FFFFFF;
+          background: #168653;
+          border-color: #168653;
+        }
 
+        .customer-button-success:hover:not(:disabled) {
+          background: #116D43;
+        }
+
+        .customer-button:focus-visible,
+        .customer-action-button:focus-visible,
+        .customer-pagination-button:focus-visible,
+        .customer-modal-close:focus-visible {
+          outline: 3px solid color-mix(
+            in srgb,
+            var(--customer-primary) 35%,
+            transparent
+          );
+          outline-offset: 2px;
+        }
+
+        .customer-spin {
+          animation: customerSpin 1s linear infinite;
+        }
+
+        @keyframes customerSpin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        /* =========================================
+           SUMMARY CARDS
+        ========================================= */
+
+        .customer-summary-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+          margin-bottom: 22px;
+        }
+
+        .customer-summary-card {
+          display: flex;
+          min-width: 0;
+          min-height: 135px;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+          padding: 22px;
+          border: 1px solid var(--customer-border);
+          border-radius: 17px;
+          background: var(--customer-card);
+          box-shadow: 0 2px 8px rgb(37 36 58 / 3%);
+          transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            border-color 0.2s ease;
+        }
+
+        .customer-summary-card:hover {
+          transform: translateY(-2px);
+          border-color: color-mix(
+            in srgb,
+            var(--customer-primary) 35%,
+            var(--customer-border)
+          );
+          box-shadow: 0 7px 18px rgb(37 36 58 / 6%);
+        }
+
+        .customer-summary-content {
+          min-width: 0;
+        }
+
+        .customer-summary-label {
+          margin: 0;
+          color: var(--customer-muted);
+          font-size: 13px;
+          font-weight: 550;
+        }
+
+        .customer-summary-value {
+          margin: 9px 0 4px;
+          color: var(--customer-text);
+          font-size: 30px;
+          font-weight: 750;
+          line-height: 1.1;
+          letter-spacing: -0.7px;
+        }
+
+        .customer-summary-description {
+          margin: 0;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        .customer-summary-icon {
+          display: flex;
+          width: 48px;
+          height: 48px;
+          flex: 0 0 48px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 14px;
+        }
+
+        .customer-icon-indigo {
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-icon-green {
+          color: #168653;
+          background: #E8F7EF;
+        }
+
+        .dark .customer-icon-green {
+          color: #68D6A0;
+          background: #17392D;
+        }
+
+        .customer-icon-red {
+          color: #D64545;
+          background: #FDECEC;
+        }
+
+        .dark .customer-icon-red {
+          color: #FF8585;
+          background: #432323;
+        }
+
+        /* =========================================
+           ERROR BANNER
+        ========================================= */
+
+        .customer-error-banner {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 17px;
+          padding: 14px 16px;
+          border: 1px solid #F2CACA;
+          border-radius: 12px;
+          color: #A52E2E;
+          background: #FDECEC;
+          font-size: 13px;
+        }
+
+        .dark .customer-error-banner {
+          color: #FF8585;
+          border-color: #693333;
+          background: #432323;
+        }
+
+        .customer-error-retry {
+          margin-top: 7px;
+          color: inherit;
+          font-size: 12px;
+          font-weight: 650;
+          text-decoration: underline;
+          cursor: pointer;
+        }
+
+        .customer-close-button {
+          padding: 3px;
+          color: inherit;
+          cursor: pointer;
+        }
+
+        /* =========================================
+           CUSTOMER DIRECTORY
+        ========================================= */
+
+        .customer-directory-card {
+          min-width: 0;
+          overflow: hidden;
+          border: 1px solid var(--customer-border);
+          border-radius: 17px;
+          background: var(--customer-card);
+          box-shadow: 0 2px 9px rgb(37 36 58 / 3%);
+        }
+
+        .customer-directory-header {
+          display: flex;
+          min-height: 88px;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          padding: 18px 21px;
+          border-bottom: 1px solid var(--customer-border);
+        }
+
+        .customer-directory-title-group {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .customer-directory-icon {
+          display: flex;
+          width: 40px;
+          height: 40px;
+          flex: 0 0 40px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-directory-title {
+          margin: 0;
+          color: var(--customer-text);
+          font-size: 17px;
+          font-weight: 720;
+          letter-spacing: -0.2px;
+        }
+
+        .customer-directory-subtitle {
+          margin: 5px 0 0;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        .customer-filters {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 10px;
+        }
+
+        .customer-search-wrapper {
+          display: flex;
+          width: 290px;
+          min-height: 43px;
+          align-items: center;
+          gap: 9px;
+          padding: 0 12px;
+          border: 1px solid var(--customer-border);
+          border-radius: 11px;
+          color: var(--customer-muted);
+          background: var(--customer-card);
+          transition:
+            border-color 0.18s ease,
+            box-shadow 0.18s ease;
+        }
+
+        .customer-search-wrapper:focus-within {
+          border-color: var(--customer-primary);
+          box-shadow: 0 0 0 3px var(--customer-primary-soft);
+        }
+
+        .customer-search-input {
+          width: 100%;
+          min-width: 0;
+          border: 0;
+          outline: 0;
+          color: var(--customer-text);
+          background: transparent;
+          font-size: 12px;
+        }
+
+        .customer-search-input::placeholder {
+          color: var(--customer-muted);
+          opacity: 0.85;
+        }
+
+        .customer-search-input::-webkit-search-cancel-button {
+          display: none;
+        }
+
+        .customer-search-clear {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--customer-muted);
+          cursor: pointer;
+        }
+
+        .customer-status-select {
+          min-width: 145px;
+          min-height: 43px;
+          padding: 0 30px 0 12px;
+          border: 1px solid var(--customer-border);
+          border-radius: 11px;
+          outline: none;
+          color: var(--customer-text);
+          background: var(--customer-card);
+          font-size: 12px;
+          cursor: pointer;
+        }
+
+        .customer-status-select:focus {
+          border-color: var(--customer-primary);
+          box-shadow: 0 0 0 3px var(--customer-primary-soft);
+        }
+
+        /* =========================================
+           NOTIFICATION
+        ========================================= */
+
+        .customer-notice {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 18px;
+          border-bottom: 1px solid #C9EBD8;
+          color: #168653;
+          background: #E8F7EF;
+          font-size: 12px;
+        }
+
+        .dark .customer-notice {
+          color: #68D6A0;
+          border-color: #285642;
+          background: #17392D;
+        }
+
+        .customer-notice p {
+          flex: 1;
+          margin: 0;
+        }
+
+        .customer-notice button {
+          display: flex;
+          padding: 2px;
+          color: inherit;
+          cursor: pointer;
+        }
+
+        /* =========================================
+           TABLE
+        ========================================= */
+
+        .customer-table-scroll {
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
+          overflow-y: hidden;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+
+        .customer-table-scroll::-webkit-scrollbar {
+          display: none;
+          width: 0;
+          height: 0;
+        }
+
+        .customer-table {
+          width: 100%;
+          min-width: 850px;
+          border-collapse: separate;
+          border-spacing: 0;
+          table-layout: fixed;
+          text-align: left;
+        }
+
+        .customer-table thead {
+          background: color-mix(
+            in srgb,
+            var(--customer-primary) 5%,
+            var(--customer-card)
+          );
+        }
+
+        .customer-table th {
+          height: 49px;
+          padding: 0 17px;
+          border-bottom: 1px solid var(--customer-border);
+          color: var(--customer-muted);
+          font-size: 10px;
+          font-weight: 750;
+          letter-spacing: 0.45px;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+
+        .customer-column-customer {
+          width: 25%;
+        }
+
+        .customer-column-contact {
+          width: 25%;
+        }
+
+        .customer-column-date {
+          width: 18%;
+        }
+
+        .customer-column-status {
+          width: 13%;
+        }
+
+        .customer-column-actions {
+          width: 19%;
+          text-align: right;
+        }
+
+        .customer-table tbody tr {
+          background: var(--customer-card);
+          transition: background 0.16s ease;
+        }
+
+        .customer-table tbody tr:hover {
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-table td {
+          height: 75px;
+          padding: 11px 17px;
+          border-bottom: 1px solid var(--customer-border);
+          color: var(--customer-text);
+          font-size: 12px;
+          vertical-align: middle;
+        }
+
+        .customer-table tbody tr:last-child td {
+          border-bottom: 0;
+        }
+
+        .customer-person {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          gap: 11px;
+        }
+
+        .customer-avatar {
+          display: flex;
+          width: 43px;
+          height: 43px;
+          flex: 0 0 43px;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid color-mix(
+            in srgb,
+            var(--customer-primary) 25%,
+            var(--customer-border)
+          );
+          border-radius: 13px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-person-info {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: 5px;
+        }
+
+        .customer-person-name {
+          max-width: 100%;
+          overflow: hidden;
+          color: var(--customer-text);
+          font-size: 12px;
+          font-weight: 700;
+          text-align: left;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          cursor: pointer;
+        }
+
+        .customer-person-name:hover {
+          color: var(--customer-primary);
+          text-decoration: underline;
+        }
+
+        .customer-person-id {
+          color: var(--customer-muted);
+          font-size: 10px;
+        }
+
+        .customer-contact-cell {
+          min-width: 0;
+        }
+
+        .customer-contact-line {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          gap: 8px;
+          color: var(--customer-muted);
+        }
+
+        .customer-contact-line + .customer-contact-line {
+          margin-top: 7px;
+        }
+
+        .customer-contact-line svg {
+          flex: 0 0 15px;
+        }
+
+        .customer-contact-line span {
+          overflow: hidden;
+          color: var(--customer-text);
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .customer-date-content {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--customer-muted);
+          white-space: nowrap;
+        }
+
+        .customer-date-content span {
+          color: var(--customer-text);
+        }
+
+        /* =========================================
+           STATUS BADGES
+        ========================================= */
+
+        .customer-status-badge {
+          display: inline-flex;
+          min-height: 27px;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          padding: 0 10px;
+          border-radius: 999px;
+          font-size: 10px;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        .customer-status-dot {
+          width: 7px;
+          height: 7px;
+          flex: 0 0 7px;
+          border-radius: 50%;
+          background: currentColor;
+        }
+
+        .customer-status-active {
+          color: #168653;
+          background: #E8F7EF;
+        }
+
+        .dark .customer-status-active {
+          color: #68D6A0;
+          background: #17392D;
+        }
+
+        .customer-status-blocked {
+          color: #D64545;
+          background: #FDECEC;
+        }
+
+        .dark .customer-status-blocked {
+          color: #FF8585;
+          background: #432323;
+        }
+
+        /* =========================================
+           ROW ACTION ICON BUTTONS
+        ========================================= */
+
+        .customer-row-actions {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 7px;
+        }
+
+        .customer-action-button {
+          display: inline-flex;
+          width: 36px;
+          height: 36px;
+          flex: 0 0 36px;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid var(--customer-border);
+          border-radius: 10px;
+          color: var(--customer-muted);
+          background: var(--customer-card);
+          cursor: pointer;
+          transition:
+            color 0.17s ease,
+            background 0.17s ease,
+            border-color 0.17s ease,
+            transform 0.17s ease;
+        }
+
+        .customer-action-button:hover {
+          color: var(--customer-primary);
+          border-color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+          transform: translateY(-1px);
+        }
+
+        .customer-action-block {
+          color: #D64545;
+        }
+
+        .customer-action-block:hover {
+          color: #FFFFFF;
+          border-color: #D64545;
+          background: #D64545;
+        }
+
+        .customer-action-unblock {
+          color: #168653;
+        }
+
+        .customer-action-unblock:hover {
+          color: #FFFFFF;
+          border-color: #168653;
+          background: #168653;
+        }
+
+        /* =========================================
+           EMPTY AND LOADING STATES
+        ========================================= */
+
+        .customer-table-message {
+          height: 180px !important;
+          text-align: center !important;
+          color: var(--customer-muted) !important;
+        }
+
+        .customer-table-message > svg {
+          display: inline-block;
+          margin-right: 8px;
+          vertical-align: middle;
+          color: var(--customer-primary);
+        }
+
+        .customer-empty-icon {
+          display: flex;
+          width: 48px;
+          height: 48px;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto 10px;
+          border-radius: 14px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-empty-description {
+          display: block;
+          margin-top: 6px;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        /* =========================================
+           PAGINATION
+        ========================================= */
+
+        .customer-pagination {
+          display: flex;
+          min-height: 66px;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 19px;
+          border-top: 1px solid var(--customer-border);
+        }
+
+        .customer-pagination-info {
+          margin: 0;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        .customer-pagination-controls {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .customer-pagination-button {
+          display: inline-flex;
+          min-height: 34px;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          padding: 0 10px;
+          border: 1px solid var(--customer-border);
+          border-radius: 9px;
+          color: var(--customer-text);
+          background: var(--customer-card);
+          font-size: 11px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.18s ease;
+        }
+
+        .customer-pagination-button:hover:not(:disabled) {
+          color: var(--customer-primary);
+          border-color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-pagination-button:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+
+        .customer-page-number {
+          color: var(--customer-muted);
+          font-size: 11px;
+          white-space: nowrap;
+        }
+
+        /* =========================================
+           MODALS
+        ========================================= */
+
+        .customer-modal-overlay {
+          position: fixed;
+          z-index: 1000;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 18px;
+          overflow-y: auto;
+          background: rgb(21 20 34 / 55%);
+          backdrop-filter: blur(5px);
+          animation: customerOverlayEnter 0.2s ease-out;
+        }
+
+        @keyframes customerOverlayEnter {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+
+        .customer-modal {
+          width: 100%;
+          max-width: 490px;
+          max-height: min(90vh, 760px);
+          overflow-y: auto;
+          border: 1px solid var(--customer-border);
+          border-radius: 18px;
+          color: var(--customer-text);
+          background: var(--customer-card);
+          box-shadow: 0 20px 60px rgb(0 0 0 / 22%);
+          scrollbar-width: none;
+          animation: customerModalEnter 0.25s ease-out;
+        }
+
+        @keyframes customerModalEnter {
+          from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.985);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        .customer-modal::-webkit-scrollbar {
+          display: none;
+        }
+
+        .customer-modal-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 19px 21px;
+          border-bottom: 1px solid var(--customer-border);
+        }
+
+        .customer-modal-heading {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .customer-modal-icon {
+          display: flex;
+          width: 42px;
+          height: 42px;
+          flex: 0 0 42px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-modal-heading h2 {
+          margin: 0;
+          color: var(--customer-text);
+          font-size: 16px;
+          font-weight: 750;
+        }
+
+        .customer-modal-heading p {
+          margin: 4px 0 0;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        .customer-modal-close {
+          display: flex;
+          width: 34px;
+          height: 34px;
+          flex: 0 0 34px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 9px;
+          color: var(--customer-muted);
+          cursor: pointer;
+          transition: all 0.18s ease;
+        }
+
+        .customer-modal-close:hover {
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-modal-close:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .customer-modal-body {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          padding: 20px 21px;
+        }
+
+        .customer-required-note {
+          margin: 0;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        .customer-required-note span,
+        .customer-form-field label span {
+          color: #D64545;
+        }
+
+        .customer-form-field {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+        }
+
+        .customer-form-field label {
+          color: var(--customer-text);
+          font-size: 12px;
+          font-weight: 650;
+        }
+
+        .customer-input-wrapper {
+          display: flex;
+          min-height: 44px;
+          align-items: center;
+          gap: 10px;
+          padding: 0 12px;
+          border: 1px solid var(--customer-border);
+          border-radius: 10px;
+          color: var(--customer-muted);
+          background: var(--customer-card);
+          transition:
+            border-color 0.18s ease,
+            box-shadow 0.18s ease;
+        }
+
+        .customer-input-wrapper:focus-within {
+          border-color: var(--customer-primary);
+          box-shadow: 0 0 0 3px var(--customer-primary-soft);
+        }
+
+        .customer-input-wrapper input {
+          width: 100%;
+          min-width: 0;
+          height: 42px;
+          border: 0;
+          outline: 0;
+          color: var(--customer-text);
+          background: transparent;
+          font-size: 12px;
+        }
+
+        .customer-input-wrapper input::placeholder {
+          color: var(--customer-muted);
+        }
+
+        .customer-input-invalid {
+          border-color: #D64545 !important;
+        }
+
+        .customer-input-invalid:focus-within {
+          box-shadow: 0 0 0 3px rgb(214 69 69 / 12%);
+        }
+
+        .customer-field-error {
+          margin: 0;
+          color: #D64545;
+          font-size: 11px;
+        }
+
+        .customer-field-error-box {
+          padding: 11px 12px;
+          border: 1px solid #F2CACA;
+          border-radius: 9px;
+          color: #A52E2E;
+          background: #FDECEC;
+          font-size: 12px;
+        }
+
+        .dark .customer-field-error-box {
+          color: #FF8585;
+          border-color: #693333;
+          background: #432323;
+        }
+
+        .customer-modal-footer {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 9px;
+          padding: 15px 21px;
+          border-top: 1px solid var(--customer-border);
+        }
+
+        .customer-information-body {
+          gap: 13px;
+          color: var(--customer-muted);
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .customer-information-body p {
+          margin: 0;
+        }
+
+        .customer-information-body strong {
+          color: var(--customer-text);
+        }
+
+        .customer-information-icon {
+          display: flex;
+          width: 54px;
+          height: 54px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 15px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-information-note {
+          padding: 13px;
+          border: 1px solid var(--customer-border);
+          border-radius: 11px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+          font-size: 11px;
+          line-height: 1.6;
+        }
+
+        /* =========================================
+           CUSTOMER DETAILS
+        ========================================= */
+
+        .customer-detail-loading {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--customer-primary);
+          font-size: 11px;
+        }
+
+        .customer-details-profile {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          padding-bottom: 17px;
+          border-bottom: 1px solid var(--customer-border);
+        }
+
+        .customer-details-avatar {
+          display: flex;
+          width: 54px;
+          height: 54px;
+          flex: 0 0 54px;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid var(--customer-border);
+          border-radius: 15px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-details-profile h3 {
+          margin: 0;
+          color: var(--customer-text);
+          font-size: 15px;
+          font-weight: 750;
+        }
+
+        .customer-details-profile p {
+          margin: 5px 0 0;
+          color: var(--customer-muted);
+          font-size: 11px;
+        }
+
+        .customer-detail-list {
+          display: flex;
+          flex-direction: column;
+          gap: 17px;
+        }
+
+        .customer-detail-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .customer-detail-icon {
+          display: flex;
+          width: 37px;
+          height: 37px;
+          flex: 0 0 37px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 11px;
+          color: var(--customer-primary);
+          background: var(--customer-primary-soft);
+        }
+
+        .customer-detail-item p {
+          margin: 0 0 4px;
+          color: var(--customer-muted);
+          font-size: 10px;
+        }
+
+        .customer-detail-item strong {
+          display: block;
+          overflow-wrap: anywhere;
+          color: var(--customer-text);
+          font-size: 12px;
+          font-weight: 650;
+        }
+
+        .customer-details-footer {
+          justify-content: space-between;
+          flex-wrap: wrap;
+        }
+
+        .customer-details-footer-right {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .customer-edit-profile-button {
+          color: var(--customer-primary);
+          border-color: var(--customer-border);
+          background: var(--customer-primary-soft);
+        }
+
+        /* =========================================
+           RESPONSIVE LAYOUT
+        ========================================= */
+
+        @media (max-width: 1100px) {
+          .customer-management-page {
+            padding: 17px;
+          }
+
+          .customer-summary-grid {
+            gap: 12px;
+          }
+
+          .customer-summary-card {
+            padding: 17px;
+          }
+
+          .customer-directory-header {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .customer-filters {
+            width: 100%;
+            justify-content: flex-start;
+          }
+
+          .customer-search-wrapper {
+            flex: 1;
+            width: auto;
+          }
+        }
+
+        @media (max-width: 700px) {
+          .customer-management-page {
+            padding: 13px;
+          }
+
+          .customer-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 14px;
+          }
+
+          .customer-page-title {
+            font-size: 20px;
+          }
+
+          .customer-heading-icon {
+            width: 43px;
+            height: 43px;
+            flex-basis: 43px;
+          }
+
+          .customer-header-actions {
+            width: 100%;
+          }
+
+          .customer-header-actions .customer-button {
+            flex: 1;
+          }
+
+          .customer-summary-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+          }
+
+          .customer-summary-card {
+            min-height: 105px;
+            padding: 16px;
+          }
+
+          .customer-summary-value {
+            font-size: 25px;
+          }
+
+          .customer-directory-header {
+            padding: 15px;
+          }
+
+          .customer-filters {
+            align-items: stretch;
+            flex-direction: column;
+          }
+
+          .customer-search-wrapper,
+          .customer-status-select {
+            width: 100%;
+            min-height: 42px;
+          }
+
+          .customer-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .customer-pagination-controls {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .customer-modal-overlay {
+            align-items: flex-start;
+            padding: 12px;
+          }
+
+          .customer-modal {
+            margin: auto 0;
+          }
+
+          .customer-details-footer {
+            align-items: stretch;
+            flex-direction: column;
+          }
+
+          .customer-details-footer > button {
+            width: 100%;
+          }
+
+          .customer-details-footer-right {
+            width: 100%;
+          }
+
+          .customer-details-footer-right button {
+            flex: 1;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .customer-management-page,
+          .customer-management-page *,
+          .customer-management-page *::before,
+          .customer-management-page *::after {
+            animation: none !important;
+            scroll-behavior: auto !important;
+            transition: none !important;
+          }
+        }
       `}</style>
     </section>
   )
