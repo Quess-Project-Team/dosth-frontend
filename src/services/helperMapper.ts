@@ -247,3 +247,253 @@ export function mapHelperSummary(metrics: unknown) {
 export function isActiveApprovedHelper(helper: AdminHelper): boolean {
   return helper.accountStatus === 'ACTIVE' && helper.approvalStatus === 'APPROVED'
 }
+
+// import type {
+//   AdminHelper,
+//   HelperApprovalStatus,
+// } from '../types/helper.types'
+
+// type ApiRecord = Record<string, unknown>
+
+// function isRecord(value: unknown): value is ApiRecord {
+//   return typeof value === 'object' && value !== null && !Array.isArray(value)
+// }
+
+// function getString(value: unknown, fallback = ''): string {
+//   if (typeof value === 'string') return value.trim()
+//   if (typeof value === 'number') return String(value)
+//   return fallback
+// }
+
+// function getNumber(value: unknown, fallback = 0): number {
+//   if (typeof value === 'number' && Number.isFinite(value)) return value
+
+//   if (typeof value === 'string' && value.trim() !== '') {
+//     const parsed = Number(value)
+//     return Number.isFinite(parsed) ? parsed : fallback
+//   }
+
+//   return fallback
+// }
+
+// function getFirstValue(
+//   record: ApiRecord,
+//   keys: string[],
+// ): unknown {
+//   for (const key of keys) {
+//     if (record[key] !== undefined && record[key] !== null) {
+//       return record[key]
+//     }
+//   }
+
+//   return undefined
+// }
+
+// function getCategories(value: unknown): string[] {
+//   if (!Array.isArray(value)) return []
+
+//   return value
+//     .map((category) => {
+//       if (typeof category === 'string') return category.trim()
+
+//       if (isRecord(category)) {
+//         return getString(
+//           getFirstValue(category, ['name', 'category_name', 'categoryName']),
+//         )
+//       }
+
+//       return ''
+//     })
+//     .filter(Boolean)
+// }
+
+// function unwrapHelper(data: unknown): ApiRecord {
+//   let current = data
+
+//   // Handle common API wrappers without assuming a single response shape.
+//   for (let i = 0; i < 3; i += 1) {
+//     if (!isRecord(current)) break
+
+//     if (isRecord(current.helper)) {
+//       current = current.helper
+//       continue
+//     }
+
+//     if (
+//       isRecord(current.data) &&
+//       !('user_id' in current) &&
+//       !('id' in current)
+//     ) {
+//       current = current.data
+//       continue
+//     }
+
+//     break
+//   }
+
+//   return isRecord(current) ? current : {}
+// }
+
+// export function mapHelperResponse(data: unknown): AdminHelper {
+//   const raw = unwrapHelper(data)
+
+//   const userId = getFirstValue(raw, ['user_id', 'userId', 'id'])
+//   const id = getString(userId)
+
+//   const approvalStatus = getString(
+//     getFirstValue(raw, ['approval_status', 'approvalStatus']),
+//     'PENDING_APPROVAL',
+//   ).toUpperCase() as HelperApprovalStatus
+
+//   const accountStatus = getString(
+//     getFirstValue(raw, ['account_status', 'accountStatus']),
+//     'ACTIVE',
+//   ).toUpperCase()
+
+//   const explicitDeactivated = getFirstValue(raw, [
+//     'is_deactivated',
+//     'isDeactivated',
+//   ])
+
+//   const isDeactivated =
+//     explicitDeactivated === true ||
+//     accountStatus === 'DEACTIVATED'
+
+//   return {
+//     id,
+//     userId: typeof userId === 'string' || typeof userId === 'number'
+//       ? userId
+//       : undefined,
+
+//     fullName: getString(
+//       getFirstValue(raw, ['full_name', 'fullName', 'name']),
+//       'Unknown Helper',
+//     ),
+
+//     email: getString(getFirstValue(raw, ['email'])),
+//     phone: getString(getFirstValue(raw, ['phone', 'mobile', 'phone_number'])),
+//     city: getString(getFirstValue(raw, ['city', 'city_name'])),
+
+//     photoObjectKey: getString(
+//       getFirstValue(raw, ['photo_object_key', 'photoObjectKey']),
+//     ) || undefined,
+
+//     approvalStatus,
+//     accountStatus,
+//     isDeactivated,
+
+//     ratingAverage: getNumber(
+//       getFirstValue(raw, ['rating_average', 'ratingAverage']),
+//     ),
+
+//     ratingCount: getNumber(
+//       getFirstValue(raw, ['rating_count', 'ratingCount']),
+//     ),
+
+//     acceptanceRate: getNumber(
+//       getFirstValue(raw, ['acceptance_rate', 'acceptanceRate']),
+//     ),
+
+//     totalBookings: getNumber(
+//       getFirstValue(raw, ['total_bookings', 'totalBookings']),
+//     ),
+
+//     categories: getCategories(raw.categories),
+
+//     createdAt: getString(
+//       getFirstValue(raw, ['created_at', 'createdAt']),
+//     ) || undefined,
+
+//     approvedAt: getString(
+//       getFirstValue(raw, ['approved_at', 'approvedAt']),
+//     ) || undefined,
+
+//     updatedAt: getString(
+//       getFirstValue(raw, ['updated_at', 'updatedAt']),
+//     ) || undefined,
+
+//     lastActive: getString(
+//       getFirstValue(raw, ['last_active', 'lastActive']),
+//     ) || undefined,
+
+//     bio: getString(getFirstValue(raw, ['bio', 'description'])),
+//     experience: getString(
+//       getFirstValue(raw, ['experience', 'years_of_experience']),
+//     ),
+//   }
+// }
+
+// export function mapHelpersResponse(data: unknown): AdminHelper[] {
+//   let current = data
+
+//   // Support arrays and common paginated/list response formats.
+//   for (let i = 0; i < 4; i += 1) {
+//     if (Array.isArray(current)) {
+//       return current
+//         .filter(isRecord)
+//         .map((helper) => mapHelperResponse(helper))
+//     }
+
+//     if (!isRecord(current)) return []
+
+//     const list = getFirstValue(current, [
+//       'helpers',
+//       'results',
+//       'items',
+//       'content',
+//     ])
+
+//     if (Array.isArray(list)) {
+//       return list
+//         .filter(isRecord)
+//         .map((helper) => mapHelperResponse(helper))
+//     }
+
+//     if (current.data !== undefined) {
+//       current = current.data
+//       continue
+//     }
+
+//     return []
+//   }
+
+//   return []
+// }
+
+// export function isActiveApprovedHelper(helper: AdminHelper): boolean {
+//   return (
+//     helper.approvalStatus === 'APPROVED' &&
+//     helper.accountStatus === 'ACTIVE' &&
+//     !helper.isDeactivated
+//   )
+// }
+
+// export function mapHelperSummary(metrics: unknown): {
+//   total: number
+//   approved: number
+//   deactivated: number
+// } {
+//   if (!isRecord(metrics)) {
+//     return {
+//       total: 0,
+//       approved: 0,
+//       deactivated: 0,
+//     }
+//   }
+
+//   return {
+//     total: getNumber(
+//       getFirstValue(metrics, ['total', 'total_helpers', 'totalHelpers']),
+//     ),
+//     approved: getNumber(
+//       getFirstValue(metrics, ['approved', 'approved_helpers', 'approvedHelpers']),
+//     ),
+//     deactivated: getNumber(
+//       getFirstValue(metrics, [
+//         'deactivated',
+//         'deactivated_helpers',
+//         'deactivatedHelpers',
+//       ]),
+//     ),
+//   }
+// }

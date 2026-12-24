@@ -192,11 +192,12 @@ export default function Sidebar() {
           result.totalElements ?? result.data?.totalElements ?? result.result?.totalElements ?? 0
 
         if (isMounted) {
-          setOpenDisputeCount(Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0)
+          const parsedCount = Number(count)
+
+          setOpenDisputeCount(Number.isFinite(parsedCount) ? Math.max(0, parsedCount) : 0)
         }
       } catch {
         // Keep the sidebar usable if the count request fails.
-        // Do not log API response data or personal information.
       }
     }
 
@@ -304,7 +305,7 @@ export default function Sidebar() {
             }
           }
 
-          /* Brand */
+          /* Brand and logo */
 
           .admin-sidebar-brand {
             position: relative;
@@ -321,44 +322,35 @@ export default function Sidebar() {
           }
 
           .admin-sidebar-logo {
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 11px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            text-decoration: none;
 
-            background: color-mix(
-              in srgb,
-              var(--sidebar-primary) 85%,
-              #102744
-            );
-
-            box-shadow: 0 4px 13px color-mix(
-              in srgb,
-              var(--sidebar-primary) 35%,
-              transparent
-            );
-
-            transition:
-              transform 200ms ease,
-              box-shadow 200ms ease;
+            transition: transform 200ms ease;
           }
 
           .admin-sidebar-logo:hover {
             transform: translateY(-2px);
-            box-shadow: 0 7px 17px color-mix(
-              in srgb,
-              var(--sidebar-primary) 45%,
-              transparent
-            );
+            background: transparent;
+            box-shadow: none;
           }
 
           .admin-sidebar-logo img {
-            width: 34px;
-            height: 34px;
+            display: block;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
+            object-position: center;
+            background: transparent;
           }
 
           .admin-sidebar-brand-text {
@@ -386,9 +378,9 @@ export default function Sidebar() {
           }
 
           .admin-sidebar.collapsed .admin-sidebar-logo {
-            width: 42px;
-            height: 42px;
-            min-width: 42px;
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
           }
 
           /* Navigation */
@@ -403,15 +395,11 @@ export default function Sidebar() {
             padding: 9px 13px 16px;
             overflow-x: hidden;
             overflow-y: auto;
-
-            /* Hide scrollbar while keeping navigation scrollable */
             scrollbar-width: none;
             -ms-overflow-style: none;
-
             scroll-behavior: smooth;
           }
 
-          /* Chrome, Edge and Safari */
           .admin-sidebar-nav::-webkit-scrollbar {
             display: none;
             width: 0;
@@ -557,15 +545,12 @@ export default function Sidebar() {
             padding: 0 6px;
             box-sizing: border-box;
             border-radius: 999px;
-
             background: #DC3545;
             color: #FFFFFF;
-
             font-size: 10px;
             font-weight: 800;
             line-height: 1;
             font-variant-numeric: tabular-nums;
-
             border: 1px solid rgba(255, 255, 255, 0.24);
             box-shadow: 0 2px 7px rgba(220, 53, 69, 0.25);
 
@@ -793,7 +778,7 @@ export default function Sidebar() {
             aria-label="MyDosth Admin Dashboard"
             title="MyDosth Admin Dashboard"
           >
-            <img src="/dosth-logo-final (1).svg" alt="MyDosth" />
+            <img src="/Dosth-logo-square.svg" alt="MyDosth" />
           </Link>
 
           {!collapsed && (
