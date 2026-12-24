@@ -19,13 +19,15 @@
 //     {
 //       title: 'Total Bookings',
 //       value: total,
+//       subtitle: 'All customer bookings',
 //       icon: CalendarDays,
 //       iconColor: 'text-primary',
-//       bgColor: 'bg-primary-soft',
+//       bgColor: 'bg-primary-soft dark:bg-primary/20',
 //     },
 //     {
 //       title: 'Pending Review',
 //       value: pending,
+//       subtitle: 'Awaiting review',
 //       icon: Clock,
 //       iconColor: 'text-amber-500',
 //       bgColor: 'bg-amber-100',
@@ -33,6 +35,7 @@
 //     {
 //       title: 'Approved',
 //       value: approved,
+//       subtitle: 'Approved bookings',
 //       icon: CircleCheck,
 //       iconColor: 'text-green-600',
 //       bgColor: 'bg-green-100',
@@ -40,6 +43,7 @@
 //     {
 //       title: 'Rejected',
 //       value: rejected,
+//       subtitle: 'Rejected bookings',
 //       icon: CircleX,
 //       iconColor: 'text-red-500',
 //       bgColor: 'bg-red-100',

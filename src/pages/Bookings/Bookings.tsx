@@ -1,4 +1,4 @@
-// import { useEffect, useMemo, useState } from 'react'
+// import { useCallback, useEffect, useMemo, useState } from 'react'
 // import { useNavigate } from 'react-router-dom'
 // import { AlertCircle, RefreshCw } from 'lucide-react'
 
@@ -8,20 +8,37 @@
 
 // import { getBookings } from '../../services/bookingService'
 // import { fetchCategories } from '../../services/categoryService'
+
 // import type { Booking } from '../../types/booking.types'
 // import type { ServiceCategory } from '../../types/category.types'
+
 // import { isValidCalendarDate } from '../../utils/calendarDate'
 // import { matchesBookingDate, matchesBookingService } from '../../utils/bookingFilters'
+
+// const BOOKING_PAGE_SIZE = 100
 
 // export function Bookings() {
 //   const navigate = useNavigate()
 
+//   // --------------------------------------------------
+//   // Booking data
+//   // --------------------------------------------------
+
 //   const [bookings, setBookings] = useState<Booking[]>([])
+//   const [loading, setLoading] = useState(true)
+//   const [error, setError] = useState<string | null>(null)
+
+//   // --------------------------------------------------
+//   // Service categories
+//   // --------------------------------------------------
+
 //   const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>([])
 //   const [servicesLoading, setServicesLoading] = useState(true)
 //   const [servicesError, setServicesError] = useState<string | null>(null)
-//   const [loading, setLoading] = useState(true)
-//   const [error, setError] = useState<string | null>(null)
+
+//   // --------------------------------------------------
+//   // Filter input state
+//   // --------------------------------------------------
 
 //   const [search, setSearch] = useState('')
 //   const [status, setStatus] = useState('All')
@@ -29,40 +46,54 @@
 //   const [date, setDate] = useState('')
 //   const [dateError, setDateError] = useState<string | null>(null)
 
+//   // --------------------------------------------------
+//   // Applied filter state
+//   // --------------------------------------------------
+
 //   const [appliedSearch, setAppliedSearch] = useState('')
 //   const [appliedStatus, setAppliedStatus] = useState('All')
 //   const [appliedService, setAppliedService] = useState('All')
 //   const [appliedDate, setAppliedDate] = useState('')
 
-//   const fetchBookingsList = async (query = appliedSearch) => {
+//   // --------------------------------------------------
+//   // Fetch bookings
+//   // --------------------------------------------------
+
+//   const fetchBookingsList = useCallback(async (query = '') => {
 //     setLoading(true)
 //     setError(null)
 
 //     try {
-//       const res = await getBookings({
+//       const response = await getBookings({
+//         page: 0,
+//         size: BOOKING_PAGE_SIZE,
 //         q: query.trim() || undefined,
-//         size: 100,
 //       })
 
-//       setBookings(res.bookings)
+//       setBookings(response.bookings)
 //     } catch (err: unknown) {
-//       const msg =
+//       const message =
 //         err && typeof err === 'object' && 'message' in err
 //           ? String((err as { message: unknown }).message)
-//           : 'Failed to load bookings'
+//           : 'Failed to load bookings. Please try again.'
 
-//       setError(msg)
+//       setError(message)
 //     } finally {
 //       setLoading(false)
 //     }
-//   }
+//   }, [])
 
-//   const fetchServiceCategories = async () => {
+//   // --------------------------------------------------
+//   // Fetch active service categories
+//   // --------------------------------------------------
+
+//   const fetchServiceCategories = useCallback(async () => {
 //     setServicesLoading(true)
 //     setServicesError(null)
 
 //     try {
 //       const categories = await fetchCategories({ active: 'true' })
+
 //       setServiceCategories(categories.filter((category) => category.active))
 //     } catch (err: unknown) {
 //       const message =
@@ -74,7 +105,29 @@
 //     } finally {
 //       setServicesLoading(false)
 //     }
-//   }
+//   }, [])
+
+//   // --------------------------------------------------
+//   // Initial loading
+//   // --------------------------------------------------
+
+//   useEffect(() => {
+//     void fetchBookingsList()
+//     void fetchServiceCategories()
+//   }, [fetchBookingsList, fetchServiceCategories])
+
+//   // --------------------------------------------------
+//   // Refresh
+//   // --------------------------------------------------
+
+//   const handleRefresh = useCallback(() => {
+//     void fetchBookingsList(appliedSearch)
+//     void fetchServiceCategories()
+//   }, [fetchBookingsList, fetchServiceCategories, appliedSearch])
+
+//   // --------------------------------------------------
+//   // Date validation
+//   // --------------------------------------------------
 
 //   const handleDateChange = (value: string, isInvalidInput = false) => {
 //     if (isInvalidInput) {
@@ -99,58 +152,89 @@
 //     setDateError(null)
 //   }
 
+//   // --------------------------------------------------
+//   // Apply filters
+//   // --------------------------------------------------
+
 //   const applyFilters = () => {
 //     if (dateError || (date && !isValidCalendarDate(date))) {
-//       if (!dateError) setDateError('Enter a valid calendar date.')
+//       if (!dateError) {
+//         setDateError('Enter a valid calendar date.')
+//       }
 //       return
 //     }
 
-//     setAppliedSearch(search)
+//     const normalizedSearch = search.trim()
+
+//     setAppliedSearch(normalizedSearch)
 //     setAppliedStatus(status)
 //     setAppliedService(service)
 //     setAppliedDate(date)
+
+//     void fetchBookingsList(normalizedSearch)
 //   }
 
-//   useEffect(() => {
-//     void fetchBookingsList()
-//     void fetchServiceCategories()
-//   }, [])
-
+//   // --------------------------------------------------
 //   // Search and filter bookings
-//   // const filteredBookings = useMemo(() => {
-//   //   return bookings.filter((booking) => {
-//   //     const matchesSearch =
-//   //       booking.id.toLowerCase().includes(search.toLowerCase()) ||
-//   //       booking.customerName.toLowerCase().includes(search.toLowerCase())
+//   // --------------------------------------------------
 
-//   //     const matchesStatus = status === 'All' || booking.status === status
-//   //     const matchesService = service === 'All' || booking.service === service
-//   //     const matchesDate = !date || booking.bookingDate === date
-
-//   //     return matchesSearch && matchesStatus && matchesService && matchesDate
-//   //   })
-//   // }, [bookings, search, status, service, date])
-
-//   // Search and filter bookings
 //   const filteredBookings = useMemo(() => {
-//     // const normalizedSearch = search.trim().toLowerCase()
 //     const normalizedSearch = appliedSearch.trim().toLowerCase()
 
 //     return bookings.filter((booking) => {
 //       const matchesSearch =
+//         !normalizedSearch ||
 //         booking.id.toLowerCase().includes(normalizedSearch) ||
 //         booking.customerName.toLowerCase().includes(normalizedSearch)
+
 //       const matchesStatus = appliedStatus === 'All' || booking.status === appliedStatus
+
 //       const matchesService = matchesBookingService(booking.categoryId, appliedService)
+
 //       const matchesDate = matchesBookingDate(booking.bookingDate, appliedDate)
 
 //       return matchesSearch && matchesStatus && matchesService && matchesDate
 //     })
 //   }, [bookings, appliedSearch, appliedStatus, appliedService, appliedDate])
 
+//   // --------------------------------------------------
+//   // Active filter count
+//   // --------------------------------------------------
+
+//   const activeFilterCount = [
+//     appliedStatus !== 'All',
+//     appliedService !== 'All',
+//     Boolean(appliedDate),
+//     Boolean(appliedSearch),
+//   ].filter(Boolean).length
+
+//   // --------------------------------------------------
+//   // Clear filters
+//   // --------------------------------------------------
+
+//   const handleClearFilters = () => {
+//     setSearch('')
+//     setStatus('All')
+//     setService('All')
+//     setDate('')
+//     setDateError(null)
+
+//     setAppliedSearch('')
+//     setAppliedStatus('All')
+//     setAppliedService('All')
+//     setAppliedDate('')
+
+//     void fetchBookingsList('')
+//   }
+
+//   // --------------------------------------------------
+//   // Page UI
+//   // --------------------------------------------------
+
 //   return (
 //     <div className="bookings-page min-h-full space-y-6 bg-[#f7f6ff] p-4 text-gray-800 md:p-6">
 //       {/* Page Heading */}
+
 //       <div className="flex items-center justify-between">
 //         <div className="flex items-center gap-3">
 //           <div className="rounded-xl bg-primary-soft p-3">
@@ -159,31 +243,35 @@
 
 //           <div>
 //             <h1 className="text-2xl font-bold text-gray-800">Booking Management</h1>
+
 //             <p className="mt-1 text-sm text-gray-500">View and manage all customer bookings</p>
 //           </div>
 //         </div>
 
+//         {/* Refresh Button */}
+
 //         <button
 //           type="button"
-//           onClick={() => void fetchBookingsList()}
+//           onClick={handleRefresh}
 //           disabled={loading}
-//           // className="flex items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-purple-700 shadow-sm hover:bg-purple-50 disabled:opacity-50"
 //           className="btn-primary flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold shadow-sm disabled:opacity-50"
 //         >
-//           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-//           <span>Refresh</span>
+//           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+//           Refresh
 //         </button>
 //       </div>
 
 //       {/* Error Message */}
+
 //       {error && (
 //         <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
 //           <AlertCircle size={18} className="shrink-0" />
+
 //           <span>{error}</span>
 
 //           <button
 //             type="button"
-//             onClick={() => void fetchBookingsList()}
+//             onClick={() => void fetchBookingsList(appliedSearch)}
 //             className="ml-auto font-semibold underline"
 //           >
 //             Retry
@@ -192,9 +280,11 @@
 //       )}
 
 //       {/* Statistics */}
+
 //       <BookingStats bookings={bookings} />
 
 //       {/* Filters */}
+
 //       <BookingFilters
 //         search={search}
 //         status={status}
@@ -213,10 +303,11 @@
 //       />
 
 //       {/* Booking Table */}
+
 //       {loading ? (
 //         <div className="rounded-xl border border-[#eeeafa] bg-white p-12 text-center text-gray-500">
-//           {/* <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-purple-600" /> */}
 //           <RefreshCw size={24} className="mx-auto mb-2 animate-spin text-primary" />
+
 //           <p className="text-sm font-medium">Loading live bookings from server...</p>
 //         </div>
 //       ) : (
@@ -226,7 +317,27 @@
 //         />
 //       )}
 
+//       {/* Active filter information */}
+
+//       {activeFilterCount > 0 && (
+//         <div className="flex items-center justify-between text-sm text-gray-500">
+//           <span>
+//             {activeFilterCount} active filter
+//             {activeFilterCount !== 1 ? 's' : ''}
+//           </span>
+
+//           <button
+//             type="button"
+//             onClick={handleClearFilters}
+//             className="font-semibold text-primary hover:underline"
+//           >
+//             Clear all filters
+//           </button>
+//         </div>
+//       )}
+
 //       {/* Dark Theme Styles */}
+
 //       <style>
 //         {`
 //           .dark .bookings-page {
@@ -234,7 +345,6 @@
 //             color: #f9fafb !important;
 //           }
 
-//           /* Main backgrounds */
 //           .dark .bookings-page .bg-white {
 //             background-color: #1f2937 !important;
 //           }
@@ -243,7 +353,6 @@
 //             background-color: #111827 !important;
 //           }
 
-//           /* Text colors */
 //           .dark .bookings-page .text-gray-800,
 //           .dark .bookings-page .text-gray-700 {
 //             color: #f3f4f6 !important;
@@ -254,14 +363,12 @@
 //             color: #d1d5db !important;
 //           }
 
-//           /* Borders */
 //           .dark .bookings-page .border-gray-100,
 //           .dark .bookings-page .border-gray-200,
 //           .dark .bookings-page .border-\\[\\#eeeafa\\] {
 //             border-color: #374151 !important;
 //           }
 
-//           /* Purple theme */
 //           .dark .bookings-page .bg-purple-100 {
 //             background-color: #4c1d95 !important;
 //           }
@@ -282,37 +389,30 @@
 //             border-color: #6b21a8 !important;
 //           }
 
-//          /* Form controls */
-// .dark .bookings-page input,
-// .dark .bookings-page select,
-// .dark .bookings-page textarea {
-//   background-color: #1f2937 !important;
-//   color: #f9fafb !important;
-//   border-color: #4b5563 !important;
-// }
+//           .dark .bookings-page input,
+//           .dark .bookings-page select,
+//           .dark .bookings-page textarea {
+//             background-color: #1f2937 !important;
+//             color: #f9fafb !important;
+//             border-color: #4b5563 !important;
+//           }
 
-// /* Primary colour focus */
-// .bookings-page input:focus,
-// .bookings-page select:focus,
-// .bookings-page textarea:focus {
-//   border-color: var(--primary-color) !important;
-//   box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
-//   outline: none !important;
-// }
+//           .bookings-page input:focus,
+//           .bookings-page select:focus,
+//           .bookings-page textarea:focus,
+//           .dark .bookings-page input:focus,
+//           .dark .bookings-page select:focus,
+//           .dark .bookings-page textarea:focus {
+//             border-color: var(--primary-color) !important;
+//             box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
+//             outline: none !important;
+//           }
 
-// .dark .bookings-page input:focus,
-// .dark .bookings-page select:focus,
-// .dark .bookings-page textarea:focus {
-//   border-color: var(--primary-color) !important;
-//   box-shadow: 0 0 0 4px var(--primary-color-soft) !important;
-// }
+//           .dark .bookings-page input::placeholder,
+//           .dark .bookings-page textarea::placeholder {
+//             color: #9ca3af !important;
+//           }
 
-// .dark .bookings-page input::placeholder,
-// .dark .bookings-page textarea::placeholder {
-//   color: #9ca3af !important;
-// }
-
-//           /* Error message */
 //           .dark .bookings-page .bg-red-50 {
 //             background-color: #450a0a !important;
 //           }

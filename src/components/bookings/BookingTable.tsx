@@ -10,11 +10,47 @@
 //   onReject?: (booking: Booking) => void
 // }
 
+// const formatBookingDate = (date: string): string => {
+//   if (!date) return '—'
+
+//   const parsedDate = new Date(`${date}T00:00:00`)
+
+//   if (Number.isNaN(parsedDate.getTime())) return '—'
+
+//   return parsedDate.toLocaleDateString('en-IN', {
+//     day: '2-digit',
+//     month: 'short',
+//     year: 'numeric',
+//   })
+// }
+
+// const formatAmount = (amount: number): string => {
+//   if (!Number.isFinite(amount)) return '—'
+
+//   return new Intl.NumberFormat('en-IN', {
+//     maximumFractionDigits: 2,
+//   }).format(amount)
+// }
+
 // const BookingTable = ({ bookings, onView }: Props) => {
+//   const tableHeadings = [
+//     'Booking ID',
+//     'Customer Name',
+//     'Helper Name',
+//     'Service',
+//     'Booking Date',
+//     'Booking Time',
+//     'Amount',
+//     'Status',
+//     'Action',
+//   ]
+
 //   if (bookings.length === 0) {
 //     return (
 //       <div className="bg-white dark:bg-slate-800 rounded-xl border border-[#eeeafa] dark:border-slate-700 p-10 text-center">
-//         <p className="text-gray-500 dark:text-gray-300 font-medium">No bookings found.</p>
+//         <p className="text-gray-500 dark:text-gray-300 font-medium">
+//           No bookings found.
+//         </p>
 //         <p className="text-gray-400 dark:text-gray-400 text-sm mt-1">
 //           Try changing your search or filters.
 //         </p>
@@ -26,22 +62,9 @@
 //     <div className="bg-white dark:bg-slate-800 rounded-xl border border-[#eeeafa] dark:border-slate-700 shadow-sm overflow-hidden">
 //       <div className="overflow-x-auto">
 //         <table className="w-full text-left border-collapse min-w-[1100px]">
-//           {/* <thead className="bg-[#f5f3ff] dark:bg-slate-700"> */}
 //           <thead className="bg-primary-soft dark:bg-slate-700">
-//             {/* <thead className="bg-primary-soft dark:bg-[#172538]"> */}
-
 //             <tr>
-//               {[
-//                 'Booking ID',
-//                 'Customer Name',
-//                 'Helper Name',
-//                 'Service',
-//                 'Booking Date',
-//                 'Booking Time',
-//                 'Amount',
-//                 'Status',
-//                 'Action',
-//               ].map((heading) => (
+//               {tableHeadings.map((heading) => (
 //                 <th
 //                   key={heading}
 //                   className="px-4 py-4 text-xs font-bold text-gray-600 dark:text-gray-200 whitespace-nowrap"
@@ -52,7 +75,7 @@
 //             </tr>
 //           </thead>
 
-//           <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+//           <tbody className="divide-y divide-[#E9EEF6] dark:divide-[#34445E]">
 //             {bookings.map((booking) => (
 //               <tr
 //                 key={booking.id}
@@ -75,11 +98,7 @@
 //                 </td>
 
 //                 <td className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200 whitespace-nowrap">
-//                   {new Date(`${booking.bookingDate}T00:00:00`).toLocaleDateString('en-IN', {
-//                     day: '2-digit',
-//                     month: 'short',
-//                     year: 'numeric',
-//                   })}
+//                   {formatBookingDate(booking.bookingDate)}
 //                 </td>
 
 //                 <td className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200 whitespace-nowrap">
@@ -87,7 +106,7 @@
 //                 </td>
 
 //                 <td className="px-4 py-4 text-sm font-medium text-gray-800 dark:text-white">
-//                   ₹{booking.amount}
+//                   ₹{formatAmount(booking.amount)}
 //                 </td>
 
 //                 <td className="px-4 py-4">
@@ -96,6 +115,7 @@
 
 //                 <td className="px-4 py-4">
 //                   <button
+//                     type="button"
 //                     onClick={() => onView(booking)}
 //                     title="View booking details"
 //                     className="flex items-center gap-1.5 border border-[var(--primary-color)] text-primary hover:bg-primary-soft dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
@@ -115,11 +135,14 @@
 //           Showing {bookings.length} bookings
 //         </p>
 
-//         <span className="text-xs text-gray-400 dark:text-gray-400">DOSTH Booking Management</span>
+//         <span className="text-xs text-gray-400 dark:text-gray-400">
+//           DOSTH Booking Management
+//         </span>
 //       </div>
 //     </div>
 //   )
 // }
+
 // export default BookingTable
 
 import { Eye, CalendarX, ClipboardList } from 'lucide-react'

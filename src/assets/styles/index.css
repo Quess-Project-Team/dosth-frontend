@@ -1,3 +1,140 @@
+/* Tailwind CSS v4
+@import 'tailwindcss';
+
+/* Enable class-based dark mode
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =====================================
+   GLOBAL THEME VARIABLES
+=====================================
+
+:root {
+  --primary-color: #2563eb;
+  --primary-color-hover: #1d4ed8;
+  --primary-color-soft: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  --primary-color-contrast: #ffffff;
+
+  --page-background: #f8fafc;
+  --surface-color: #ffffff;
+
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+
+  --border-color: #e2e8f0;
+}
+
+/* Dark theme
+.dark {
+  --page-background: #111827;
+  --surface-color: #1f2937;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #a1a1aa;
+
+  --border-color: #374151;
+}
+
+/* =====================================
+   PRIMARY COLOR UTILITIES
+=====================================
+
+@utility bg-primary {
+  background-color: var(--primary-color);
+}
+
+@utility bg-primary-soft {
+  background-color: var(--primary-color-soft);
+}
+
+@utility text-primary {
+  color: var(--primary-color);
+}
+
+@utility border-primary {
+  border-color: var(--primary-color);
+}
+
+/* =====================================
+   PRIMARY BUTTON
+=====================================
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: var(--primary-color-contrast);
+  border: 1px solid var(--primary-color);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-color-hover);
+  border-color: var(--primary-color-hover);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* =====================================
+   GLOBAL THEME STYLING
+=====================================
+
+body {
+  background-color: var(--page-background);
+  color: var(--text-primary);
+}
+
+.theme-surface {
+  background-color: var(--surface-color);
+}
+
+.theme-text {
+  color: var(--text-primary);
+}
+
+.theme-text-secondary {
+  color: var(--text-secondary);
+}
+
+.theme-border {
+  border-color: var(--border-color);
+}
+
+/* =====================================
+   HIDE SCROLLBAR
+=====================================
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* Consistent form and surface rendering in dark mode
+.dark input,
+.dark textarea,
+.dark select {
+  color-scheme: dark;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+} */
+
 /* Tailwind CSS v4 */
 @import 'tailwindcss';
 
@@ -21,9 +158,17 @@
   --text-secondary: #64748b;
 
   --border-color: #e2e8f0;
+
+  /* Compatibility aliases for redesigned pages */
+  --app-background: var(--page-background);
+  --card-background: var(--surface-color);
+  --text-color: var(--text-primary);
 }
 
-/* Dark theme */
+/* =====================================
+   DARK THEME
+===================================== */
+
 .dark {
   --page-background: #111827;
   --surface-color: #1f2937;
@@ -32,6 +177,11 @@
   --text-secondary: #a1a1aa;
 
   --border-color: #374151;
+
+  /* Compatibility aliases */
+  --app-background: var(--page-background);
+  --card-background: var(--surface-color);
+  --text-color: var(--text-primary);
 }
 
 /* =====================================
@@ -123,7 +273,10 @@ html::-webkit-scrollbar {
   display: none;
 }
 
-/* Consistent form and surface rendering in dark mode */
+/* =====================================
+   DARK MODE FORM STYLING
+===================================== */
+
 .dark input,
 .dark textarea,
 .dark select {
@@ -133,4 +286,64 @@ html::-webkit-scrollbar {
 .dark input::placeholder,
 .dark textarea::placeholder {
   color: #64748b;
+}
+
+/* =====================================
+   GLOBAL ADMIN PAGE GRADIENT BACKGROUND
+===================================== */
+
+.admin-page-background {
+  min-height: 100%;
+  background-color: var(--page-background);
+
+  background-image:
+    radial-gradient(ellipse at top left, rgba(219, 234, 254, 0.65), transparent 45%),
+    linear-gradient(135deg, rgba(224, 231, 255, 0.55), transparent 35%);
+
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  transition: background-color 0.2s ease;
+}
+
+/* Dark Mode Gradient */
+.dark .admin-page-background {
+  background-color: var(--page-background);
+
+  background-image:
+    radial-gradient(ellipse at top left, rgba(59, 130, 246, 0.15), transparent 45%),
+    linear-gradient(135deg, rgba(30, 58, 95, 0.35), transparent 35%);
+}
+
+/* =====================================
+   GLOBAL ADMIN PAGE BACKGROUND
+===================================== */
+
+.admin-page-background {
+  min-height: 100%;
+  background-color: #f1f5ff;
+  background-image:
+    radial-gradient(ellipse at top left, rgba(219, 234, 254, 0.65), transparent 50%),
+    linear-gradient(135deg, #f1f5ff 0%, #f5f7ff 55%, #eef3ff 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  transition: background 0.2s ease;
+}
+
+/* Dark mode */
+.dark .admin-page-background {
+  background-color: #111827;
+  background-image:
+    radial-gradient(ellipse at top left, rgba(59, 130, 246, 0.15), transparent 50%),
+    linear-gradient(135deg, #111827 0%, #172033 55%, #111827 100%);
+}
+.admin-layout {
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+}
+
+.admin-main {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
 }
