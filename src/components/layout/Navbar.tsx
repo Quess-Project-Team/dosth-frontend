@@ -14,13 +14,19 @@ const pageTitles: Record<string, string> = {
   '/kyc': 'KYC Verifications',
   '/customers': 'Customer Management',
   '/categories': 'Categories & Pricing',
+  '/disputes': 'Disputes & Complaints',
+  '/payments': 'Payments & Transactions',
   '/service-configurations': 'Service Configurations',
   '/promotions': 'Promotions & Offers',
   '/users': 'User Management',
+  '/bookings': 'Bookings & Scheduling',
+  '/reports': 'Reports & Analytics',
+  '/audit-logs': 'Audit Logs',
   '/admins': 'Admin Management',
   '/legal-content': 'Legal Content',
   '/change-password': 'Change Password',
   '/notifications': 'Notifications & Activity',
+  '/settings': 'Settings',
 }
 export default function Navbar() {
   const { pathname } = useLocation()
@@ -37,7 +43,19 @@ export default function Navbar() {
       ? 'Helper Management'
       : pathname.startsWith('/customers/')
         ? 'Customer Management'
-        : 'Dashboard')
+        : pathname.startsWith('/disputes/')
+          ? 'Disputes & Complaints'
+          : pathname.startsWith('/payments/')
+            ? 'Payments & Transactions'
+            : pathname.startsWith('/bookings/')
+              ? 'Bookings & Scheduling'
+              : pathname.startsWith('/reports/')
+                ? 'Reports & Analytics'
+                : pathname.startsWith('/audit-logs/')
+                  ? 'Audit Logs'
+                  : pathname.startsWith('/settings/')
+                    ? 'Settings'
+                    : 'Dashboard')
 
   async function signOut() {
     setLogoutError('')
