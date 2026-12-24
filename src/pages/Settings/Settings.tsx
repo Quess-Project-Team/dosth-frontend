@@ -1113,9 +1113,9 @@ const Settings = () => {
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {/* <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               Admin <span className="mx-2">/</span> Settings
-            </p>
+            </p> */}
 
             <div className="flex items-center gap-3">
               <div

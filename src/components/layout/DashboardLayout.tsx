@@ -156,3 +156,18 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     </div>
   )
 }
+
+//   return (
+//     <div className="flex min-h-screen w-full bg-slate-50 transition-colors duration-200 dark:bg-slate-950">
+//       <Sidebar />
+
+//       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+//         <Navbar />
+
+//         <main className="min-w-0 flex-1 bg-slate-50 transition-colors duration-200 dark:bg-slate-950">
+//           {children}
+//         </main>
+//       </div>
+//     </div>
+//   )
+// }

@@ -170,12 +170,22 @@ export interface DisputeListItem {
   raisedAtBookingStatus?: string | null
 }
 
+// export interface DisputePageResponse {
+//   content: DisputeListItem[]
+//   page: number
+//   size: number
+//   totalElements: number
+//   totalPages: number
+//   first?: boolean
+//   last?: boolean
+//   statusCounts?: Record<string, number>
+// }
+
 export interface DisputePageResponse {
   content: DisputeListItem[]
   page: number
   size: number
   totalElements: number
-  totalPages: number
   first?: boolean
   last?: boolean
   statusCounts?: Record<string, number>
@@ -284,8 +294,29 @@ export interface DisputeDetailResponse {
     bookingStatus?: string | null
     categoryName?: string | null
   }
+
   allowedNextStatuses: string[]
+
   booking?: DisputeBooking | null
+
+  customer?: DisputePerson | null
+
+  helper?: DisputeHelper | null
+
+  timeline?: DisputeTimelineEvent[]
+
+  jobSession?: DisputeJobSession | null
+
+  bill?: DisputeBill | null
+
+  payments?: DisputePayment[]
+
+  ratings?: DisputeRating[]
+
+  ledger?: unknown[]
+
+  disputes?: unknown[]
+
   evidence?: DisputeEvidence | null
 }
 
@@ -294,4 +325,13 @@ export interface UpdateDisputePayload {
   outcome?: string
   note?: string
   expectedStatus?: string
+}
+export interface DisputePerson {
+  id: number
+  fullName: string
+  maskedPhone?: string | null
+}
+
+export interface DisputeHelper extends DisputePerson {
+  approvalStatus?: string | null
 }

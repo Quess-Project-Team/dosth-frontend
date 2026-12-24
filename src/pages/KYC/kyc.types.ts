@@ -1,68 +1,32 @@
-// export type KycStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
-
-// export interface KycDocument {
-//   documentId: string
-//   documentType: string
-//   documentName?: string
-//   fileName?: string
-// }
-
-// export interface KycApplication {
-//   id: string
-//   helperId: string
-//   helperName: string
-//   email: string
-//   phone: string
-//   documentType: string
-//   submittedDate: string
-//   status: KycStatus
-//   documents?: KycDocument[]
-// }
-
-// export interface KycDetailsResponse {
-//   helperId: string
-//   helperName: string
-//   email: string
-//   phone: string
-//   documents: KycDocument[]
-//   status: KycStatus
-// }
-
-// export interface KycDecisionRequest {
-//   decision: 'APPROVED' | 'REJECTED'
-//   reason?: string
-// }
-
-// export interface KycHistoryItem {
-//   id: string
-//   action: string
-//   reason?: string
-//   reviewedBy?: string
-//   reviewedAt?: string
-// }
-
-// export interface KycFiltersProps {
-//   search: string
-//   status: string
-//   onSearchChange: (value: string) => void
-//   onStatusChange: (value: string) => void
-// }
-
-// export interface KycTableProps {
-//   applications: KycApplication[]
-//   onView: (application: KycApplication) => void
-// }
-
-// export interface KycStatsProps {
-//   applications: KycApplication[]
-// }
-
-// export type KycStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED'
 export type KycStatus = 'DRAFT' | 'SUBMITTED' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED'
 
+// export interface KycDocument {
+//   document_id: string
+//   document_type: string
+//   document_name?: string
+//   file_name?: string
+// }
+
+// export interface KycDocument {
+//   document_id: string | number
+//   document_type: string
+
+export type KycDocumentType =
+  'ADDRESS_PROOF' | 'GOVERNMENT_ID_FRONT' | 'GOVERNMENT_ID_BACK' | 'SELFIE_WITH_ID' | string
+
 export interface KycDocument {
-  document_id: string
-  document_type: string
+  document_id: string | number
+  document_type: KycDocumentType
+
+  revision?: number
+  status?: string
+  rejection_reason?: string | null
+  media_type?: string
+  size_bytes?: number
+  uploaded_at?: string
+  reviewer_user_id?: number | null
+  reviewed_at?: string | null
+  application_version?: number
   document_name?: string
   file_name?: string
 }
@@ -93,20 +57,6 @@ export interface KycReviewRequest {
   expected_version: number
   submission_number: number
 }
-
-// export interface KycDecisionRequest {
-//   expected_version: number
-//   submission_number: number
-//   decision: 'APPROVED' | 'REJECTED'
-//   remarks: string
-//   document_decisions: Record<string, unknown>
-//   correction_fields: unknown[]
-// }
-
-// export interface KycDecisionRequest {
-//   decision: 'APPROVED' | 'REJECTED'
-//   remarks: string
-// }
 
 export interface KycDecisionRequest {
   expected_version: number
