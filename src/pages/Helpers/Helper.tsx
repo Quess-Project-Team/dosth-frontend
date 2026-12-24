@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -35,9 +35,7 @@ import {
   fetchHelpers,
   getHelperErrorMessage,
 } from '../../services/helperService'
-
 import { isActiveApprovedHelper, mapHelperSummary } from '../../services/helperMapper'
-
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { HelperMetrics } from '../../types/dashboard.types'
 
@@ -556,7 +554,6 @@ function HelperSparkline({ index, color }: { index: number; color: string }) {
 export default function HelperManagement() {
   const [helpers, setHelpers] = useState<AdminHelper[]>([])
   const [helperMetrics, setHelperMetrics] = useState<HelperMetrics | null>(null)
-
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')

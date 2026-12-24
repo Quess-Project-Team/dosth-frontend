@@ -501,6 +501,18 @@ import {
 
 import type { KycApplication, KycDetailsResponse, KycStatus } from '../KYC/kyc.types'
 
+const getDocumentLabel = (type: string) => {
+  const labels: Record<string, string> = {
+    ADDRESS_PROOF: 'Address Proof',
+    GOVERNMENT_ID_FRONT: 'Government ID Front',
+    GOVERNMENT_ID_BACK: 'Government ID Back',
+    SELFIE_WITH_ID: 'Selfie With ID',
+    PROFILE_PHOTO: 'Profile Photo',
+  }
+
+  return labels[type] || type.replace(/_/g, ' ')
+}
+
 interface Props {
   application: KycApplication
   onClose: () => void
@@ -869,7 +881,8 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
 
                             <div className="min-w-0">
                               <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                                {doc.document_name || doc.file_name || doc.document_type}
+                                {/* {doc.document_name || doc.file_name || doc.document_type} */}
+                                {getDocumentLabel(doc.document_type)}
                               </p>
                               <p className={`mt-0.5 text-xs ${mutedText}`}>{doc.document_type}</p>
                             </div>
@@ -879,7 +892,9 @@ export default function KycDetails({ application, onClose, onUpdated }: Props) {
                             type="button"
                             onClick={() =>
                               setDocument({
-                                id: doc.document_id,
+                                // id: doc.document_id,
+                                id: String(doc.document_id),
+
                                 name: doc.document_name || doc.file_name,
                               })
                             }
