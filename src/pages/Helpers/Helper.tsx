@@ -6911,7 +6911,9 @@ import {
   fetchHelpers,
   getHelperErrorMessage,
 } from '../../services/helperService'
+
 import { isActiveApprovedHelper, mapHelperSummary } from '../../services/helperMapper'
+
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { HelperMetrics } from '../../types/dashboard.types'
 import { API_BASE_URL } from '../../api/apiBaseUrl'
@@ -6978,6 +6980,7 @@ function getInitials(name?: string): string {
 
 function resolveHelperPhotoUrl(keyOrUrl?: string): string {
   const trimmed = keyOrUrl?.trim()
+
   if (!trimmed) return ''
 
   if (
@@ -7167,6 +7170,7 @@ interface DetailModalProps {
 
 function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailModalProps) {
   const [helper, setHelper] = useState<AdminHelper | null>(initialData || null)
+
   const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
   const [photoFailed, setPhotoFailed] = useState(false)
@@ -7181,6 +7185,7 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
 
     try {
       const data = await fetchHelper(helperId)
+
       setHelper(data)
       onHelperLoaded?.(data)
     } catch (err) {
@@ -7645,7 +7650,6 @@ export default function HelperManagement() {
   const [helpers, setHelpers] = useState<AdminHelper[]>([])
   const [helperMetrics, setHelperMetrics] = useState<HelperMetrics | null>(null)
 
-  // FIX: This state was missing but used throughout the component.
   const [directoryLoaded, setDirectoryLoaded] = useState(false)
 
   const [loading, setLoading] = useState(true)
@@ -7653,9 +7657,11 @@ export default function HelperManagement() {
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<HelperStatusFilter>('ALL')
+
   const [sortBy, setSortBy] = useState<SortOption>('name')
 
   const [detailHelperId, setDetailHelperId] = useState<string | null>(null)
+
   const [detailHelperInitial, setDetailHelperInitial] = useState<AdminHelper | undefined>()
 
   const [deactivateTarget, setDeactivateTarget] = useState<AdminHelper | null>(null)
@@ -7897,7 +7903,16 @@ export default function HelperManagement() {
 
         .dark {
           color-scheme: dark;
-          --hm-primary: var(--primary-color, var(--color-primary, var(--theme-primary, var(--primary, var(--accent-color, #EC4899))));
+          --hm-primary: var(
+            --primary-color,
+            var(
+              --color-primary,
+              var(
+                --theme-primary,
+                var(--primary, var(--accent-color, #EC4899))
+              )
+            )
+          );
           --hm-primary-hover: var(--primary-color-hover, color-mix(in srgb, var(--hm-primary) 80%, white));
           --hm-primary-active: var(--primary-color-active, color-mix(in srgb, var(--hm-primary) 68%, white));
           --hm-primary-soft: var(--primary-color-light, color-mix(in srgb, var(--hm-primary) 19%, #111827));
