@@ -227,15 +227,10 @@
 //   return mapCustomerResponse(response.data)
 // }
 
-
 import axios from 'axios'
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
-import type {
-  Customer,
-  CustomerStatus,
-  CustomerSummary,
-} from '../types/customer.types'
+import type { Customer, CustomerStatus, CustomerSummary } from '../types/customer.types'
 import {
   mapCustomerResponse,
   mapCustomersResponse,
@@ -252,9 +247,7 @@ export interface CustomerFieldError {
   message: string
 }
 
-function getCustomerResponseData(
-  error: unknown,
-): Record<string, unknown> | undefined {
+function getCustomerResponseData(error: unknown): Record<string, unknown> | undefined {
   if (!axios.isAxiosError(error)) return undefined
 
   const data = error.response?.data
@@ -264,9 +257,7 @@ function getCustomerResponseData(
     : undefined
 }
 
-export function getCustomerFieldErrors(
-  error: unknown,
-): Record<string, string> {
+export function getCustomerFieldErrors(error: unknown): Record<string, string> {
   const result: Record<string, string> = {}
   const data = getCustomerResponseData(error)
 
@@ -280,8 +271,7 @@ export function getCustomerFieldErrors(
         typeof (item as CustomerFieldError).field === 'string' &&
         typeof (item as CustomerFieldError).message === 'string'
       ) {
-        result[(item as CustomerFieldError).field] =
-          (item as CustomerFieldError).message
+        result[(item as CustomerFieldError).field] = (item as CustomerFieldError).message
       }
     }
   }
@@ -292,19 +282,13 @@ export function getCustomerFieldErrors(
 export function getCustomerDuplicateField(error: unknown) {
   if (!axios.isAxiosError(error)) return null
 
-  return identifyCustomerDuplicateField(
-    error.response?.status,
-    error.response?.data,
-  )
+  return identifyCustomerDuplicateField(error.response?.status, error.response?.data)
 }
 
 export function getCustomerErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
-    const data = error.response?.data as
-      | Record<string, unknown>
-      | string
-      | undefined
+    const data = error.response?.data as Record<string, unknown> | string | undefined
 
     const fieldErrors = getCustomerFieldErrors(error)
 
@@ -325,11 +309,7 @@ export function getCustomerErrorMessage(error: unknown): string {
     if (status === 400) {
       const firstFieldMsg = Object.values(fieldErrors)[0]
 
-      return (
-        firstFieldMsg ||
-        serverMessage ||
-        'Invalid customer data provided.'
-      )
+      return firstFieldMsg || serverMessage || 'Invalid customer data provided.'
     }
 
     if (status === 401) {
@@ -345,10 +325,7 @@ export function getCustomerErrorMessage(error: unknown): string {
     }
 
     if (status === 409) {
-      return (
-        serverMessage ||
-        'Conflict updating customer. Email or phone may already exist.'
-      )
+      return serverMessage || 'Conflict updating customer. Email or phone may already exist.'
     }
 
     if (status && status >= 500) {
@@ -358,9 +335,7 @@ export function getCustomerErrorMessage(error: unknown): string {
     return serverMessage || 'Unable to complete customer action.'
   }
 
-  return error instanceof Error
-    ? error.message
-    : 'An unexpected error occurred.'
+  return error instanceof Error ? error.message : 'An unexpected error occurred.'
 }
 
 export interface FetchCustomersParams {
@@ -383,9 +358,7 @@ export interface CustomerPage {
 }
 
 // GET /api/v1/admin/customers
-export async function fetchCustomers(
-  params?: FetchCustomersParams,
-): Promise<Customer[]> {
+export async function fetchCustomers(params?: FetchCustomersParams): Promise<Customer[]> {
   const queryParams: Record<string, unknown> = {}
 
   if (params?.page !== undefined) queryParams.page = params.page
@@ -417,9 +390,7 @@ export async function fetchCustomers(
   return mapCustomersResponse(response.data)
 }
 
-export async function fetchCustomerPage(
-  params?: FetchCustomersParams,
-): Promise<CustomerPage> {
+export async function fetchCustomerPage(params?: FetchCustomersParams): Promise<CustomerPage> {
   const page = params?.page ?? 0
   const size = params?.size ?? 20
 
@@ -444,10 +415,7 @@ export async function fetchCustomerPage(
   if (params?.sortBy) queryParams.sortBy = params.sortBy
   if (params?.direction) queryParams.direction = params.direction
 
-  const response = await axiosClient.get<unknown>(
-    ENDPOINTS.customers.list,
-    { params: queryParams },
-  )
+  const response = await axiosClient.get<unknown>(ENDPOINTS.customers.list, { params: queryParams })
 
   const responseData = response.data
 
@@ -461,44 +429,26 @@ export async function fetchCustomerPage(
       : responseData
 
   const pageRecord =
-    pageData &&
-    typeof pageData === 'object' &&
-    !Array.isArray(pageData)
+    pageData && typeof pageData === 'object' && !Array.isArray(pageData)
       ? (pageData as Record<string, unknown>)
       : {}
 
   const customers = mapCustomersResponse(pageData)
 
-  const rawTotal = Number(
-    pageRecord.totalElements ?? customers.length,
-  )
+  const rawTotal = Number(pageRecord.totalElements ?? customers.length)
 
-  const rawPage = Number(
-    pageRecord.number ??
-      pageRecord.page ??
-      pageRecord.currentPage ??
-      page,
-  )
+  const rawPage = Number(pageRecord.number ?? pageRecord.page ?? pageRecord.currentPage ?? page)
 
   const rawSize = Number(pageRecord.size ?? size)
   const rawTotalPages = Number(pageRecord.totalPages)
 
-  const totalElements =
-    Number.isFinite(rawTotal) && rawTotal >= 0
-      ? rawTotal
-      : customers.length
+  const totalElements = Number.isFinite(rawTotal) && rawTotal >= 0 ? rawTotal : customers.length
 
-  const pageSize =
-    Number.isFinite(rawSize) && rawSize > 0
-      ? rawSize
-      : size
+  const pageSize = Number.isFinite(rawSize) && rawSize > 0 ? rawSize : size
 
   return {
     customers,
-    page:
-      Number.isFinite(rawPage) && rawPage >= 0
-        ? rawPage
-        : page,
+    page: Number.isFinite(rawPage) && rawPage >= 0 ? rawPage : page,
     size: pageSize,
     totalElements,
     totalPages:
@@ -510,20 +460,14 @@ export async function fetchCustomerPage(
 
 // GET /api/v1/admin/customers/summary
 export async function fetchCustomerSummary(): Promise<CustomerSummary> {
-  const response = await axiosClient.get(
-    ENDPOINTS.customers.summary,
-  )
+  const response = await axiosClient.get(ENDPOINTS.customers.summary)
 
   return mapCustomerSummaryResponse(response.data)
 }
 
 // GET /api/v1/admin/customers/{id}
-export async function fetchCustomer(
-  id: string | number,
-): Promise<Customer> {
-  const response = await axiosClient.get(
-    ENDPOINTS.customers.detail(id),
-  )
+export async function fetchCustomer(id: string | number): Promise<Customer> {
+  const response = await axiosClient.get(ENDPOINTS.customers.detail(id))
 
   return mapCustomerResponse(response.data)
 }
@@ -533,32 +477,21 @@ export async function updateCustomerStatus(
   id: string | number,
   status: CustomerStatus,
 ): Promise<Customer> {
-  const response = await axiosClient.patch(
-    ENDPOINTS.customers.status(id),
-    { status },
-  )
+  const response = await axiosClient.patch(ENDPOINTS.customers.status(id), { status })
 
   return mapCustomerResponse(response.data)
 }
 
 // PATCH /api/v1/admin/customers/{id}/block
-export async function blockCustomer(
-  id: string | number,
-): Promise<Customer> {
-  const response = await axiosClient.patch(
-    ENDPOINTS.customers.block(id),
-  )
+export async function blockCustomer(id: string | number): Promise<Customer> {
+  const response = await axiosClient.patch(ENDPOINTS.customers.block(id))
 
   return mapCustomerResponse(response.data)
 }
 
 // PATCH /api/v1/admin/customers/{id}/unblock
-export async function unblockCustomer(
-  id: string | number,
-): Promise<Customer> {
-  const response = await axiosClient.patch(
-    ENDPOINTS.customers.unblock(id),
-  )
+export async function unblockCustomer(id: string | number): Promise<Customer> {
+  const response = await axiosClient.patch(ENDPOINTS.customers.unblock(id))
 
   return mapCustomerResponse(response.data)
 }

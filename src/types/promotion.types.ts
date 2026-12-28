@@ -267,30 +267,19 @@
 // Booking Offers - WEB-03
 // -----------------------------------------------------------------------------
 
-
-
-export type OfferDiscountType =
-  | 'PERCENTAGE'
-  | 'FIXED_AMOUNT'
+export type OfferDiscountType = 'PERCENTAGE' | 'FIXED_AMOUNT'
 
 // -----------------------------------------------------------------------------
 // Promotion placement
 // -----------------------------------------------------------------------------
 
-export type PromotionPlacement =
-  | 'CUSTOMER_HOME'
-  | 'SERVICE_DETAILS'
-  | 'BOOKING'
+export type PromotionPlacement = 'CUSTOMER_HOME' | 'SERVICE_DETAILS' | 'BOOKING'
 
 // -----------------------------------------------------------------------------
 // Promotion action
 // -----------------------------------------------------------------------------
 
-export type PromotionActionType =
-  | 'NONE'
-  | 'CATEGORY'
-  | 'SERVICE'
-  | 'OFFER'
+export type PromotionActionType = 'NONE' | 'CATEGORY' | 'SERVICE' | 'OFFER'
 
 export interface PromotionAction {
   type: PromotionActionType
@@ -369,8 +358,7 @@ export interface CreatePromotionBannerPayload {
 // Update promotion banner
 // -----------------------------------------------------------------------------
 
-export interface UpdatePromotionBannerPayload
-  extends CreatePromotionBannerPayload {
+export interface UpdatePromotionBannerPayload extends CreatePromotionBannerPayload {
   active: boolean
 
   expectedVersion: number
@@ -380,20 +368,11 @@ export interface UpdatePromotionBannerPayload
 // Booking offer nested objects
 // -----------------------------------------------------------------------------
 
-export type BookingOfferDiscount = Record<
-  string,
-  unknown
->
+export type BookingOfferDiscount = Record<string, unknown>
 
-export type BookingOfferEligibilityRules = Record<
-  string,
-  unknown
->
+export type BookingOfferEligibilityRules = Record<string, unknown>
 
-export type BookingOfferFinancialPolicy = Record<
-  string,
-  unknown
->
+export type BookingOfferFinancialPolicy = Record<string, unknown>
 
 // -----------------------------------------------------------------------------
 // Booking offer
@@ -475,8 +454,7 @@ export interface CreateBookingOfferPayload {
 // Update booking offer
 // -----------------------------------------------------------------------------
 
-export interface UpdateBookingOfferPayload
-  extends CreateBookingOfferPayload {
+export interface UpdateBookingOfferPayload extends CreateBookingOfferPayload {
   expectedVersion: number
 }
 

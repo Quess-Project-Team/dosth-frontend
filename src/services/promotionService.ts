@@ -387,7 +387,6 @@
 //   )
 // }
 
-
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
 
@@ -408,11 +407,7 @@ type Id = string | number
 // -----------------------------------------------------------------------------
 
 function unwrap<T>(response: unknown): T {
-  if (
-    response !== null &&
-    typeof response === 'object' &&
-    'data' in response
-  ) {
+  if (response !== null && typeof response === 'object' && 'data' in response) {
     const outerData = (response as { data: unknown }).data
 
     if (
@@ -430,10 +425,7 @@ function unwrap<T>(response: unknown): T {
   return response as T
 }
 
-function unwrapList<T>(
-  response: unknown,
-  resourceName: string,
-): T[] {
+function unwrapList<T>(response: unknown, resourceName: string): T[] {
   const data = unwrap<unknown>(response)
 
   if (Array.isArray(data)) {
@@ -447,12 +439,7 @@ function unwrapList<T>(
   if (typeof data === 'object') {
     const result = data as Record<string, unknown>
 
-    const possibleLists = [
-      result.items,
-      result.content,
-      result.data,
-      result.results,
-    ]
+    const possibleLists = [result.items, result.content, result.data, result.results]
 
     for (const list of possibleLists) {
       if (Array.isArray(list)) {
@@ -474,25 +461,14 @@ function unwrapList<T>(
 // Promotion banners
 // -----------------------------------------------------------------------------
 
-export async function fetchPromotionBanners(): Promise<
-  PromotionBanner[]
-> {
-  const response = await axiosClient.get(
-    ENDPOINTS.promotions.banners,
-  )
+export async function fetchPromotionBanners(): Promise<PromotionBanner[]> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.banners)
 
-  return unwrapList<PromotionBanner>(
-    response,
-    'promotion banners',
-  )
+  return unwrapList<PromotionBanner>(response, 'promotion banners')
 }
 
-export async function fetchPromotionBanner(
-  id: Id,
-): Promise<PromotionBanner> {
-  const response = await axiosClient.get(
-    ENDPOINTS.promotions.banner(id),
-  )
+export async function fetchPromotionBanner(id: Id): Promise<PromotionBanner> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.banner(id))
 
   return unwrap<PromotionBanner>(response)
 }
@@ -500,10 +476,7 @@ export async function fetchPromotionBanner(
 export async function createPromotionBanner(
   payload: CreatePromotionBannerPayload,
 ): Promise<PromotionBanner> {
-  const response = await axiosClient.post(
-    ENDPOINTS.promotions.banners,
-    payload,
-  )
+  const response = await axiosClient.post(ENDPOINTS.promotions.banners, payload)
 
   return unwrap<PromotionBanner>(response)
 }
@@ -512,10 +485,7 @@ export async function updatePromotionBanner(
   id: Id,
   payload: UpdatePromotionBannerPayload,
 ): Promise<PromotionBanner> {
-  const response = await axiosClient.patch(
-    ENDPOINTS.promotions.banner(id),
-    payload,
-  )
+  const response = await axiosClient.patch(ENDPOINTS.promotions.banner(id), payload)
 
   return unwrap<PromotionBanner>(response)
 }
@@ -524,39 +494,24 @@ export async function updatePromotionBanner(
 // Promotion banner image operations
 // -----------------------------------------------------------------------------
 
-export async function uploadPromotionBannerImage(
-  id: Id,
-  file: File,
-): Promise<unknown> {
+export async function uploadPromotionBannerImage(id: Id, file: File): Promise<unknown> {
   const formData = new FormData()
 
   formData.append('file', file)
 
-  const response = await axiosClient.post(
-    ENDPOINTS.promotions.bannerImage(id),
-    formData,
-  )
+  const response = await axiosClient.post(ENDPOINTS.promotions.bannerImage(id), formData)
 
   return unwrap<unknown>(response)
 }
 
-export async function removePromotionBannerImage(
-  id: Id,
-): Promise<void> {
-  await axiosClient.delete(
-    ENDPOINTS.promotions.bannerImage(id),
-  )
+export async function removePromotionBannerImage(id: Id): Promise<void> {
+  await axiosClient.delete(ENDPOINTS.promotions.bannerImage(id))
 }
 
-export async function previewPromotionBannerImage(
-  id: Id,
-): Promise<Blob> {
-  const response = await axiosClient.get(
-    ENDPOINTS.promotions.bannerImage(id),
-    {
-      responseType: 'blob',
-    },
-  )
+export async function previewPromotionBannerImage(id: Id): Promise<Blob> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.bannerImage(id), {
+    responseType: 'blob',
+  })
 
   return response.data as Blob
 }
@@ -565,36 +520,22 @@ export async function previewPromotionBannerImage(
 // Booking offers
 // -----------------------------------------------------------------------------
 
-export async function fetchBookingOffers(): Promise<
-  BookingOffer[]
-> {
-  const response = await axiosClient.get(
-    ENDPOINTS.promotions.offers,
-  )
+export async function fetchBookingOffers(): Promise<BookingOffer[]> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.offers)
 
-  return unwrapList<BookingOffer>(
-    response,
-    'booking offers',
-  )
+  return unwrapList<BookingOffer>(response, 'booking offers')
 }
 
 export async function createBookingOffer(
   payload: CreateBookingOfferPayload,
 ): Promise<BookingOffer> {
-  const response = await axiosClient.post(
-    ENDPOINTS.promotions.offers,
-    payload,
-  )
+  const response = await axiosClient.post(ENDPOINTS.promotions.offers, payload)
 
   return unwrap<BookingOffer>(response)
 }
 
-export async function fetchBookingOffer(
-  id: Id,
-): Promise<BookingOffer> {
-  const response = await axiosClient.get(
-    ENDPOINTS.promotions.offer(id),
-  )
+export async function fetchBookingOffer(id: Id): Promise<BookingOffer> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.offer(id))
 
   return unwrap<BookingOffer>(response)
 }
@@ -603,23 +544,13 @@ export async function updateBookingOffer(
   id: Id,
   payload: UpdateBookingOfferPayload,
 ): Promise<BookingOffer> {
-  const response = await axiosClient.patch(
-    ENDPOINTS.promotions.offer(id),
-    payload,
-  )
+  const response = await axiosClient.patch(ENDPOINTS.promotions.offer(id), payload)
 
   return unwrap<BookingOffer>(response)
 }
 
-export async function fetchOfferRedemptions(
-  id: Id,
-): Promise<BookingOfferRedemption[]> {
-  const response = await axiosClient.get(
-    ENDPOINTS.promotions.redemptions(id),
-  )
+export async function fetchOfferRedemptions(id: Id): Promise<BookingOfferRedemption[]> {
+  const response = await axiosClient.get(ENDPOINTS.promotions.redemptions(id))
 
-  return unwrapList<BookingOfferRedemption>(
-    response,
-    'booking offer redemptions',
-  )
+  return unwrapList<BookingOfferRedemption>(response, 'booking offer redemptions')
 }

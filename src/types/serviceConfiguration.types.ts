@@ -183,27 +183,12 @@
 //   name: string
 // }
 
+export type PricingModel = 'HOURLY' | 'FIXED' | 'QUANTITY' | 'PACKAGE'
 
-export type PricingModel =
-  | 'HOURLY'
-  | 'FIXED'
-  | 'QUANTITY'
-  | 'PACKAGE'
-
-export type ServiceConfigurationState =
-  | 'DRAFT'
-  | 'PUBLISHED'
-  | 'ACTIVE'
-  | 'INACTIVE'
-  | string
+export type ServiceConfigurationState = 'DRAFT' | 'PUBLISHED' | 'ACTIVE' | 'INACTIVE' | string
 
 export type ConfigurationFieldType =
-  | 'TEXT'
-  | 'TEXTAREA'
-  | 'NUMBER'
-  | 'SELECT'
-  | 'MULTI_SELECT'
-  | 'BOOLEAN'
+  'TEXT' | 'TEXTAREA' | 'NUMBER' | 'SELECT' | 'MULTI_SELECT' | 'BOOLEAN'
 
 export interface ConfigurationField {
   id: string

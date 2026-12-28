@@ -1393,14 +1393,7 @@
 //   )
 // }
 
-
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { LucideIcon } from 'lucide-react'
@@ -1494,8 +1487,7 @@ const secondaryButtonClass =
 const inputClass =
   'bo-input w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition-all duration-200 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500'
 
-const labelClass =
-  'mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300'
+const labelClass = 'mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300'
 
 const jsonInputClass =
   'bo-input min-h-32 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-6 text-slate-800 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100'
@@ -1529,8 +1521,7 @@ function getErrorMessage(error: unknown): string {
 
       if (Array.isArray(value)) {
         const messages = value.filter(
-          (item): item is string =>
-            typeof item === 'string' && Boolean(item.trim()),
+          (item): item is string => typeof item === 'string' && Boolean(item.trim()),
         )
 
         if (messages.length) {
@@ -1538,16 +1529,10 @@ function getErrorMessage(error: unknown): string {
         }
       }
 
-      if (
-        value &&
-        typeof value === 'object' &&
-        !Array.isArray(value)
-      ) {
-        const nested = Object.values(value as Record<string, unknown>)
-          .filter(
-            (item): item is string =>
-              typeof item === 'string' && Boolean(item.trim()),
-          )
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        const nested = Object.values(value as Record<string, unknown>).filter(
+          (item): item is string => typeof item === 'string' && Boolean(item.trim()),
+        )
 
         if (nested.length) {
           return nested.join(', ')
@@ -1576,9 +1561,7 @@ function toDateTimeLocal(value?: string | null): string {
 
   const offset = date.getTimezoneOffset()
 
-  return new Date(date.getTime() - offset * 60_000)
-    .toISOString()
-    .slice(0, 16)
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16)
 }
 
 function toISOString(value: string): string | null {
@@ -1609,10 +1592,7 @@ function formatDate(value?: string | null): string {
   })
 }
 
-function formatCurrency(
-  value?: number,
-  currency = 'INR',
-): string {
+function formatCurrency(value?: number, currency = 'INR'): string {
   const amount = Number(value ?? 0)
 
   if (!Number.isFinite(amount)) return '—'
@@ -1628,10 +1608,7 @@ function formatCurrency(
   }
 }
 
-function parseJsonObject(
-  value: string,
-  fieldName: string,
-): Record<string, unknown> {
+function parseJsonObject(value: string, fieldName: string): Record<string, unknown> {
   let parsed: unknown
 
   try {
@@ -1640,23 +1617,15 @@ function parseJsonObject(
     throw new Error(`${fieldName} must contain valid JSON.`)
   }
 
-  if (
-    parsed === null ||
-    typeof parsed !== 'object' ||
-    Array.isArray(parsed)
-  ) {
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(`${fieldName} must be a JSON object.`)
   }
 
   return parsed as Record<string, unknown>
 }
 
-function getDiscountType(
-  discount?: BookingOfferDiscount,
-): OfferDiscountType {
-  return discount?.type === 'FIXED_AMOUNT'
-    ? 'FIXED_AMOUNT'
-    : 'PERCENTAGE'
+function getDiscountType(discount?: BookingOfferDiscount): OfferDiscountType {
+  return discount?.type === 'FIXED_AMOUNT' ? 'FIXED_AMOUNT' : 'PERCENTAGE'
 }
 
 function getDiscountLabel(offer: BookingOffer): string {
@@ -1678,14 +1647,10 @@ function getDiscountLabel(offer: BookingOffer): string {
   }
 
   if (getDiscountType(discount) === 'PERCENTAGE') {
-    return amount > 0
-      ? `${amount}% OFF`
-      : 'Percentage discount'
+    return amount > 0 ? `${amount}% OFF` : 'Percentage discount'
   }
 
-  const isMinorUnit =
-    discount.amountMinor !== undefined ||
-    discount.fixedAmountMinor !== undefined
+  const isMinorUnit = discount.amountMinor !== undefined || discount.fixedAmountMinor !== undefined
   const displayAmount = isMinorUnit ? amount / 100 : amount
 
   return amount > 0
@@ -1716,10 +1681,7 @@ function validateDiscount(
     return 'The discount JSON type must match the selected discount type.'
   }
 
-  const rawAmount =
-    discount.value ??
-    discount.amount ??
-    discount.percentage
+  const rawAmount = discount.value ?? discount.amount ?? discount.percentage
 
   if (rawAmount !== undefined) {
     const amount = Number(rawAmount)
@@ -1728,10 +1690,7 @@ function validateDiscount(
       return 'Discount amount must be a valid non-negative number.'
     }
 
-    if (
-      discountType === 'PERCENTAGE' &&
-      amount > 100
-    ) {
+    if (discountType === 'PERCENTAGE' && amount > 100) {
       return 'Percentage discount cannot exceed 100.'
     }
   }
@@ -1754,12 +1713,9 @@ function StatCard({
 }) {
   const accentStyles = {
     primary: 'bo-stat-primary',
-    amber:
-      'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300',
-    emerald:
-      'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300',
-    slate:
-      'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300',
+    amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300',
+    emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300',
+    slate: 'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300',
   }
 
   return (
@@ -1768,17 +1724,13 @@ function StatCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            {title}
-          </p>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</p>
 
           <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {value}
           </p>
 
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {description}
-          </p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{description}</p>
         </div>
 
         <div className={`rounded-xl p-3 ${accentStyles[accent]}`}>
@@ -1798,11 +1750,7 @@ function StatusBadge({ active }: { active: boolean }) {
           : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
       }`}
     >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${
-          active ? 'bg-emerald-500' : 'bg-slate-400'
-        }`}
-      />
+      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
       {active ? 'Active' : 'Inactive'}
     </span>
   )
@@ -1836,9 +1784,7 @@ function JsonEditor({
         rows={6}
       />
 
-      <p className="mt-1.5 text-xs leading-5 text-slate-400">
-        {description}
-      </p>
+      <p className="mt-1.5 text-xs leading-5 text-slate-400">{description}</p>
     </div>
   )
 }
@@ -1854,26 +1800,18 @@ export default function BookingOffers() {
   const [formError, setFormError] = useState('')
 
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<
-    'ALL' | 'ACTIVE' | 'INACTIVE'
-  >('ALL')
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
 
   const [form, setForm] = useState<OfferForm>({ ...initialForm })
   const [showForm, setShowForm] = useState(false)
 
-  const [editingId, setEditingId] = useState<
-    string | number | null
-  >(null)
+  const [editingId, setEditingId] = useState<string | number | null>(null)
 
-  const [editingVersion, setEditingVersion] = useState<
-    number | null
-  >(null)
+  const [editingVersion, setEditingVersion] = useState<number | null>(null)
 
-  const [selectedOffer, setSelectedOffer] =
-    useState<BookingOffer | null>(null)
+  const [selectedOffer, setSelectedOffer] = useState<BookingOffer | null>(null)
 
-  const [redemptions, setRedemptions] =
-    useState<BookingOfferRedemption[]>([])
+  const [redemptions, setRedemptions] = useState<BookingOfferRedemption[]>([])
 
   const [showRedemptions, setShowRedemptions] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(false)
@@ -1905,29 +1843,18 @@ export default function BookingOffers() {
       const result = await fetchBookingOffers()
 
       if (!Array.isArray(result)) {
-        throw new Error(
-          'The booking offers API returned an invalid response.',
-        )
+        throw new Error('The booking offers API returned an invalid response.')
       }
 
-      if (
-        mountedRef.current &&
-        requestId === listRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === listRequestRef.current) {
         setOffers(result)
       }
     } catch (err) {
-      if (
-        mountedRef.current &&
-        requestId === listRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === listRequestRef.current) {
         setError(getErrorMessage(err))
       }
     } finally {
-      if (
-        mountedRef.current &&
-        requestId === listRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === listRequestRef.current) {
         setLoading(false)
       }
     }
@@ -1938,10 +1865,7 @@ export default function BookingOffers() {
   }, [loadOffers])
 
   useEffect(() => {
-    const modalOpen =
-      showForm ||
-      selectedOffer !== null ||
-      showRedemptions
+    const modalOpen = showForm || selectedOffer !== null || showRedemptions
 
     if (!modalOpen || typeof document === 'undefined') {
       return
@@ -1963,9 +1887,7 @@ export default function BookingOffers() {
       total: offers.length,
       active,
       inactive,
-      activePercentage: offers.length
-        ? Math.round((active / offers.length) * 100)
-        : 0,
+      activePercentage: offers.length ? Math.round((active / offers.length) * 100) : 0,
     }
   }, [offers])
 
@@ -1988,10 +1910,7 @@ export default function BookingOffers() {
     })
   }, [offers, search, statusFilter])
 
-  function updateField<K extends keyof OfferForm>(
-    field: K,
-    value: OfferForm[K],
-  ) {
+  function updateField<K extends keyof OfferForm>(field: K, value: OfferForm[K]) {
     setForm((previous) => ({
       ...previous,
       [field]: value,
@@ -2037,18 +1956,11 @@ export default function BookingOffers() {
 
       const offer = await fetchBookingOffer(id)
 
-      if (
-        !mountedRef.current ||
-        requestId !== offerRequestRef.current
-      ) {
+      if (!mountedRef.current || requestId !== offerRequestRef.current) {
         return
       }
 
-      if (
-        !offer ||
-        offer.id === undefined ||
-        offer.id === null
-      ) {
+      if (!offer || offer.id === undefined || offer.id === null) {
         throw new Error('The offer details response is invalid.')
       }
 
@@ -2061,8 +1973,7 @@ export default function BookingOffers() {
         return
       }
 
-      const discount: BookingOfferDiscount =
-        offer.discount ?? { type: 'PERCENTAGE' }
+      const discount: BookingOfferDiscount = offer.discount ?? { type: 'PERCENTAGE' }
 
       setForm({
         title: offer.title ?? '',
@@ -2073,26 +1984,16 @@ export default function BookingOffers() {
         currency: offer.currency ?? 'INR',
         discountType: getDiscountType(discount),
         discountJson: JSON.stringify(discount, null, 2),
-        eligibilityJson: JSON.stringify(
-          offer.eligibilityRules ?? {},
-          null,
-          2,
-        ),
-        financialPolicyJson: JSON.stringify(
-          offer.financialPolicy ?? {},
-          null,
-          2,
-        ),
+        eligibilityJson: JSON.stringify(offer.eligibilityRules ?? {}, null, 2),
+        financialPolicyJson: JSON.stringify(offer.financialPolicy ?? {}, null, 2),
         startsAt: toDateTimeLocal(offer.startsAt),
         endsAt: toDateTimeLocal(offer.endsAt),
         globalLimit:
-          offer.globalLimit === null ||
-          offer.globalLimit === undefined
+          offer.globalLimit === null || offer.globalLimit === undefined
             ? ''
             : String(offer.globalLimit),
         perCustomerLimit:
-          offer.perCustomerLimit === null ||
-          offer.perCustomerLimit === undefined
+          offer.perCustomerLimit === null || offer.perCustomerLimit === undefined
             ? ''
             : String(offer.perCustomerLimit),
       })
@@ -2101,17 +2002,11 @@ export default function BookingOffers() {
       setEditingVersion(version)
       setShowForm(true)
     } catch (err) {
-      if (
-        mountedRef.current &&
-        requestId === offerRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === offerRequestRef.current) {
         setError(getErrorMessage(err))
       }
     } finally {
-      if (
-        mountedRef.current &&
-        requestId === offerRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === offerRequestRef.current) {
         setOpeningOffer(false)
       }
     }
@@ -2131,19 +2026,12 @@ export default function BookingOffers() {
     }
 
     if (!/^[A-Z]{3}$/.test(form.currency.trim().toUpperCase())) {
-      setFormError(
-        'Currency must be a three-letter currency code, such as INR.',
-      )
+      setFormError('Currency must be a three-letter currency code, such as INR.')
       return false
     }
 
-    if (
-      !Number.isSafeInteger(form.displayOrder) ||
-      form.displayOrder < 0
-    ) {
-      setFormError(
-        'Display order must be a non-negative whole number.',
-      )
+    if (!Number.isSafeInteger(form.displayOrder) || form.displayOrder < 0) {
+      setFormError('Display order must be a non-negative whole number.')
       return false
     }
 
@@ -2177,9 +2065,7 @@ export default function BookingOffers() {
         const number = Number(limit.value)
 
         if (!Number.isSafeInteger(number) || number < 0) {
-          setFormError(
-            `${limit.label} must be a non-negative whole number.`,
-          )
+          setFormError(`${limit.label} must be a non-negative whole number.`)
           return false
         }
       }
@@ -2187,26 +2073,16 @@ export default function BookingOffers() {
 
     if (
       editingId !== null &&
-      (editingVersion === null ||
-        !Number.isSafeInteger(editingVersion) ||
-        editingVersion < 0)
+      (editingVersion === null || !Number.isSafeInteger(editingVersion) || editingVersion < 0)
     ) {
-      setFormError(
-        'A valid offer version is required before updating.',
-      )
+      setFormError('A valid offer version is required before updating.')
       return false
     }
 
     try {
-      const discount = parseJsonObject(
-        form.discountJson,
-        'Discount',
-      )
+      const discount = parseJsonObject(form.discountJson, 'Discount')
 
-      const discountError = validateDiscount(
-        discount,
-        form.discountType,
-      )
+      const discountError = validateDiscount(discount, form.discountType)
 
       if (discountError) {
         setFormError(discountError)
@@ -2223,9 +2099,7 @@ export default function BookingOffers() {
     return true
   }
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (saving || !validateForm()) return
@@ -2236,10 +2110,7 @@ export default function BookingOffers() {
       setError('')
       setMessage('')
 
-      const discount = parseJsonObject(
-        form.discountJson,
-        'Discount',
-      ) as BookingOfferDiscount
+      const discount = parseJsonObject(form.discountJson, 'Discount') as BookingOfferDiscount
 
       const eligibilityRules = parseJsonObject(
         form.eligibilityJson,
@@ -2263,19 +2134,13 @@ export default function BookingOffers() {
         financialPolicy,
         startsAt: toISOString(form.startsAt),
         endsAt: toISOString(form.endsAt),
-        globalLimit:
-          form.globalLimit === '' ? null : Number(form.globalLimit),
-        perCustomerLimit:
-          form.perCustomerLimit === ''
-            ? null
-            : Number(form.perCustomerLimit),
+        globalLimit: form.globalLimit === '' ? null : Number(form.globalLimit),
+        perCustomerLimit: form.perCustomerLimit === '' ? null : Number(form.perCustomerLimit),
       }
 
       if (editingId !== null) {
         if (editingVersion === null) {
-          throw new Error(
-            'Offer version is missing. Refresh the offer before updating.',
-          )
+          throw new Error('Offer version is missing. Refresh the offer before updating.')
         }
 
         const payload: UpdateBookingOfferPayload = {
@@ -2324,10 +2189,7 @@ export default function BookingOffers() {
 
       const offer = await fetchBookingOffer(id)
 
-      if (
-        !mountedRef.current ||
-        requestId !== offerRequestRef.current
-      ) {
+      if (!mountedRef.current || requestId !== offerRequestRef.current) {
         return
       }
 
@@ -2337,17 +2199,11 @@ export default function BookingOffers() {
 
       setSelectedOffer(offer)
     } catch (err) {
-      if (
-        mountedRef.current &&
-        requestId === offerRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === offerRequestRef.current) {
         setError(getErrorMessage(err))
       }
     } finally {
-      if (
-        mountedRef.current &&
-        requestId === offerRequestRef.current
-      ) {
+      if (mountedRef.current && requestId === offerRequestRef.current) {
         setOpeningOffer(false)
       }
     }
@@ -2370,32 +2226,21 @@ export default function BookingOffers() {
     try {
       const result = await fetchOfferRedemptions(id)
 
-      if (
-        requestId !== historyRequestRef.current ||
-        !mountedRef.current
-      ) {
+      if (requestId !== historyRequestRef.current || !mountedRef.current) {
         return
       }
 
       if (!Array.isArray(result)) {
-        throw new Error(
-          'The redemption history API returned an invalid response.',
-        )
+        throw new Error('The redemption history API returned an invalid response.')
       }
 
       setRedemptions(result)
     } catch (err) {
-      if (
-        requestId === historyRequestRef.current &&
-        mountedRef.current
-      ) {
+      if (requestId === historyRequestRef.current && mountedRef.current) {
         setHistoryError(getErrorMessage(err))
       }
     } finally {
-      if (
-        requestId === historyRequestRef.current &&
-        mountedRef.current
-      ) {
+      if (requestId === historyRequestRef.current && mountedRef.current) {
         setHistoryLoading(false)
       }
     }
@@ -2448,10 +2293,7 @@ export default function BookingOffers() {
       let currentDiscount: Record<string, unknown>
 
       try {
-        currentDiscount = parseJsonObject(
-          previous.discountJson,
-          'Discount',
-        )
+        currentDiscount = parseJsonObject(previous.discountJson, 'Discount')
       } catch {
         currentDiscount = {}
       }
@@ -2605,10 +2447,7 @@ export default function BookingOffers() {
                 disabled={loading || saving}
                 className={secondaryButtonClass}
               >
-                <RefreshCw
-                  size={16}
-                  className={loading ? 'animate-spin' : ''}
-                />
+                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                 {loading ? 'Refreshing...' : 'Refresh'}
               </button>
 
@@ -2702,8 +2541,7 @@ export default function BookingOffers() {
                   <span
                     className="rounded-full px-2.5 py-1 text-xs font-bold"
                     style={{
-                      backgroundColor:
-                        'color-mix(in srgb, var(--primary-color) 10%, transparent)',
+                      backgroundColor: 'color-mix(in srgb, var(--primary-color) 10%, transparent)',
                       color: 'var(--primary-color)',
                     }}
                   >
@@ -2733,11 +2571,7 @@ export default function BookingOffers() {
 
                 <select
                   value={statusFilter}
-                  onChange={(event) =>
-                    setStatusFilter(
-                      event.target.value as typeof statusFilter,
-                    )
-                  }
+                  onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
                   className={`${inputClass} sm:w-36`}
                   aria-label="Filter offers by status"
                 >
@@ -2760,8 +2594,7 @@ export default function BookingOffers() {
                 <div
                   className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl"
                   style={{
-                    backgroundColor:
-                      'color-mix(in srgb, var(--primary-color) 10%, transparent)',
+                    backgroundColor: 'color-mix(in srgb, var(--primary-color) 10%, transparent)',
                     color: 'var(--primary-color)',
                   }}
                 >
@@ -2769,9 +2602,7 @@ export default function BookingOffers() {
                 </div>
 
                 <h3 className="text-base font-bold text-slate-800 dark:text-white">
-                  {offers.length === 0
-                    ? 'No booking offers found'
-                    : 'No matching offers'}
+                  {offers.length === 0 ? 'No booking offers found' : 'No matching offers'}
                 </h3>
 
                 <p className="mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
@@ -2943,8 +2774,7 @@ export default function BookingOffers() {
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
                     style={{
-                      backgroundColor:
-                        'color-mix(in srgb, var(--primary-color) 10%, transparent)',
+                      backgroundColor: 'color-mix(in srgb, var(--primary-color) 10%, transparent)',
                       color: 'var(--primary-color)',
                     }}
                   >
@@ -3120,9 +2950,13 @@ export default function BookingOffers() {
                   />
 
                   <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3 dark:border-amber-500/20 dark:bg-amber-500/[0.07]">
-                    <Info size={17} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <Info
+                      size={17}
+                      className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+                    />
                     <p className="text-xs leading-5 text-amber-800 dark:text-amber-200">
-                      The discount object is sent to the API as a nested object, not as the old flat discountType and discountValue fields.
+                      The discount object is sent to the API as a nested object, not as the old flat
+                      discountType and discountValue fields.
                     </p>
                   </div>
                 </section>
@@ -3145,14 +2979,13 @@ export default function BookingOffers() {
                       min="0"
                       step="1"
                       value={minimumSubtotalMinorValue}
-                      onChange={(event) =>
-                        handleMinimumSubtotalMinorChange(event.target.value)
-                      }
+                      onChange={(event) => handleMinimumSubtotalMinorChange(event.target.value)}
                       className={inputClass}
                       placeholder="0"
                     />
                     <p className="mt-1.5 text-xs text-slate-400">
-                      Synced directly with eligibilityRules.minimumSubtotalMinor (e.g. 50000 paise = ₹500).
+                      Synced directly with eligibilityRules.minimumSubtotalMinor (e.g. 50000 paise =
+                      ₹500).
                     </p>
                   </div>
 
@@ -3223,7 +3056,10 @@ export default function BookingOffers() {
                         Global Usage Limit
                       </label>
                       <div className="relative">
-                        <Hash size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <Hash
+                          size={16}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
                         <input
                           id="global-limit"
                           type="number"
@@ -3242,7 +3078,10 @@ export default function BookingOffers() {
                         Per Customer Limit
                       </label>
                       <div className="relative">
-                        <Hash size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <Hash
+                          size={16}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
                         <input
                           id="customer-limit"
                           type="number"
@@ -3258,7 +3097,8 @@ export default function BookingOffers() {
                   </div>
 
                   <p className="mt-3 text-xs leading-5 text-slate-400">
-                    Leave a limit empty to send null. Confirm the backend's unlimited-limit convention before using this in production.
+                    Leave a limit empty to send null. Confirm the backend's unlimited-limit
+                    convention before using this in production.
                   </p>
                 </section>
 
@@ -3266,9 +3106,7 @@ export default function BookingOffers() {
                   <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-500/20 dark:bg-blue-500/10">
                     <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300">
                       <ShieldCheck size={16} />
-                      <span className="text-sm font-bold">
-                        Version-controlled update
-                      </span>
+                      <span className="text-sm font-bold">Version-controlled update</span>
                     </div>
                     <p className="mt-1 text-xs text-blue-700 dark:text-blue-300">
                       This update will include expectedVersion: {editingVersion}.
@@ -3287,21 +3125,9 @@ export default function BookingOffers() {
                   Cancel
                 </button>
 
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className={primaryButtonClass}
-                >
-                  {saving ? (
-                    <RefreshCw size={16} className="animate-spin" />
-                  ) : (
-                    <Save size={16} />
-                  )}
-                  {saving
-                    ? 'Saving...'
-                    : editingId !== null
-                      ? 'Update Offer'
-                      : 'Create Offer'}
+                <button type="submit" disabled={saving} className={primaryButtonClass}>
+                  {saving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
+                  {saving ? 'Saving...' : editingId !== null ? 'Update Offer' : 'Create Offer'}
                 </button>
               </div>
             </form>
@@ -3327,17 +3153,14 @@ export default function BookingOffers() {
                   <div
                     className="rounded-xl p-2.5"
                     style={{
-                      backgroundColor:
-                        'color-mix(in srgb, var(--primary-color) 10%, transparent)',
+                      backgroundColor: 'color-mix(in srgb, var(--primary-color) 10%, transparent)',
                       color: 'var(--primary-color)',
                     }}
                   >
                     <Eye size={19} />
                   </div>
                   <div>
-                    <h2 className="font-bold text-slate-900 dark:text-white">
-                      Offer Details
-                    </h2>
+                    <h2 className="font-bold text-slate-900 dark:text-white">Offer Details</h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Complete structured offer information
                     </p>
@@ -3358,10 +3181,8 @@ export default function BookingOffers() {
                 <div
                   className="rounded-xl border p-4"
                   style={{
-                    borderColor:
-                      'color-mix(in srgb, var(--primary-color) 20%, transparent)',
-                    backgroundColor:
-                      'color-mix(in srgb, var(--primary-color) 7%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--primary-color) 20%, transparent)',
+                    backgroundColor: 'color-mix(in srgb, var(--primary-color) 7%, transparent)',
                   }}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -3433,9 +3254,7 @@ export default function BookingOffers() {
                       >
                         <div className="mb-2 flex items-center gap-2 text-slate-400">
                           <ItemIcon size={15} />
-                          <span className="text-xs font-medium">
-                            {item.label}
-                          </span>
+                          <span className="text-xs font-medium">{item.label}</span>
                         </div>
                         <p className="break-words text-sm font-semibold text-slate-800 dark:text-slate-100">
                           {item.value}
@@ -3513,9 +3332,7 @@ export default function BookingOffers() {
                     <History size={19} />
                   </div>
                   <div>
-                    <h2 className="font-bold text-slate-900 dark:text-white">
-                      Redemption History
-                    </h2>
+                    <h2 className="font-bold text-slate-900 dark:text-white">Redemption History</h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Booking offer redemption records
                     </p>
@@ -3549,9 +3366,7 @@ export default function BookingOffers() {
                     <p className="text-sm font-semibold text-red-700 dark:text-red-300">
                       Unable to load redemption history
                     </p>
-                    <p className="text-sm text-red-600 dark:text-red-300">
-                      {historyError}
-                    </p>
+                    <p className="text-sm text-red-600 dark:text-red-300">{historyError}</p>
                   </div>
                 ) : redemptions.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -3601,11 +3416,7 @@ export default function BookingOffers() {
               </div>
 
               <div className="shrink-0 border-t border-slate-100 p-5 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={closeHistory}
-                  className={secondaryButtonClass}
-                >
+                <button type="button" onClick={closeHistory} className={secondaryButtonClass}>
                   Close History
                 </button>
               </div>
@@ -3616,6 +3427,3 @@ export default function BookingOffers() {
     </>
   )
 }
-
-
-

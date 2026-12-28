@@ -89,7 +89,6 @@
 //   await axiosClient.delete(ENDPOINTS.helpers.detail(id))
 // }
 
-
 import axios from 'axios'
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
@@ -99,10 +98,7 @@ import { mapHelperResponse, mapHelpersResponse } from './helperMapper'
 export function getHelperErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
-    const data = error.response?.data as
-      | Record<string, unknown>
-      | string
-      | undefined
+    const data = error.response?.data as Record<string, unknown> | string | undefined
 
     let serverMessage = ''
 
@@ -161,16 +157,12 @@ export async function fetchHelpers(): Promise<AdminHelper[]> {
   return mapHelpersResponse(response.data)
 }
 
-export async function fetchHelper(
-  id: string | number,
-): Promise<AdminHelper> {
+export async function fetchHelper(id: string | number): Promise<AdminHelper> {
   const response = await axiosClient.get(ENDPOINTS.helpers.detail(id))
 
   return mapHelperResponse(response.data)
 }
 
-export async function deactivateHelper(
-  id: string | number,
-): Promise<void> {
+export async function deactivateHelper(id: string | number): Promise<void> {
   await axiosClient.delete(ENDPOINTS.helpers.detail(id))
 }

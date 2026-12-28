@@ -1129,7 +1129,6 @@
 //   )
 // }
 
-
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import {
@@ -1195,12 +1194,7 @@ const PLACEMENTS: {
   },
 ]
 
-const ACTION_TYPES: PromotionActionType[] = [
-  'NONE',
-  'CATEGORY',
-  'SERVICE',
-  'OFFER',
-]
+const ACTION_TYPES: PromotionActionType[] = ['NONE', 'CATEGORY', 'SERVICE', 'OFFER']
 
 const primaryButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50'
@@ -1214,11 +1208,9 @@ const inputClass =
 const cardClass =
   'rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 shadow-sm transition-all duration-200 hover:shadow-md'
 
-const labelClass =
-  'mb-1.5 block text-sm font-semibold text-[var(--text-primary)]'
+const labelClass = 'mb-1.5 block text-sm font-semibold text-[var(--text-primary)]'
 
-const sectionTitleClass =
-  'text-lg font-bold tracking-tight text-[var(--text-primary)]'
+const sectionTitleClass = 'text-lg font-bold tracking-tight text-[var(--text-primary)]'
 
 const iconClass = 'text-[var(--primary-color)]'
 
@@ -1245,15 +1237,11 @@ function getErrorMessage(error: unknown): string {
     }
 
     return (
-      response?.data?.message ||
-      response?.data?.detail ||
-      'Something went wrong. Please try again.'
+      response?.data?.message || response?.data?.detail || 'Something went wrong. Please try again.'
     )
   }
 
-  return error instanceof Error
-    ? error.message
-    : 'Something went wrong. Please try again.'
+  return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 
 function resolveBannerImageUrl(rawUrl?: string | null): string {
@@ -1325,17 +1313,11 @@ function extractCategories(value: unknown): Array<{ id: string; name: string }> 
 }
 
 function getBannerVersion(banner: PromotionBanner): number | null {
-  if (
-    typeof banner.expectedVersion === 'number' &&
-    Number.isFinite(banner.expectedVersion)
-  ) {
+  if (typeof banner.expectedVersion === 'number' && Number.isFinite(banner.expectedVersion)) {
     return banner.expectedVersion
   }
 
-  if (
-    typeof banner.version === 'number' &&
-    Number.isFinite(banner.version)
-  ) {
+  if (typeof banner.version === 'number' && Number.isFinite(banner.version)) {
     return banner.version
   }
 
@@ -1358,17 +1340,10 @@ function getBannerAction(banner: PromotionBanner): PromotionAction {
 }
 
 function getPlacementLabel(placement?: string): string {
-  return (
-    PLACEMENTS.find((item) => item.value === placement)?.label ||
-    placement ||
-    'Unspecified'
-  )
+  return PLACEMENTS.find((item) => item.value === placement)?.label || placement || 'Unspecified'
 }
 
-function parseActionJson(
-  actionType: PromotionActionType,
-  json: string,
-): PromotionAction {
+function parseActionJson(actionType: PromotionActionType, json: string): PromotionAction {
   let parsed: unknown
 
   try {
@@ -1377,31 +1352,23 @@ function parseActionJson(
     throw new Error('Please enter a valid JSON action object.')
   }
 
-  if (
-    !parsed ||
-    typeof parsed !== 'object' ||
-    Array.isArray(parsed)
-  ) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('The action must be a JSON object.')
   }
 
   const action = parsed as Record<string, unknown>
 
   if (action.type !== actionType) {
-    throw new Error(
-      `The action JSON must contain "type": "${actionType}".`,
-    )
+    throw new Error(`The action JSON must contain "type": "${actionType}".`)
   }
 
   return action as PromotionAction
 }
 
 export default function Promotions() {
-  const [activeTab, setActiveTab] =
-    useState<PromotionTab>('banners')
+  const [activeTab, setActiveTab] = useState<PromotionTab>('banners')
 
-  const [banners, setBanners] =
-    useState<PromotionBanner[]>([])
+  const [banners, setBanners] = useState<PromotionBanner[]>([])
 
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -1411,21 +1378,16 @@ export default function Promotions() {
 
   const [showCreateForm, setShowCreateForm] = useState(false)
 
-  const [editingBannerId, setEditingBannerId] =
-    useState<string | number | null>(null)
+  const [editingBannerId, setEditingBannerId] = useState<string | number | null>(null)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
 
-  const [placement, setPlacement] =
-    useState<PromotionPlacement>('CUSTOMER_HOME')
+  const [placement, setPlacement] = useState<PromotionPlacement>('CUSTOMER_HOME')
 
-  const [actionType, setActionType] =
-    useState<PromotionActionType>('NONE')
+  const [actionType, setActionType] = useState<PromotionActionType>('NONE')
 
-  const [actionJson, setActionJson] = useState(
-    '{\n  "type": "NONE"\n}',
-  )
+  const [actionJson, setActionJson] = useState('{\n  "type": "NONE"\n}')
 
   const [active, setActive] = useState(true)
   const [displayOrder, setDisplayOrder] = useState('0')
@@ -1436,8 +1398,7 @@ export default function Promotions() {
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([])
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({})
 
-  const [editingVersion, setEditingVersion] =
-    useState<number | null>(null)
+  const [editingVersion, setEditingVersion] = useState<number | null>(null)
 
   const [previewUrl, setPreviewUrl] = useState('')
   const [previewTitle, setPreviewTitle] = useState('')
@@ -1539,11 +1500,7 @@ export default function Promotions() {
     setActionTargetId(String(inferredTarget ?? ''))
     setActionJson(JSON.stringify(action, null, 2))
     setActive(banner.active ?? true)
-    setDisplayOrder(
-      typeof banner.displayOrder === 'number'
-        ? String(banner.displayOrder)
-        : '0',
-    )
+    setDisplayOrder(typeof banner.displayOrder === 'number' ? String(banner.displayOrder) : '0')
     setStartsAt(toDateTimeLocal(banner.startsAt))
     setEndsAt(toDateTimeLocal(banner.endsAt))
     setImageAltText(banner.imageAltText || '')
@@ -1563,13 +1520,7 @@ export default function Promotions() {
   function handleActionTypeChange(value: PromotionActionType) {
     setActionType(value)
     setActionTargetId('')
-    setActionJson(
-      JSON.stringify(
-        { type: value },
-        null,
-        2,
-      ),
-    )
+    setActionJson(JSON.stringify({ type: value }, null, 2))
   }
 
   function handleActionTargetChange(value: string) {
@@ -1653,19 +1604,13 @@ export default function Promotions() {
         description: description.trim(),
         placement,
         action,
-        ...(displayOrder.trim() !== ''
-          ? { displayOrder: Number(displayOrder) }
-          : {}),
+        ...(displayOrder.trim() !== '' ? { displayOrder: Number(displayOrder) } : {}),
         ...(startsAt ? { startsAt: toIsoDate(startsAt) } : {}),
         ...(endsAt ? { endsAt: toIsoDate(endsAt) } : {}),
-        ...(imageAltText.trim()
-          ? { imageAltText: imageAltText.trim() }
-          : {}),
+        ...(imageAltText.trim() ? { imageAltText: imageAltText.trim() } : {}),
       })
 
-      setMessage(
-        'Banner created successfully. You can now upload its image.',
-      )
+      setMessage('Banner created successfully. You can now upload its image.')
 
       resetForm()
       await loadBanners()
@@ -1702,14 +1647,10 @@ export default function Promotions() {
         action,
         active,
         expectedVersion: editingVersion,
-        ...(displayOrder.trim() !== ''
-          ? { displayOrder: Number(displayOrder) }
-          : {}),
+        ...(displayOrder.trim() !== '' ? { displayOrder: Number(displayOrder) } : {}),
         ...(startsAt ? { startsAt: toIsoDate(startsAt) } : {}),
         ...(endsAt ? { endsAt: toIsoDate(endsAt) } : {}),
-        ...(imageAltText.trim()
-          ? { imageAltText: imageAltText.trim() }
-          : {}),
+        ...(imageAltText.trim() ? { imageAltText: imageAltText.trim() } : {}),
       })
 
       setMessage('Banner updated successfully.')
@@ -1732,11 +1673,7 @@ export default function Promotions() {
 
     if (!file) return
 
-    const allowedTypes = [
-      'image/png',
-      'image/jpeg',
-      'image/webp',
-    ]
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp']
 
     if (!allowedTypes.includes(file.type)) {
       setError('Please select a PNG, JPEG, or WebP image.')
@@ -1769,9 +1706,7 @@ export default function Promotions() {
   }
 
   async function handleRemoveImage(bannerId: string | number) {
-    const confirmed = window.confirm(
-      'Are you sure you want to remove this banner image?',
-    )
+    const confirmed = window.confirm('Are you sure you want to remove this banner image?')
 
     if (!confirmed) return
 
@@ -1818,36 +1753,23 @@ export default function Promotions() {
     setPreviewTitle('')
   }
 
-  const customerBanners = banners.filter(
-    (banner) => banner.placement === 'CUSTOMER_HOME',
-  )
+  const customerBanners = banners.filter((banner) => banner.placement === 'CUSTOMER_HOME')
 
-  const serviceBanners = banners.filter(
-    (banner) => banner.placement === 'SERVICE_DETAILS',
-  )
+  const serviceBanners = banners.filter((banner) => banner.placement === 'SERVICE_DETAILS')
 
-  const bookingBanners = banners.filter(
-    (banner) => banner.placement === 'BOOKING',
-  )
+  const bookingBanners = banners.filter((banner) => banner.placement === 'BOOKING')
 
-  const activeCount = banners.filter(
-    (banner) => banner.active,
-  ).length
+  const activeCount = banners.filter((banner) => banner.active).length
 
   function renderBannerCard(banner: PromotionBanner) {
     const isEditing = editingBannerId === banner.id
     const action = getBannerAction(banner)
-    const resolvedImageUrl = resolveBannerImageUrl(
-      banner.imageUrl || banner.image || null,
-    )
+    const resolvedImageUrl = resolveBannerImageUrl(banner.imageUrl || banner.image || null)
     const hasImage = Boolean(resolvedImageUrl)
     const imageFailed = Boolean(failedImageIds[String(banner.id)])
 
     return (
-      <article
-        key={banner.id}
-        className={cardClass}
-      >
+      <article key={banner.id} className={cardClass}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <span
@@ -1866,14 +1788,10 @@ export default function Promotions() {
               </h3>
 
               <p className="mt-1 break-words text-sm leading-6 text-[var(--text-secondary)]">
-                {banner.description ||
-                  banner.subtitle ||
-                  'No description available'}
+                {banner.description || banner.subtitle || 'No description available'}
               </p>
 
-              <p className="mt-2 text-xs text-[var(--text-muted)]">
-                ID: {banner.id}
-              </p>
+              <p className="mt-2 text-xs text-[var(--text-muted)]">ID: {banner.id}</p>
             </div>
           </div>
 
@@ -1895,28 +1813,20 @@ export default function Promotions() {
 
         <div className="mt-4 grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-bg)] p-3 sm:grid-cols-2">
           <div>
-            <p className="text-xs text-[var(--text-muted)]">
-              Placement
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">Placement</p>
             <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
               {getPlacementLabel(banner.placement)}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-[var(--text-muted)]">
-              Action type
-            </p>
-            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-              {action.type}
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">Action type</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">{action.type}</p>
           </div>
 
           {typeof banner.displayOrder === 'number' && (
             <div>
-              <p className="text-xs text-[var(--text-muted)]">
-                Display order
-              </p>
+              <p className="text-xs text-[var(--text-muted)]">Display order</p>
               <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                 {banner.displayOrder}
               </p>
@@ -1925,9 +1835,7 @@ export default function Promotions() {
 
           {banner.startsAt && (
             <div>
-              <p className="text-xs text-[var(--text-muted)]">
-                Starts
-              </p>
+              <p className="text-xs text-[var(--text-muted)]">Starts</p>
               <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                 {banner.startsAt}
               </p>
@@ -1936,9 +1844,7 @@ export default function Promotions() {
 
           {banner.endsAt && (
             <div>
-              <p className="text-xs text-[var(--text-muted)]">
-                Ends
-              </p>
+              <p className="text-xs text-[var(--text-muted)]">Ends</p>
               <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                 {banner.endsAt}
               </p>
@@ -1950,11 +1856,7 @@ export default function Promotions() {
           <div className="mt-5 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--surface-bg)]">
             <img
               src={resolvedImageUrl}
-              alt={
-                banner.imageAltText ||
-                banner.title ||
-                'Promotion banner'
-              }
+              alt={banner.imageAltText || banner.title || 'Promotion banner'}
               loading="lazy"
               onError={() =>
                 setFailedImageIds((prev) => ({
@@ -1967,15 +1869,9 @@ export default function Promotions() {
           </div>
         ) : (
           <div className="mt-5 flex min-h-32 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--surface-bg)] p-5 text-center">
-            <ImagePlus
-              size={26}
-              className="mb-2"
-              style={{ color: 'var(--primary-color)' }}
-            />
+            <ImagePlus size={26} className="mb-2" style={{ color: 'var(--primary-color)' }} />
             <p className="text-sm font-semibold text-[var(--text-primary)]">
-              {hasImage && imageFailed
-                ? 'Banner image unavailable'
-                : 'No banner image uploaded'}
+              {hasImage && imageFailed ? 'Banner image unavailable' : 'No banner image uploaded'}
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
               {hasImage && imageFailed
@@ -2011,10 +1907,7 @@ export default function Promotions() {
               htmlFor={`upload-banner-${banner.id}`}
               className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]"
             >
-              <Upload
-                size={16}
-                className={iconClass}
-              />
+              <Upload size={16} className={iconClass} />
               Upload Banner Image
             </label>
 
@@ -2023,9 +1916,7 @@ export default function Promotions() {
               type="file"
               accept="image/png,image/jpeg,image/webp"
               disabled={saving}
-              onChange={(event) =>
-                void handleImageUpload(banner.id, event)
-              }
+              onChange={(event) => void handleImageUpload(banner.id, event)}
               className="block w-full cursor-pointer text-xs text-[var(--text-secondary)] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--primary-color)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
@@ -2058,36 +1949,26 @@ export default function Promotions() {
                 <h4 className="text-sm font-bold text-[var(--text-primary)]">
                   Edit Banner Metadata
                 </h4>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Update the banner information.
-                </p>
+                <p className="text-xs text-[var(--text-muted)]">Update the banner information.</p>
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor={`edit-title-${banner.id}`}
-                className={labelClass}
-              >
+              <label htmlFor={`edit-title-${banner.id}`} className={labelClass}>
                 Banner Title
               </label>
 
               <input
                 id={`edit-title-${banner.id}`}
                 value={title}
-                onChange={(event) =>
-                  setTitle(event.target.value)
-                }
+                onChange={(event) => setTitle(event.target.value)}
                 className={inputClass}
                 maxLength={150}
               />
             </div>
 
             <div>
-              <label
-                htmlFor={`edit-description-${banner.id}`}
-                className={labelClass}
-              >
+              <label htmlFor={`edit-description-${banner.id}`} className={labelClass}>
                 Description
               </label>
 
@@ -2095,36 +1976,24 @@ export default function Promotions() {
                 id={`edit-description-${banner.id}`}
                 rows={3}
                 value={description}
-                onChange={(event) =>
-                  setDescription(event.target.value)
-                }
+                onChange={(event) => setDescription(event.target.value)}
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label
-                htmlFor={`edit-placement-${banner.id}`}
-                className={labelClass}
-              >
+              <label htmlFor={`edit-placement-${banner.id}`} className={labelClass}>
                 Placement
               </label>
 
               <select
                 id={`edit-placement-${banner.id}`}
                 value={placement}
-                onChange={(event) =>
-                  setPlacement(
-                    event.target.value as PromotionPlacement,
-                  )
-                }
+                onChange={(event) => setPlacement(event.target.value as PromotionPlacement)}
                 className={inputClass}
               >
                 {PLACEMENTS.map((item) => (
-                  <option
-                    key={item.value}
-                    value={item.value}
-                  >
+                  <option key={item.value} value={item.value}>
                     {item.label}
                   </option>
                 ))}
@@ -2132,10 +2001,7 @@ export default function Promotions() {
             </div>
 
             <div>
-              <label
-                htmlFor={`edit-action-type-${banner.id}`}
-                className={labelClass}
-              >
+              <label htmlFor={`edit-action-type-${banner.id}`} className={labelClass}>
                 Banner Action
               </label>
 
@@ -2143,17 +2009,12 @@ export default function Promotions() {
                 id={`edit-action-type-${banner.id}`}
                 value={actionType}
                 onChange={(event) =>
-                  handleActionTypeChange(
-                    event.target.value as PromotionActionType,
-                  )
+                  handleActionTypeChange(event.target.value as PromotionActionType)
                 }
                 className={inputClass}
               >
                 {ACTION_TYPES.map((item) => (
-                  <option
-                    key={item}
-                    value={item}
-                  >
+                  <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
@@ -2162,10 +2023,7 @@ export default function Promotions() {
 
             {actionType !== 'NONE' && (
               <div>
-                <label
-                  htmlFor={`edit-action-target-${banner.id}`}
-                  className={labelClass}
-                >
+                <label htmlFor={`edit-action-target-${banner.id}`} className={labelClass}>
                   {actionType === 'CATEGORY'
                     ? 'Target Category'
                     : actionType === 'SERVICE'
@@ -2177,9 +2035,7 @@ export default function Promotions() {
                   <select
                     id={`edit-action-target-${banner.id}`}
                     value={actionTargetId}
-                    onChange={(event) =>
-                      handleActionTargetChange(event.target.value)
-                    }
+                    onChange={(event) => handleActionTargetChange(event.target.value)}
                     className={inputClass}
                   >
                     <option value="">Select category (or edit JSON below)</option>
@@ -2193,9 +2049,7 @@ export default function Promotions() {
                   <input
                     id={`edit-action-target-${banner.id}`}
                     value={actionTargetId}
-                    onChange={(event) =>
-                      handleActionTargetChange(event.target.value)
-                    }
+                    onChange={(event) => handleActionTargetChange(event.target.value)}
                     placeholder={`Enter target ${actionType.toLowerCase()} ID`}
                     className={inputClass}
                   />
@@ -2204,10 +2058,7 @@ export default function Promotions() {
             )}
 
             <div>
-              <label
-                htmlFor={`edit-action-json-${banner.id}`}
-                className={labelClass}
-              >
+              <label htmlFor={`edit-action-json-${banner.id}`} className={labelClass}>
                 Action Object (JSON)
               </label>
 
@@ -2215,26 +2066,20 @@ export default function Promotions() {
                 id={`edit-action-json-${banner.id}`}
                 rows={5}
                 value={actionJson}
-                onChange={(event) =>
-                  setActionJson(event.target.value)
-                }
+                onChange={(event) => setActionJson(event.target.value)}
                 spellCheck={false}
                 className={`${inputClass} font-mono text-xs`}
               />
 
               <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
-                The JSON must contain a type matching the selected
-                action. Confirm exact target property names with your
-                backend DTO for CATEGORY, SERVICE, or OFFER.
+                The JSON must contain a type matching the selected action. Confirm exact target
+                property names with your backend DTO for CATEGORY, SERVICE, or OFFER.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor={`edit-display-order-${banner.id}`}
-                  className={labelClass}
-                >
+                <label htmlFor={`edit-display-order-${banner.id}`} className={labelClass}>
                   Display Order
                 </label>
                 <input
@@ -2249,10 +2094,7 @@ export default function Promotions() {
               </div>
 
               <div>
-                <label
-                  htmlFor={`edit-alt-text-${banner.id}`}
-                  className={labelClass}
-                >
+                <label htmlFor={`edit-alt-text-${banner.id}`} className={labelClass}>
                   Image Alt Text
                 </label>
                 <input
@@ -2265,10 +2107,7 @@ export default function Promotions() {
               </div>
 
               <div>
-                <label
-                  htmlFor={`edit-starts-at-${banner.id}`}
-                  className={labelClass}
-                >
+                <label htmlFor={`edit-starts-at-${banner.id}`} className={labelClass}>
                   Starts At
                 </label>
                 <input
@@ -2281,10 +2120,7 @@ export default function Promotions() {
               </div>
 
               <div>
-                <label
-                  htmlFor={`edit-ends-at-${banner.id}`}
-                  className={labelClass}
-                >
+                <label htmlFor={`edit-ends-at-${banner.id}`} className={labelClass}>
                   Ends At
                 </label>
                 <input
@@ -2302,25 +2138,18 @@ export default function Promotions() {
               <input
                 type="checkbox"
                 checked={active}
-                onChange={(event) =>
-                  setActive(event.target.checked)
-                }
+                onChange={(event) => setActive(event.target.checked)}
                 className="h-4 w-4"
                 style={{ accentColor: 'var(--primary-color)' }}
               />
 
               <span className="flex-1">Active</span>
 
-              <ShieldCheck
-                size={17}
-                className={iconClass}
-              />
+              <ShieldCheck size={17} className={iconClass} />
             </label>
 
             <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-3">
-              <p className="text-xs text-[var(--text-muted)]">
-                Server version
-              </p>
+              <p className="text-xs text-[var(--text-muted)]">Server version</p>
 
               <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                 {editingVersion ?? 'Not available'}
@@ -2328,8 +2157,7 @@ export default function Promotions() {
 
               {editingVersion === null && (
                 <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-                  Updating is disabled until the API returns a
-                  version value.
+                  Updating is disabled until the API returns a version value.
                 </p>
               )}
             </div>
@@ -2378,14 +2206,10 @@ export default function Promotions() {
           <div>
             <div className="flex items-center gap-2">
               {sectionIcon}
-              <h2 className={sectionTitleClass}>
-                {heading}
-              </h2>
+              <h2 className={sectionTitleClass}>{heading}</h2>
             </div>
 
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {descriptionText}
-            </p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{descriptionText}</p>
           </div>
 
           <span className="rounded-full border border-[var(--border-color)] bg-[var(--surface-bg)] px-3 py-1 text-xs font-bold text-[var(--text-secondary)]">
@@ -2418,9 +2242,7 @@ export default function Promotions() {
               <Megaphone size={26} />
             </span>
 
-            <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">
-              {emptyTitle}
-            </h3>
+            <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">{emptyTitle}</h3>
 
             <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--text-secondary)]">
               {emptyDescription}
@@ -2472,9 +2294,7 @@ export default function Promotions() {
                   Marketing Management
                 </span>
 
-                <span className="text-xs text-[var(--text-secondary)]">
-                  / Promotions
-                </span>
+                <span className="text-xs text-[var(--text-secondary)]">/ Promotions</span>
               </div>
 
               <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -2495,10 +2315,7 @@ export default function Promotions() {
                 disabled={loading || saving}
                 className={secondaryButtonClass}
               >
-                <RefreshCw
-                  size={16}
-                  className={loading ? 'animate-spin' : iconClass}
-                />
+                <RefreshCw size={16} className={loading ? 'animate-spin' : iconClass} />
                 {loading ? 'Refreshing...' : 'Refresh List'}
               </button>
 
@@ -2525,19 +2342,12 @@ export default function Promotions() {
                 Total Banners
               </span>
 
-              <LayoutGrid
-                size={19}
-                className={iconClass}
-              />
+              <LayoutGrid size={19} className={iconClass} />
             </div>
 
-            <p className="mt-3 text-2xl font-bold text-[var(--text-primary)]">
-              {banners.length}
-            </p>
+            <p className="mt-3 text-2xl font-bold text-[var(--text-primary)]">{banners.length}</p>
 
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              All promotional banners
-            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">All promotional banners</p>
           </div>
 
           <div className={`${cardClass} p-4`}>
@@ -2546,19 +2356,12 @@ export default function Promotions() {
                 Active Banners
               </span>
 
-              <CheckCircle2
-                size={19}
-                className="text-emerald-500"
-              />
+              <CheckCircle2 size={19} className="text-emerald-500" />
             </div>
 
-            <p className="mt-3 text-2xl font-bold text-[var(--text-primary)]">
-              {activeCount}
-            </p>
+            <p className="mt-3 text-2xl font-bold text-[var(--text-primary)]">{activeCount}</p>
 
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Currently marked active
-            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">Currently marked active</p>
           </div>
 
           <div className={`${cardClass} p-4`}>
@@ -2567,19 +2370,14 @@ export default function Promotions() {
                 Placements
               </span>
 
-              <Layers3
-                size={19}
-                className={iconClass}
-              />
+              <Layers3 size={19} className={iconClass} />
             </div>
 
             <p className="mt-3 text-2xl font-bold text-[var(--text-primary)]">
               {new Set(banners.map((banner) => banner.placement)).size}
             </p>
 
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Configured banner sections
-            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">Configured banner sections</p>
           </div>
         </div>
 
@@ -2599,9 +2397,7 @@ export default function Promotions() {
                   : 'text-[var(--text-secondary)] hover:bg-[var(--hover-bg)]'
               }`}
               style={
-                activeTab === 'banners'
-                  ? { backgroundColor: 'var(--primary-color)' }
-                  : undefined
+                activeTab === 'banners' ? { backgroundColor: 'var(--primary-color)' } : undefined
               }
             >
               <Megaphone size={17} />
@@ -2624,9 +2420,7 @@ export default function Promotions() {
                   : 'text-[var(--text-secondary)] hover:bg-[var(--hover-bg)]'
               }`}
               style={
-                activeTab === 'offers'
-                  ? { backgroundColor: 'var(--primary-color)' }
-                  : undefined
+                activeTab === 'offers' ? { backgroundColor: 'var(--primary-color)' } : undefined
               }
             >
               <TicketPercent size={17} />
@@ -2642,10 +2436,7 @@ export default function Promotions() {
                 role="alert"
                 className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
               >
-                <AlertCircle
-                  size={19}
-                  className="mt-0.5 shrink-0"
-                />
+                <AlertCircle size={19} className="mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
@@ -2655,10 +2446,7 @@ export default function Promotions() {
                 role="status"
                 className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
               >
-                <CheckCircle2
-                  size={19}
-                  className="mt-0.5 shrink-0"
-                />
+                <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
                 <span>{message}</span>
               </div>
             )}
@@ -2703,19 +2491,14 @@ export default function Promotions() {
                 <div className="space-y-5 p-5 sm:p-6">
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
-                      <label
-                        htmlFor="new-banner-title"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-title" className={labelClass}>
                         Banner Title
                       </label>
 
                       <input
                         id="new-banner-title"
                         value={title}
-                        onChange={(event) =>
-                          setTitle(event.target.value)
-                        }
+                        onChange={(event) => setTitle(event.target.value)}
                         placeholder="Enter banner title"
                         className={inputClass}
                         maxLength={150}
@@ -2723,28 +2506,18 @@ export default function Promotions() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="new-banner-placement"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-placement" className={labelClass}>
                         Banner Placement
                       </label>
 
                       <select
                         id="new-banner-placement"
                         value={placement}
-                        onChange={(event) =>
-                          setPlacement(
-                            event.target.value as PromotionPlacement,
-                          )
-                        }
+                        onChange={(event) => setPlacement(event.target.value as PromotionPlacement)}
                         className={inputClass}
                       >
                         {PLACEMENTS.map((item) => (
-                          <option
-                            key={item.value}
-                            value={item.value}
-                          >
+                          <option key={item.value} value={item.value}>
                             {item.label}
                           </option>
                         ))}
@@ -2752,10 +2525,7 @@ export default function Promotions() {
                     </div>
 
                     <div className="md:col-span-2">
-                      <label
-                        htmlFor="new-banner-description"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-description" className={labelClass}>
                         Description
                       </label>
 
@@ -2763,19 +2533,14 @@ export default function Promotions() {
                         id="new-banner-description"
                         rows={3}
                         value={description}
-                        onChange={(event) =>
-                          setDescription(event.target.value)
-                        }
+                        onChange={(event) => setDescription(event.target.value)}
                         placeholder="Enter banner description"
                         className={inputClass}
                       />
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="new-banner-action-type"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-action-type" className={labelClass}>
                         Action Type
                       </label>
 
@@ -2783,17 +2548,12 @@ export default function Promotions() {
                         id="new-banner-action-type"
                         value={actionType}
                         onChange={(event) =>
-                          handleActionTypeChange(
-                            event.target.value as PromotionActionType,
-                          )
+                          handleActionTypeChange(event.target.value as PromotionActionType)
                         }
                         className={inputClass}
                       >
                         {ACTION_TYPES.map((item) => (
-                          <option
-                            key={item}
-                            value={item}
-                          >
+                          <option key={item} value={item}>
                             {item}
                           </option>
                         ))}
@@ -2802,10 +2562,7 @@ export default function Promotions() {
 
                     {actionType !== 'NONE' && (
                       <div>
-                        <label
-                          htmlFor="new-banner-action-target"
-                          className={labelClass}
-                        >
+                        <label htmlFor="new-banner-action-target" className={labelClass}>
                           {actionType === 'CATEGORY'
                             ? 'Target Category'
                             : actionType === 'SERVICE'
@@ -2817,9 +2574,7 @@ export default function Promotions() {
                           <select
                             id="new-banner-action-target"
                             value={actionTargetId}
-                            onChange={(event) =>
-                              handleActionTargetChange(event.target.value)
-                            }
+                            onChange={(event) => handleActionTargetChange(event.target.value)}
                             className={inputClass}
                           >
                             <option value="">Select category (or edit JSON below)</option>
@@ -2833,9 +2588,7 @@ export default function Promotions() {
                           <input
                             id="new-banner-action-target"
                             value={actionTargetId}
-                            onChange={(event) =>
-                              handleActionTargetChange(event.target.value)
-                            }
+                            onChange={(event) => handleActionTargetChange(event.target.value)}
                             placeholder={`Enter target ${actionType.toLowerCase()} ID`}
                             className={inputClass}
                           />
@@ -2844,10 +2597,7 @@ export default function Promotions() {
                     )}
 
                     <div>
-                      <label
-                        htmlFor="new-banner-display-order"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-display-order" className={labelClass}>
                         Display Order
                       </label>
                       <input
@@ -2862,10 +2612,7 @@ export default function Promotions() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="new-banner-alt-text"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-alt-text" className={labelClass}>
                         Image Alt Text (Accessibility)
                       </label>
                       <input
@@ -2878,10 +2625,7 @@ export default function Promotions() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="new-banner-starts-at"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-starts-at" className={labelClass}>
                         Starts At (Optional)
                       </label>
                       <input
@@ -2894,10 +2638,7 @@ export default function Promotions() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="new-banner-ends-at"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-ends-at" className={labelClass}>
                         Ends At (Optional)
                       </label>
                       <input
@@ -2911,10 +2652,7 @@ export default function Promotions() {
                     </div>
 
                     <div className="md:col-span-2">
-                      <label
-                        htmlFor="new-banner-action-json"
-                        className={labelClass}
-                      >
+                      <label htmlFor="new-banner-action-json" className={labelClass}>
                         Action Object (JSON)
                       </label>
 
@@ -2929,19 +2667,16 @@ export default function Promotions() {
                           id="new-banner-action-json"
                           rows={5}
                           value={actionJson}
-                          onChange={(event) =>
-                            setActionJson(event.target.value)
-                          }
+                          onChange={(event) => setActionJson(event.target.value)}
                           spellCheck={false}
                           className={`${inputClass} pl-9 font-mono text-xs`}
                         />
                       </div>
 
                       <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
-                        The action object must contain the selected
-                        action type. Confirm exact target field names
-                        for CATEGORY, SERVICE, and OFFER according to
-                        your backend contract.
+                        The action object must contain the selected action type. Confirm exact
+                        target field names for CATEGORY, SERVICE, and OFFER according to your
+                        backend contract.
                       </p>
                     </div>
                   </div>
@@ -2954,9 +2689,8 @@ export default function Promotions() {
                     />
 
                     <p className="text-xs leading-5 text-[var(--text-secondary)]">
-                      First create the banner. After it is created,
-                      its image upload control will appear on the
-                      banner card.
+                      First create the banner. After it is created, its image upload control will
+                      appear on the banner card.
                     </p>
                   </div>
 
@@ -3076,11 +2810,7 @@ export default function Promotions() {
                   </div>
 
                   <div className="flex justify-end border-t border-[var(--border-color)] bg-[var(--card-bg)] px-5 py-4">
-                    <button
-                      type="button"
-                      onClick={closePreview}
-                      className={secondaryButtonClass}
-                    >
+                    <button type="button" onClick={closePreview} className={secondaryButtonClass}>
                       <X size={16} />
                       Close Preview
                     </button>

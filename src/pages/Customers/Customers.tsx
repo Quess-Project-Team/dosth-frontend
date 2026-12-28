@@ -5367,7 +5367,6 @@
 //   )
 // }
 
-
 import { useCallback, useEffect, useState } from 'react'
 import {
   UsersRound,
@@ -5389,11 +5388,7 @@ import {
   Loader2,
 } from 'lucide-react'
 
-import type {
-  Customer,
-  CustomerStatus,
-  CustomerSummary,
-} from '../../types/customer.types'
+import type { Customer, CustomerStatus, CustomerSummary } from '../../types/customer.types'
 
 import {
   blockCustomer,
@@ -5460,14 +5455,11 @@ export default function Customers() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] =
-    useState<CustomerStatusFilter>('ALL')
+  const [statusFilter, setStatusFilter] = useState<CustomerStatusFilter>('ALL')
   const [notice, setNotice] = useState('')
 
-  const [selectedCustomerId, setSelectedCustomerId] =
-    useState<string | number | null>(null)
-  const [selectedCustomer, setSelectedCustomer] =
-    useState<Customer | null>(null)
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | number | null>(null)
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
 
   const [showAddModal, setShowAddModal] = useState(false)
@@ -5512,13 +5504,9 @@ export default function Customers() {
     void loadData()
   }, [loadData])
 
-  const firstVisibleCustomer =
-    totalElements === 0 ? 0 : page * CUSTOMER_PAGE_SIZE + 1
+  const firstVisibleCustomer = totalElements === 0 ? 0 : page * CUSTOMER_PAGE_SIZE + 1
 
-  const lastVisibleCustomer = Math.min(
-    (page + 1) * CUSTOMER_PAGE_SIZE,
-    totalElements,
-  )
+  const lastVisibleCustomer = Math.min((page + 1) * CUSTOMER_PAGE_SIZE, totalElements)
 
   const handleOpenDetails = async (customer: Customer) => {
     setSelectedCustomer(customer)
@@ -5542,14 +5530,11 @@ export default function Customers() {
   }
 
   async function toggleCustomerStatus(customer: Customer) {
-    const nextStatus =
-      customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
+    const nextStatus = customer.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'
 
     const action = nextStatus === 'BLOCKED' ? 'block' : 'unblock'
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} ${customer.fullName}?`,
-    )
+    const confirmed = window.confirm(`Are you sure you want to ${action} ${customer.fullName}?`)
 
     if (!confirmed) return
 
@@ -5560,15 +5545,10 @@ export default function Customers() {
           : await unblockCustomer(customer.id)
 
       setCustomers((previous) =>
-        previous.map((item) =>
-          String(item.id) === String(customer.id) ? updated : item,
-        ),
+        previous.map((item) => (String(item.id) === String(customer.id) ? updated : item)),
       )
 
-      if (
-        selectedCustomer &&
-        String(selectedCustomer.id) === String(customer.id)
-      ) {
+      if (selectedCustomer && String(selectedCustomer.id) === String(customer.id)) {
         setSelectedCustomer(updated)
       }
 
@@ -5593,9 +5573,7 @@ export default function Customers() {
           </div>
 
           <div>
-            <h1 className="customer-page-title">
-              Customer Management
-            </h1>
+            <h1 className="customer-page-title">Customer Management</h1>
 
             <p className="customer-page-description">
               Review customer accounts and control account access.
@@ -5610,10 +5588,7 @@ export default function Customers() {
             disabled={loading}
             className="customer-button customer-button-secondary"
           >
-            <RefreshCw
-              size={16}
-              className={loading ? 'customer-spin' : ''}
-            />
+            <RefreshCw size={16} className={loading ? 'customer-spin' : ''} />
             Refresh
           </button>
 
@@ -5636,11 +5611,7 @@ export default function Customers() {
           <div>
             <p>{error}</p>
 
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              className="customer-error-retry"
-            >
+            <button type="button" onClick={() => void loadData()} className="customer-error-retry">
               Retry loading customers
             </button>
           </div>
@@ -5660,12 +5631,8 @@ export default function Customers() {
         <article className="customer-summary-card">
           <div>
             <p className="customer-summary-label">Total Customers</p>
-            <p className="customer-summary-value">
-              {summary.totalCustomers}
-            </p>
-            <p className="customer-summary-description">
-              Registered customer accounts
-            </p>
+            <p className="customer-summary-value">{summary.totalCustomers}</p>
+            <p className="customer-summary-description">Registered customer accounts</p>
           </div>
 
           <div className="customer-summary-icon customer-icon-indigo">
@@ -5676,12 +5643,8 @@ export default function Customers() {
         <article className="customer-summary-card">
           <div>
             <p className="customer-summary-label">Active Customers</p>
-            <p className="customer-summary-value">
-              {summary.activeCustomers}
-            </p>
-            <p className="customer-summary-description">
-              Accounts with active access
-            </p>
+            <p className="customer-summary-value">{summary.activeCustomers}</p>
+            <p className="customer-summary-description">Accounts with active access</p>
           </div>
 
           <div className="customer-summary-icon customer-icon-green">
@@ -5692,12 +5655,8 @@ export default function Customers() {
         <article className="customer-summary-card">
           <div>
             <p className="customer-summary-label">Blocked Customers</p>
-            <p className="customer-summary-value">
-              {summary.blockedCustomers}
-            </p>
-            <p className="customer-summary-description">
-              Accounts with restricted access
-            </p>
+            <p className="customer-summary-value">{summary.blockedCustomers}</p>
+            <p className="customer-summary-description">Accounts with restricted access</p>
           </div>
 
           <div className="customer-summary-icon customer-icon-red">
@@ -5706,10 +5665,7 @@ export default function Customers() {
         </article>
       </div>
 
-      <section
-        aria-label="Customer list"
-        className="customer-directory-card"
-      >
+      <section aria-label="Customer list" className="customer-directory-card">
         <div className="customer-directory-header">
           <div className="customer-directory-title-group">
             <div className="customer-directory-icon">
@@ -5717,13 +5673,10 @@ export default function Customers() {
             </div>
 
             <div>
-              <h2 className="customer-directory-title">
-                Customer Directory
-              </h2>
+              <h2 className="customer-directory-title">Customer Directory</h2>
 
               <p className="customer-directory-subtitle">
-                Showing {firstVisibleCustomer}–{lastVisibleCustomer} of{' '}
-                {totalElements} customers
+                Showing {firstVisibleCustomer}–{lastVisibleCustomer} of {totalElements} customers
               </p>
             </div>
           </div>
@@ -5732,10 +5685,7 @@ export default function Customers() {
             <div className="customer-search-wrapper">
               <Search size={17} />
 
-              <label
-                className="sr-only"
-                htmlFor="customer-search"
-              >
+              <label className="sr-only" htmlFor="customer-search">
                 Search customers
               </label>
 
@@ -5766,10 +5716,7 @@ export default function Customers() {
               )}
             </div>
 
-            <label
-              className="sr-only"
-              htmlFor="customer-status"
-            >
+            <label className="sr-only" htmlFor="customer-status">
               Filter by customer status
             </label>
 
@@ -5778,9 +5725,7 @@ export default function Customers() {
               value={statusFilter}
               onChange={(event) => {
                 setPage(0)
-                setStatusFilter(
-                  event.target.value as CustomerStatusFilter,
-                )
+                setStatusFilter(event.target.value as CustomerStatusFilter)
               }}
               className="customer-status-select"
             >
@@ -5796,11 +5741,7 @@ export default function Customers() {
             <CheckCircle2 size={17} />
             <p>{notice}</p>
 
-            <button
-              type="button"
-              onClick={() => setNotice('')}
-              aria-label="Dismiss notification"
-            >
+            <button type="button" onClick={() => setNotice('')} aria-label="Dismiss notification">
               <X size={17} />
             </button>
           </div>
@@ -5811,9 +5752,7 @@ export default function Customers() {
             <thead>
               <tr>
                 <th className="customer-column-customer">Customer</th>
-                <th className="customer-column-contact">
-                  Contact Information
-                </th>
+                <th className="customer-column-contact">Contact Information</th>
                 <th className="customer-column-date">Registered</th>
                 <th className="customer-column-status">Status</th>
                 <th className="customer-column-actions">Actions</th>
@@ -5824,10 +5763,7 @@ export default function Customers() {
               {loading && customers.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="customer-table-message">
-                    <Loader2
-                      size={22}
-                      className="customer-spin"
-                    />
+                    <Loader2 size={22} className="customer-spin" />
                     Loading customers...
                   </td>
                 </tr>
@@ -5857,17 +5793,13 @@ export default function Customers() {
                         <div className="customer-person-info">
                           <button
                             type="button"
-                            onClick={() =>
-                              void handleOpenDetails(customer)
-                            }
+                            onClick={() => void handleOpenDetails(customer)}
                             className="customer-person-name"
                           >
                             {customer.fullName}
                           </button>
 
-                          <span className="customer-person-id">
-                            ID: {customer.id}
-                          </span>
+                          <span className="customer-person-id">ID: {customer.id}</span>
                         </div>
                       </div>
                     </td>
@@ -5875,9 +5807,7 @@ export default function Customers() {
                     <td className="customer-contact-cell">
                       <div className="customer-contact-line">
                         <Mail size={15} />
-                        <span title={customer.email}>
-                          {customer.email || '—'}
-                        </span>
+                        <span title={customer.email}>{customer.email || '—'}</span>
                       </div>
 
                       <div className="customer-contact-line">
@@ -5889,22 +5819,16 @@ export default function Customers() {
                     <td>
                       <div className="customer-date-content">
                         <CalendarDays size={16} />
-                        <span>
-                          {formatDate(customer.registrationDate)}
-                        </span>
+                        <span>{formatDate(customer.registrationDate)}</span>
                       </div>
                     </td>
 
                     <td>
                       <span
-                        className={`customer-status-badge ${
-                          statusClassNames[customer.status]
-                        }`}
+                        className={`customer-status-badge ${statusClassNames[customer.status]}`}
                       >
                         <span className="customer-status-dot" />
-                        {customer.status === 'ACTIVE'
-                          ? 'Active'
-                          : 'Blocked'}
+                        {customer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                       </span>
                     </td>
 
@@ -5912,9 +5836,7 @@ export default function Customers() {
                       <div className="customer-row-actions">
                         <button
                           type="button"
-                          onClick={() =>
-                            void handleOpenDetails(customer)
-                          }
+                          onClick={() => void handleOpenDetails(customer)}
                           className="customer-action-button"
                           aria-label={`View ${customer.fullName}`}
                           title="View customer"
@@ -5924,9 +5846,7 @@ export default function Customers() {
 
                         <button
                           type="button"
-                          onClick={() =>
-                            void toggleCustomerStatus(customer)
-                          }
+                          onClick={() => void toggleCustomerStatus(customer)}
                           className={`customer-action-button ${
                             customer.status === 'ACTIVE'
                               ? 'customer-action-block'
@@ -5938,9 +5858,7 @@ export default function Customers() {
                               : `Unblock ${customer.fullName}`
                           }
                           title={
-                            customer.status === 'ACTIVE'
-                              ? 'Block customer'
-                              : 'Unblock customer'
+                            customer.status === 'ACTIVE' ? 'Block customer' : 'Unblock customer'
                           }
                         >
                           {customer.status === 'ACTIVE' ? (
@@ -5961,16 +5879,13 @@ export default function Customers() {
         {totalPages > 1 && (
           <div className="customer-pagination">
             <p className="customer-pagination-info">
-              Showing {firstVisibleCustomer}–{lastVisibleCustomer} of{' '}
-              {totalElements}
+              Showing {firstVisibleCustomer}–{lastVisibleCustomer} of {totalElements}
             </p>
 
             <div className="customer-pagination-controls">
               <button
                 type="button"
-                onClick={() =>
-                  setPage((current) => Math.max(0, current - 1))
-                }
+                onClick={() => setPage((current) => Math.max(0, current - 1))}
                 disabled={page === 0 || loading}
                 className="customer-pagination-button"
               >
@@ -5984,11 +5899,7 @@ export default function Customers() {
 
               <button
                 type="button"
-                onClick={() =>
-                  setPage((current) =>
-                    Math.min(totalPages - 1, current + 1),
-                  )
-                }
+                onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
                 disabled={page + 1 >= totalPages || loading}
                 className="customer-pagination-button"
               >
@@ -6022,9 +5933,7 @@ export default function Customers() {
                 </div>
 
                 <div>
-                  <h2 id="add-customer-title">
-                    Customer Registration
-                  </h2>
+                  <h2 id="add-customer-title">Customer Registration</h2>
                   <p>Information about adding customer accounts.</p>
                 </div>
               </div>
@@ -6046,19 +5955,18 @@ export default function Customers() {
 
               <p>
                 Customer accounts are registered through the{' '}
-                <strong>DOSTH Customer Mobile Application</strong> using
-                phone number OTP authentication.
+                <strong>DOSTH Customer Mobile Application</strong> using phone number OTP
+                authentication.
               </p>
 
               <p>
-                Direct manual creation from the Admin portal is disabled
-                to protect mobile authentication security and guarantee
-                verified phone numbers.
+                Direct manual creation from the Admin portal is disabled to protect mobile
+                authentication security and guarantee verified phone numbers.
               </p>
 
               <div className="customer-information-note">
-                You can manage registered customers below: view details
-                or change active/blocked account status.
+                You can manage registered customers below: view details or change active/blocked
+                account status.
               </div>
             </div>
 
@@ -6097,9 +6005,7 @@ export default function Customers() {
                 </div>
 
                 <div>
-                  <h2 id="customer-details-title">
-                    Customer Details
-                  </h2>
+                  <h2 id="customer-details-title">Customer Details</h2>
 
                   <p>
                     {detailLoading
@@ -6122,10 +6028,7 @@ export default function Customers() {
             <div className="customer-modal-body">
               {detailLoading && (
                 <div className="customer-detail-loading">
-                  <Loader2
-                    size={16}
-                    className="customer-spin"
-                  />
+                  <Loader2 size={16} className="customer-spin" />
                   Refreshing details...
                 </div>
               )}
@@ -6149,9 +6052,7 @@ export default function Customers() {
 
                   <div>
                     <p>Email Address</p>
-                    <strong>
-                      {selectedCustomer.email || '—'}
-                    </strong>
+                    <strong>{selectedCustomer.email || '—'}</strong>
                   </div>
                 </div>
 
@@ -6162,9 +6063,7 @@ export default function Customers() {
 
                   <div>
                     <p>Phone Number</p>
-                    <strong>
-                      {selectedCustomer.phone || '—'}
-                    </strong>
+                    <strong>{selectedCustomer.phone || '—'}</strong>
                   </div>
                 </div>
 
@@ -6175,11 +6074,7 @@ export default function Customers() {
 
                   <div>
                     <p>Registration Date</p>
-                    <strong>
-                      {formatDateTime(
-                        selectedCustomer.registrationDate,
-                      )}
-                    </strong>
+                    <strong>{formatDateTime(selectedCustomer.registrationDate)}</strong>
                   </div>
                 </div>
 
@@ -6201,9 +6096,7 @@ export default function Customers() {
                       }`}
                     >
                       <span className="customer-status-dot" />
-                      {selectedCustomer.status === 'ACTIVE'
-                        ? 'Active'
-                        : 'Blocked'}
+                      {selectedCustomer.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                     </span>
                   </div>
                 </div>
@@ -6221,9 +6114,7 @@ export default function Customers() {
 
               <button
                 type="button"
-                onClick={() =>
-                  void toggleCustomerStatus(selectedCustomer)
-                }
+                onClick={() => void toggleCustomerStatus(selectedCustomer)}
                 className={`customer-button ${
                   selectedCustomer.status === 'ACTIVE'
                     ? 'customer-button-danger'

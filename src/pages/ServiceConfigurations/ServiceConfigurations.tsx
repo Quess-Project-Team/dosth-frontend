@@ -1781,7 +1781,6 @@
 //   )
 // }
 
-
 // import { useCallback, useEffect, useMemo, useState } from 'react'
 
 // import {
@@ -4212,8 +4211,6 @@
 //   )
 // }
 
-
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
@@ -4262,12 +4259,7 @@ import type {
   TaskOption,
 } from '../../types/serviceConfiguration.types'
 
-const PRICING_MODELS: PricingModel[] = [
-  'HOURLY',
-  'FIXED',
-  'QUANTITY',
-  'PACKAGE',
-]
+const PRICING_MODELS: PricingModel[] = ['HOURLY', 'FIXED', 'QUANTITY', 'PACKAGE']
 
 const FIELD_TYPES: ConfigurationFieldType[] = [
   'TEXT',
@@ -4385,9 +4377,7 @@ function getErrorMessage(error: unknown): string {
     )
   }
 
-  return error instanceof Error
-    ? error.message
-    : 'Something went wrong. Please try again.'
+  return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 
 function getOptionId(item: ApiRecord): string | number | null {
@@ -4402,9 +4392,7 @@ function getOptionName(item: ApiRecord): string {
   return typeof name === 'string' ? name : ''
 }
 
-function normalizeOptions(
-  items: unknown[],
-): Array<{ id: string | number; name: string }> {
+function normalizeOptions(items: unknown[]): Array<{ id: string | number; name: string }> {
   return items
     .filter(isRecord)
     .map((item) => ({
@@ -4417,30 +4405,21 @@ function normalizeOptions(
     )
 }
 
-function getRevision(
-  configuration: ServiceConfiguration | null,
-): number | null {
-  if (
-    configuration?.revision === undefined ||
-    configuration.revision === null
-  ) {
+function getRevision(configuration: ServiceConfiguration | null): number | null {
+  if (configuration?.revision === undefined || configuration.revision === null) {
     return null
   }
 
   const revision = Number(configuration.revision)
 
-  return Number.isInteger(revision) && revision >= 0
-    ? revision
-    : null
+  return Number.isInteger(revision) && revision >= 0 ? revision : null
 }
 
 /**
  * Only use the configuration-level expectedVersion.
  * Do not infer it from revision history.
  */
-function getExpectedVersion(
-  configuration: ServiceConfiguration | null,
-): number | null {
+function getExpectedVersion(configuration: ServiceConfiguration | null): number | null {
   const rawVersion = configuration?.expectedVersion ?? configuration?.version
 
   if (rawVersion === undefined || rawVersion === null) {
@@ -4522,17 +4501,13 @@ function makeEmptyPackage(): ServiceConfigurationPackage {
   }
 }
 
-function getRevisionLabel(
-  revision: ServiceConfigurationRevision,
-): string {
+function getRevisionLabel(revision: ServiceConfigurationRevision): string {
   return revision.revision === undefined || revision.revision === null
     ? 'Revision'
     : `Revision ${revision.revision}`
 }
 
-function normalizeConfigurationList(
-  response: unknown,
-): ConfigurationListItem[] {
+function normalizeConfigurationList(response: unknown): ConfigurationListItem[] {
   return extractArray<unknown>(response)
     .filter(isRecord)
     .map((item) => {
@@ -4548,22 +4523,13 @@ function normalizeConfigurationList(
 
       return {
         categoryId:
-          typeof categoryId === 'string' || typeof categoryId === 'number'
-            ? categoryId
-            : '',
-        taskId:
-          typeof taskId === 'string' || typeof taskId === 'number'
-            ? taskId
-            : '',
-        categoryName:
-          typeof categoryName === 'string' ? categoryName : 'Category',
+          typeof categoryId === 'string' || typeof categoryId === 'number' ? categoryId : '',
+        taskId: typeof taskId === 'string' || typeof taskId === 'number' ? taskId : '',
+        categoryName: typeof categoryName === 'string' ? categoryName : 'Category',
         taskName: typeof taskName === 'string' ? taskName : 'Task',
         pricingModel: String(item.pricingModel ?? item.model ?? '—'),
         state: String(item.state ?? item.status ?? 'UNKNOWN'),
-        revision:
-          Number.isInteger(parsedRevision) && parsedRevision >= 0
-            ? parsedRevision
-            : null,
+        revision: Number.isInteger(parsedRevision) && parsedRevision >= 0 ? parsedRevision : null,
       }
     })
     .filter((item) => item.categoryId !== '' && item.taskId !== '')
@@ -4577,18 +4543,14 @@ function normalizeFields(value: unknown): ConfigurationField[] {
 
     const type = FIELD_TYPES.includes(rawType) ? rawType : 'TEXT'
 
-    const options = Array.isArray(field.options)
-      ? field.options.map(String)
-      : undefined
+    const options = Array.isArray(field.options) ? field.options.map(String) : undefined
 
     return {
       id: String(field.id ?? `field_${index + 1}`),
       label: String(field.label ?? ''),
       type,
       required: Boolean(field.required),
-      ...(type === 'SELECT' || type === 'MULTI_SELECT'
-        ? { options: options ?? [] }
-        : {}),
+      ...(type === 'SELECT' || type === 'MULTI_SELECT' ? { options: options ?? [] } : {}),
     }
   })
 }
@@ -4597,9 +4559,7 @@ export default function ServiceConfigurations() {
   const [categories, setCategories] = useState<CategoryOption[]>([])
   const [tasks, setTasks] = useState<TaskOption[]>([])
 
-  const [configurationList, setConfigurationList] = useState<
-    ConfigurationListItem[]
-  >([])
+  const [configurationList, setConfigurationList] = useState<ConfigurationListItem[]>([])
   const [listSearch, setListSearch] = useState('')
   const [listStateFilter, setListStateFilter] = useState('ALL')
   const [listModelFilter, setListModelFilter] = useState('ALL')
@@ -4607,12 +4567,9 @@ export default function ServiceConfigurations() {
   const [selectedCategoryId, setSelectedCategoryId] = useState('')
   const [selectedTaskId, setSelectedTaskId] = useState('')
 
-  const [configuration, setConfiguration] =
-    useState<ServiceConfiguration | null>(null)
+  const [configuration, setConfiguration] = useState<ServiceConfiguration | null>(null)
 
-  const [revisions, setRevisions] = useState<
-    ServiceConfigurationRevision[]
-  >([])
+  const [revisions, setRevisions] = useState<ServiceConfigurationRevision[]>([])
 
   const [pricingModel, setPricingModel] = useState<PricingModel>('FIXED')
   const [currency, setCurrency] = useState('INR')
@@ -4629,9 +4586,7 @@ export default function ServiceConfigurations() {
   const [quantityJson, setQuantityJson] = useState('{}')
   const [unitPriceMinor, setUnitPriceMinor] = useState('0')
 
-  const [packages, setPackages] = useState<
-    ServiceConfigurationPackage[]
-  >([])
+  const [packages, setPackages] = useState<ServiceConfigurationPackage[]>([])
 
   const [executionDurationHours, setExecutionDurationHours] = useState('')
   const [fields, setFields] = useState<ConfigurationField[]>([])
@@ -4656,10 +4611,7 @@ export default function ServiceConfigurations() {
   const detailRequestId = useRef(0)
 
   const selectedCategory = useMemo(
-    () =>
-      categories.find(
-        (category) => String(category.id) === selectedCategoryId,
-      ),
+    () => categories.find((category) => String(category.id) === selectedCategoryId),
     [categories, selectedCategoryId],
   )
 
@@ -4686,13 +4638,10 @@ export default function ServiceConfigurations() {
         String(item.categoryId).toLowerCase().includes(query) ||
         String(item.taskId).toLowerCase().includes(query)
 
-      const matchesState =
-        listStateFilter === 'ALL' ||
-        item.state.toUpperCase() === listStateFilter
+      const matchesState = listStateFilter === 'ALL' || item.state.toUpperCase() === listStateFilter
 
       const matchesModel =
-        listModelFilter === 'ALL' ||
-        item.pricingModel.toUpperCase() === listModelFilter
+        listModelFilter === 'ALL' || item.pricingModel.toUpperCase() === listModelFilter
 
       return matchesQuery && matchesState && matchesModel
     })
@@ -4710,9 +4659,7 @@ export default function ServiceConfigurations() {
         required: Boolean(field.required),
         ...(field.type === 'SELECT' || field.type === 'MULTI_SELECT'
           ? {
-              options: (field.options ?? [])
-                .map((option) => option.trim())
-                .filter(Boolean),
+              options: (field.options ?? []).map((option) => option.trim()).filter(Boolean),
             }
           : {}),
       })),
@@ -4751,18 +4698,14 @@ export default function ServiceConfigurations() {
         name: item.name.trim(),
         active: Boolean(item.active),
         priceMinor: Number(item.priceMinor),
-        ...(item.description?.trim()
-          ? { description: item.description.trim() }
-          : {}),
+        ...(item.description?.trim() ? { description: item.description.trim() } : {}),
         displayOrder: Number(item.displayOrder ?? index),
         ...(item.estimatedDurationMinutes !== undefined
           ? { estimatedDurationMinutes: Number(item.estimatedDurationMinutes) }
           : {}),
         ...(item.inclusions?.length
           ? {
-              inclusions: item.inclusions
-                .map((value) => value.trim())
-                .filter(Boolean),
+              inclusions: item.inclusions.map((value) => value.trim()).filter(Boolean),
             }
           : {}),
       }))
@@ -4797,15 +4740,13 @@ export default function ServiceConfigurations() {
   ])
 
   const configurationStatus =
-    configuration?.state ||
-    (configuration?.active ? 'ACTIVE' : 'NOT CONFIGURED')
+    configuration?.state || (configuration?.active ? 'ACTIVE' : 'NOT CONFIGURED')
 
   const statusUpper = String(configurationStatus).toUpperCase()
 
   const statusIsActive = statusUpper === 'ACTIVE'
 
-  const statusIsPending =
-    statusUpper.includes('PENDING') || statusUpper.includes('REVIEW')
+  const statusIsPending = statusUpper.includes('PENDING') || statusUpper.includes('REVIEW')
 
   const statusClass = statusIsActive
     ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400'
@@ -4874,18 +4815,13 @@ export default function ServiceConfigurations() {
         setError('')
         setMessage('')
 
-        const result = await fetchServiceConfiguration(
-          categoryId,
-          taskId,
-        )
+        const result = await fetchServiceConfiguration(categoryId, taskId)
 
         if (requestId !== detailRequestId.current) return
 
         const config = result.configuration ?? null
 
-        const revisionList = Array.isArray(result.revisions)
-          ? result.revisions
-          : []
+        const revisionList = Array.isArray(result.revisions) ? result.revisions : []
 
         setConfiguration(config)
         setRevisions(revisionList)
@@ -4895,13 +4831,9 @@ export default function ServiceConfigurations() {
 
         if (!config) return
 
-        const rawModel = String(
-          config.pricingModel ?? 'FIXED',
-        ).toUpperCase() as PricingModel
+        const rawModel = String(config.pricingModel ?? 'FIXED').toUpperCase() as PricingModel
 
-        const model = PRICING_MODELS.includes(rawModel)
-          ? rawModel
-          : 'FIXED'
+        const model = PRICING_MODELS.includes(rawModel) ? rawModel : 'FIXED'
 
         setPricingModel(model)
         setCurrency(config.definition?.currency ?? 'INR')
@@ -4919,19 +4851,11 @@ export default function ServiceConfigurations() {
           })
         }
 
-        setQuantityJson(
-          JSON.stringify(config.definition?.quantity ?? {}, null, 2),
-        )
+        setQuantityJson(JSON.stringify(config.definition?.quantity ?? {}, null, 2))
 
-        setUnitPriceMinor(
-          String(config.definition?.unitPriceMinor ?? 0),
-        )
+        setUnitPriceMinor(String(config.definition?.unitPriceMinor ?? 0))
 
-        setPackages(
-          Array.isArray(config.definition?.packages)
-            ? config.definition.packages
-            : [],
-        )
+        setPackages(Array.isArray(config.definition?.packages) ? config.definition.packages : [])
 
         setExecutionDurationHours(
           config.definition?.executionDurationHours === undefined
@@ -4967,20 +4891,13 @@ export default function ServiceConfigurations() {
       try {
         setLoadingCategories(true)
 
-        const response = await axiosClient.get(
-          ENDPOINTS.categories.list,
-        )
+        const response = await axiosClient.get(ENDPOINTS.categories.list)
 
         if (!active) return
 
-        const responseData =
-          isRecord(response) && 'data' in response
-            ? response.data
-            : response
+        const responseData = isRecord(response) && 'data' in response ? response.data : response
 
-        setCategories(
-          normalizeOptions(extractArray<unknown>(responseData)),
-        )
+        setCategories(normalizeOptions(extractArray<unknown>(responseData)))
       } catch (err) {
         if (active) {
           setError(getErrorMessage(err))
@@ -5028,15 +4945,11 @@ export default function ServiceConfigurations() {
       try {
         setLoadingTasks(true)
 
-        const response = await fetchCategoryTasks(
-          selectedCategoryId,
-        )
+        const response = await fetchCategoryTasks(selectedCategoryId)
 
         if (!active) return
 
-        setTasks(
-          normalizeOptions(extractArray<unknown>(response)),
-        )
+        setTasks(normalizeOptions(extractArray<unknown>(response)))
       } catch (err) {
         if (active) {
           setTasks([])
@@ -5058,30 +4971,16 @@ export default function ServiceConfigurations() {
 
   // Load configuration detail when category/task selection changes.
   useEffect(() => {
-    void loadConfigurationDetail(
-      selectedCategoryId,
-      selectedTaskId,
-    )
+    void loadConfigurationDetail(selectedCategoryId, selectedTaskId)
 
     return () => {
       detailRequestId.current += 1
     }
-  }, [
-    selectedCategoryId,
-    selectedTaskId,
-    loadConfigurationDetail,
-  ])
+  }, [selectedCategoryId, selectedTaskId, loadConfigurationDetail])
 
-  function updateField(
-    index: number,
-    updates: Partial<ConfigurationField>,
-  ) {
+  function updateField(index: number, updates: Partial<ConfigurationField>) {
     setFields((current) =>
-      current.map((field, fieldIndex) =>
-        fieldIndex === index
-          ? { ...field, ...updates }
-          : field,
-      ),
+      current.map((field, fieldIndex) => (fieldIndex === index ? { ...field, ...updates } : field)),
     )
   }
 
@@ -5096,21 +4995,12 @@ export default function ServiceConfigurations() {
   }
 
   function removeField(index: number) {
-    setFields((current) =>
-      current.filter((_, fieldIndex) => fieldIndex !== index),
-    )
+    setFields((current) => current.filter((_, fieldIndex) => fieldIndex !== index))
   }
 
-  function updatePackage(
-    index: number,
-    updates: Partial<ServiceConfigurationPackage>,
-  ) {
+  function updatePackage(index: number, updates: Partial<ServiceConfigurationPackage>) {
     setPackages((current) =>
-      current.map((item, itemIndex) =>
-        itemIndex === index
-          ? { ...item, ...updates }
-          : item,
-      ),
+      current.map((item, itemIndex) => (itemIndex === index ? { ...item, ...updates } : item)),
     )
   }
 
@@ -5143,25 +5033,16 @@ export default function ServiceConfigurations() {
         return false
       }
 
-      if (
-        field.type === 'SELECT' ||
-        field.type === 'MULTI_SELECT'
-      ) {
-        const options = (field.options ?? [])
-          .map((option) => option.trim())
-          .filter(Boolean)
+      if (field.type === 'SELECT' || field.type === 'MULTI_SELECT') {
+        const options = (field.options ?? []).map((option) => option.trim()).filter(Boolean)
 
         if (options.length === 0) {
-          setError(
-            `Please add at least one option for ${fieldLabel}.`,
-          )
+          setError(`Please add at least one option for ${fieldLabel}.`)
           return false
         }
 
         if (new Set(options).size !== options.length) {
-          setError(
-            `Duplicate options are not allowed for ${fieldLabel}.`,
-          )
+          setError(`Duplicate options are not allowed for ${fieldLabel}.`)
           return false
         }
       }
@@ -5177,9 +5058,7 @@ export default function ServiceConfigurations() {
     }
 
     if (!/^[A-Z]{3}$/.test(currency.trim().toUpperCase())) {
-      setError(
-        'Currency must be a valid 3-letter code, such as INR.',
-      )
+      setError('Currency must be a valid 3-letter code, such as INR.')
       return null
     }
 
@@ -5191,12 +5070,9 @@ export default function ServiceConfigurations() {
     if (
       effectiveFrom &&
       effectiveUntil &&
-      new Date(effectiveFrom).getTime() >=
-        new Date(effectiveUntil).getTime()
+      new Date(effectiveFrom).getTime() >= new Date(effectiveUntil).getTime()
     ) {
-      setError(
-        'Effective Until must be later than Effective From.',
-      )
+      setError('Effective Until must be later than Effective From.')
       return null
     }
 
@@ -5221,48 +5097,31 @@ export default function ServiceConfigurations() {
         type: field.type,
         required: Boolean(field.required),
 
-        ...(field.type === 'SELECT' ||
-        field.type === 'MULTI_SELECT'
+        ...(field.type === 'SELECT' || field.type === 'MULTI_SELECT'
           ? {
-              options: (field.options ?? [])
-                .map((option) => option.trim())
-                .filter(Boolean),
+              options: (field.options ?? []).map((option) => option.trim()).filter(Boolean),
             }
           : {}),
       })),
     }
 
-    const optionalExecutionDuration = Number(
-      executionDurationHours,
-    )
+    const optionalExecutionDuration = Number(executionDurationHours)
 
     if (
       executionDurationHours.trim() &&
-      (!Number.isFinite(optionalExecutionDuration) ||
-        optionalExecutionDuration <= 0)
+      (!Number.isFinite(optionalExecutionDuration) || optionalExecutionDuration <= 0)
     ) {
-      setError(
-        'Execution duration must be greater than zero.',
-      )
+      setError('Execution duration must be greater than zero.')
       return null
     }
 
-    if (
-      executionDurationHours.trim() &&
-      pricingModel !== 'HOURLY'
-    ) {
-      definition.executionDurationHours =
-        optionalExecutionDuration
+    if (executionDurationHours.trim() && pricingModel !== 'HOURLY') {
+      definition.executionDurationHours = optionalExecutionDuration
     }
 
     // HOURLY pricing.
     if (pricingModel === 'HOURLY') {
-      const values = [
-        duration.minimum,
-        duration.maximum,
-        duration.step,
-        duration.defaultValue,
-      ]
+      const values = [duration.minimum, duration.maximum, duration.step, duration.defaultValue]
 
       if (
         values.some((value) => !Number.isFinite(value)) ||
@@ -5273,23 +5132,14 @@ export default function ServiceConfigurations() {
         duration.defaultValue > duration.maximum ||
         !duration.unitLabel.trim()
       ) {
-        setError(
-          'Please enter valid hourly duration settings.',
-        )
+        setError('Please enter valid hourly duration settings.')
         return null
       }
 
-      const stepCount =
-        (duration.defaultValue - duration.minimum) /
-        duration.step
+      const stepCount = (duration.defaultValue - duration.minimum) / duration.step
 
-      if (
-        Math.abs(stepCount - Math.round(stepCount)) >
-        0.000001
-      ) {
-        setError(
-          'Default duration must align with the configured duration step.',
-        )
+      if (Math.abs(stepCount - Math.round(stepCount)) > 0.000001) {
+        setError('Default duration must align with the configured duration step.')
         return null
       }
 
@@ -5307,9 +5157,7 @@ export default function ServiceConfigurations() {
       const price = Number(priceMinor)
 
       if (!Number.isSafeInteger(price) || price < 0) {
-        setError(
-          'Enter a valid fixed price in minor currency units.',
-        )
+        setError('Enter a valid fixed price in minor currency units.')
         return null
       }
 
@@ -5320,13 +5168,8 @@ export default function ServiceConfigurations() {
     if (pricingModel === 'QUANTITY') {
       const unitPrice = Number(unitPriceMinor)
 
-      if (
-        !Number.isSafeInteger(unitPrice) ||
-        unitPrice < 0
-      ) {
-        setError(
-          'Enter a valid unit price in minor currency units.',
-        )
+      if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) {
+        setError('Enter a valid unit price in minor currency units.')
         return null
       }
 
@@ -5340,9 +5183,7 @@ export default function ServiceConfigurations() {
       }
 
       if (!isRecord(quantityDefinition)) {
-        setError(
-          'Quantity definition must be a JSON object.',
-        )
+        setError('Quantity definition must be a JSON object.')
         return null
       }
 
@@ -5366,9 +5207,7 @@ export default function ServiceConfigurations() {
         const displayOrder = Number(item.displayOrder ?? 0)
 
         if (!id || !name) {
-          setError(
-            'Every package must have an ID and a name.',
-          )
+          setError('Every package must have an ID and a name.')
           return null
         }
 
@@ -5379,38 +5218,22 @@ export default function ServiceConfigurations() {
 
         packageIds.add(id)
 
-        if (
-          !Number.isSafeInteger(packagePrice) ||
-          packagePrice < 0
-        ) {
-          setError(
-            `Enter a valid price for package "${name}".`,
-          )
+        if (!Number.isSafeInteger(packagePrice) || packagePrice < 0) {
+          setError(`Enter a valid price for package "${name}".`)
           return null
         }
 
-        if (
-          !Number.isInteger(displayOrder) ||
-          displayOrder < 0
-        ) {
-          setError(
-            `Enter a valid display order for package "${name}".`,
-          )
+        if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+          setError(`Enter a valid display order for package "${name}".`)
           return null
         }
 
         if (
           item.estimatedDurationMinutes !== undefined &&
-          (
-            !Number.isInteger(
-              Number(item.estimatedDurationMinutes),
-            ) ||
-            Number(item.estimatedDurationMinutes) <= 0
-          )
+          (!Number.isInteger(Number(item.estimatedDurationMinutes)) ||
+            Number(item.estimatedDurationMinutes) <= 0)
         ) {
-          setError(
-            `Enter a valid estimated duration for package "${name}".`,
-          )
+          setError(`Enter a valid estimated duration for package "${name}".`)
           return null
         }
       }
@@ -5421,25 +5244,19 @@ export default function ServiceConfigurations() {
         active: Boolean(item.active),
         priceMinor: Number(item.priceMinor),
 
-        ...(item.description?.trim()
-          ? { description: item.description.trim() }
-          : {}),
+        ...(item.description?.trim() ? { description: item.description.trim() } : {}),
 
         displayOrder: Number(item.displayOrder ?? index),
 
         ...(item.estimatedDurationMinutes !== undefined
           ? {
-              estimatedDurationMinutes: Number(
-                item.estimatedDurationMinutes,
-              ),
+              estimatedDurationMinutes: Number(item.estimatedDurationMinutes),
             }
           : {}),
 
         ...(item.inclusions?.length
           ? {
-              inclusions: item.inclusions
-                .map((value) => value.trim())
-                .filter(Boolean),
+              inclusions: item.inclusions.map((value) => value.trim()).filter(Boolean),
             }
           : {}),
       }))
@@ -5451,23 +5268,16 @@ export default function ServiceConfigurations() {
       supportsInstant,
       supportsScheduled,
 
-      ...(effectiveFrom
-        ? { effectiveFrom: toIsoDate(effectiveFrom) }
-        : {}),
+      ...(effectiveFrom ? { effectiveFrom: toIsoDate(effectiveFrom) } : {}),
 
-      ...(effectiveUntil
-        ? { effectiveUntil: toIsoDate(effectiveUntil) }
-        : {}),
+      ...(effectiveUntil ? { effectiveUntil: toIsoDate(effectiveUntil) } : {}),
 
       ...(expectedVersion !== null ? { expectedVersion } : {}),
     }
   }
 
   async function reloadCurrentConfiguration() {
-    await loadConfigurationDetail(
-      selectedCategoryId,
-      selectedTaskId,
-    )
+    await loadConfigurationDetail(selectedCategoryId, selectedTaskId)
 
     await refreshConfigurationList()
   }
@@ -5490,11 +5300,7 @@ export default function ServiceConfigurations() {
               draftRevision,
               payload,
             )
-          : await createServiceConfigurationDraft(
-              selectedCategoryId,
-              selectedTaskId,
-              payload,
-            )
+          : await createServiceConfigurationDraft(selectedCategoryId, selectedTaskId, payload)
 
       if (result) {
         setConfiguration(result)
@@ -5508,9 +5314,7 @@ export default function ServiceConfigurations() {
 
       await reloadCurrentConfiguration()
 
-      setMessage(
-        'Service configuration draft saved successfully.',
-      )
+      setMessage('Service configuration draft saved successfully.')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -5531,11 +5335,7 @@ export default function ServiceConfigurations() {
       return
     }
 
-    if (
-      !window.confirm(
-        `Are you sure you want to publish revision ${publishRevision}?`,
-      )
-    ) {
+    if (!window.confirm(`Are you sure you want to publish revision ${publishRevision}?`)) {
       return
     }
 
@@ -5544,18 +5344,13 @@ export default function ServiceConfigurations() {
       setError('')
       setMessage('')
 
-      await publishServiceConfiguration(
-        selectedCategoryId,
-        selectedTaskId,
-        publishRevision,
-        { expectedVersion },
-      )
+      await publishServiceConfiguration(selectedCategoryId, selectedTaskId, publishRevision, {
+        expectedVersion,
+      })
 
       await reloadCurrentConfiguration()
 
-      setMessage(
-        'Publish request submitted successfully. Activation may require approval.',
-      )
+      setMessage('Publish request submitted successfully. Activation may require approval.')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -5565,9 +5360,7 @@ export default function ServiceConfigurations() {
 
   async function handleDeactivate() {
     if (!configuration) {
-      setError(
-        'There is no configuration to deactivate.',
-      )
+      setError('There is no configuration to deactivate.')
       return
     }
 
@@ -5578,11 +5371,7 @@ export default function ServiceConfigurations() {
       return
     }
 
-    if (
-      !window.confirm(
-        'Are you sure you want to deactivate this service configuration?',
-      )
-    ) {
+    if (!window.confirm('Are you sure you want to deactivate this service configuration?')) {
       return
     }
 
@@ -5591,17 +5380,11 @@ export default function ServiceConfigurations() {
       setError('')
       setMessage('')
 
-      await deactivateServiceConfiguration(
-        selectedCategoryId,
-        selectedTaskId,
-        { expectedVersion },
-      )
+      await deactivateServiceConfiguration(selectedCategoryId, selectedTaskId, { expectedVersion })
 
       await reloadCurrentConfiguration()
 
-      setMessage(
-        'Service configuration deactivated successfully.',
-      )
+      setMessage('Service configuration deactivated successfully.')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -5614,9 +5397,7 @@ export default function ServiceConfigurations() {
     setSelectedTaskId('')
   }
 
-  function handleListItemSelect(
-    item: ConfigurationListItem,
-  ) {
+  function handleListItemSelect(item: ConfigurationListItem) {
     setSelectedCategoryId(String(item.categoryId))
     setSelectedTaskId(String(item.taskId))
   }
@@ -5705,11 +5486,7 @@ export default function ServiceConfigurations() {
             disabled={loadingList}
             className={secondaryButtonClass}
           >
-            {loadingList ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Layers3 size={16} />
-            )}
+            {loadingList ? <Loader2 size={16} className="animate-spin" /> : <Layers3 size={16} />}
             Refresh List
           </button>
         </div>
@@ -5721,7 +5498,8 @@ export default function ServiceConfigurations() {
           </div>
         ) : configurationList.length === 0 ? (
           <p className="rounded-xl border border-dashed border-[#DCE4F0] bg-[#F8FAFE] px-4 py-5 text-sm text-[#718097] dark:border-[#46556C] dark:bg-[#18243A] dark:text-[#AAB8CC]">
-            No existing configurations were returned. You can select a category and task below to create a draft.
+            No existing configurations were returned. You can select a category and task below to
+            create a draft.
           </p>
         ) : (
           <div className="space-y-4">
@@ -5865,23 +5643,16 @@ export default function ServiceConfigurations() {
               <select
                 id="category"
                 value={selectedCategoryId}
-                onChange={(event) =>
-                  handleCategoryChange(event.target.value)
-                }
+                onChange={(event) => handleCategoryChange(event.target.value)}
                 disabled={loadingCategories}
                 className={`${inputClass} pr-11`}
               >
                 <option value="">
-                  {loadingCategories
-                    ? 'Loading categories...'
-                    : 'Select category'}
+                  {loadingCategories ? 'Loading categories...' : 'Select category'}
                 </option>
 
                 {categories.map((category) => (
-                  <option
-                    key={category.id}
-                    value={String(category.id)}
-                  >
+                  <option key={category.id} value={String(category.id)}>
                     {category.name}
                   </option>
                 ))}
@@ -5906,23 +5677,14 @@ export default function ServiceConfigurations() {
               <select
                 id="task"
                 value={selectedTaskId}
-                onChange={(event) =>
-                  setSelectedTaskId(event.target.value)
-                }
+                onChange={(event) => setSelectedTaskId(event.target.value)}
                 disabled={!selectedCategoryId || loadingTasks}
                 className={`${inputClass} pr-11`}
               >
-                <option value="">
-                  {loadingTasks
-                    ? 'Loading tasks...'
-                    : 'Select task'}
-                </option>
+                <option value="">{loadingTasks ? 'Loading tasks...' : 'Select task'}</option>
 
                 {tasks.map((task) => (
-                  <option
-                    key={task.id}
-                    value={String(task.id)}
-                  >
+                  <option key={task.id} value={String(task.id)}>
                     {task.name}
                   </option>
                 ))}
@@ -5975,9 +5737,7 @@ export default function ServiceConfigurations() {
                 {selectedTask?.name}
               </span>
 
-              <span
-                className={`rounded-lg border px-3 py-2 text-xs font-semibold ${statusClass}`}
-              >
+              <span className={`rounded-lg border px-3 py-2 text-xs font-semibold ${statusClass}`}>
                 {configurationStatus}
               </span>
             </div>
@@ -6013,9 +5773,7 @@ export default function ServiceConfigurations() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-[#17243D] dark:text-white">
-                      Pricing Details
-                    </h3>
+                    <h3 className="font-bold text-[#17243D] dark:text-white">Pricing Details</h3>
 
                     <p className="text-xs text-[#8190A6] dark:text-[#AAB8CC]">
                       Select the pricing model and configure its required values.
@@ -6033,11 +5791,7 @@ export default function ServiceConfigurations() {
                       <select
                         id="pricingModel"
                         value={pricingModel}
-                        onChange={(event) =>
-                          setPricingModel(
-                            event.target.value as PricingModel,
-                          )
-                        }
+                        onChange={(event) => setPricingModel(event.target.value as PricingModel)}
                         className={`${inputClass} pr-10`}
                       >
                         {PRICING_MODELS.map((model) => (
@@ -6066,9 +5820,7 @@ export default function ServiceConfigurations() {
                       id="currency"
                       type="text"
                       value={currency}
-                      onChange={(event) =>
-                        setCurrency(event.target.value.toUpperCase())
-                      }
+                      onChange={(event) => setCurrency(event.target.value.toUpperCase())}
                       maxLength={3}
                       placeholder="INR"
                       className={inputClass}
@@ -6087,9 +5839,7 @@ export default function ServiceConfigurations() {
                         min="0"
                         step="1"
                         value={priceMinor}
-                        onChange={(event) =>
-                          setPriceMinor(event.target.value)
-                        }
+                        onChange={(event) => setPriceMinor(event.target.value)}
                         className={inputClass}
                       />
 
@@ -6112,9 +5862,7 @@ export default function ServiceConfigurations() {
                       }}
                     />
 
-                    <h3 className="font-bold text-[#263653] dark:text-white">
-                      Hourly Duration
-                    </h3>
+                    <h3 className="font-bold text-[#263653] dark:text-white">Hourly Duration</h3>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -6127,9 +5875,7 @@ export default function ServiceConfigurations() {
                       ] as const
                     ).map(([key, label]) => (
                       <div key={key}>
-                        <label className={labelClass}>
-                          {label}
-                        </label>
+                        <label className={labelClass}>{label}</label>
 
                         <input
                           type="number"
@@ -6148,9 +5894,7 @@ export default function ServiceConfigurations() {
                     ))}
 
                     <div>
-                      <label className={labelClass}>
-                        Unit Label
-                      </label>
+                      <label className={labelClass}>Unit Label</label>
 
                       <input
                         type="text"
@@ -6168,7 +5912,8 @@ export default function ServiceConfigurations() {
                   </div>
 
                   <p className="mt-3 text-xs text-[#718097] dark:text-[#B5C1D3]">
-                    The default value must fall between minimum and maximum and align with the configured step.
+                    The default value must fall between minimum and maximum and align with the
+                    configured step.
                   </p>
                 </div>
               )}
@@ -6184,17 +5929,12 @@ export default function ServiceConfigurations() {
                       }}
                     />
 
-                    <h3 className="font-bold text-[#263653] dark:text-white">
-                      Quantity Pricing
-                    </h3>
+                    <h3 className="font-bold text-[#263653] dark:text-white">Quantity Pricing</h3>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                      <label
-                        htmlFor="unitPriceMinor"
-                        className={labelClass}
-                      >
+                      <label htmlFor="unitPriceMinor" className={labelClass}>
                         Unit Price (Minor Units)
                       </label>
 
@@ -6204,19 +5944,14 @@ export default function ServiceConfigurations() {
                         min="0"
                         step="1"
                         value={unitPriceMinor}
-                        onChange={(event) =>
-                          setUnitPriceMinor(event.target.value)
-                        }
+                        onChange={(event) => setUnitPriceMinor(event.target.value)}
                         className={inputClass}
                       />
                     </div>
                   </div>
 
                   <div className="mt-4">
-                    <label
-                      htmlFor="quantityJson"
-                      className={labelClass}
-                    >
+                    <label htmlFor="quantityJson" className={labelClass}>
                       Quantity Definition (JSON)
                     </label>
 
@@ -6224,15 +5959,14 @@ export default function ServiceConfigurations() {
                       id="quantityJson"
                       rows={6}
                       value={quantityJson}
-                      onChange={(event) =>
-                        setQuantityJson(event.target.value)
-                      }
+                      onChange={(event) => setQuantityJson(event.target.value)}
                       spellCheck={false}
                       className="w-full rounded-xl border border-[#DCE4F0] bg-white px-4 py-3 font-mono text-sm leading-6 text-[#24334B] outline-none focus:border-[var(--primary-color)] dark:border-[#37445B] dark:bg-[#18243A] dark:text-[#DCE6F4]"
                     />
 
                     <p className="mt-2 text-xs text-[#718097] dark:text-[#B5C1D3]">
-                      Enter the quantity object using the exact property structure supported by the backend.
+                      Enter the quantity object using the exact property structure supported by the
+                      backend.
                     </p>
                   </div>
                 </div>
@@ -6250,19 +5984,12 @@ export default function ServiceConfigurations() {
                         }}
                       />
 
-                      <h3 className="font-bold text-[#263653] dark:text-white">
-                        Packages
-                      </h3>
+                      <h3 className="font-bold text-[#263653] dark:text-white">Packages</h3>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setPackages((current) => [
-                          ...current,
-                          makeEmptyPackage(),
-                        ])
-                      }
+                      onClick={() => setPackages((current) => [...current, makeEmptyPackage()])}
                       className={secondaryButtonClass}
                     >
                       <Plus size={16} />
@@ -6291,10 +6018,7 @@ export default function ServiceConfigurations() {
                             type="button"
                             onClick={() =>
                               setPackages((current) =>
-                                current.filter(
-                                  (_, itemIndex) =>
-                                    itemIndex !== index,
-                                ),
+                                current.filter((_, itemIndex) => itemIndex !== index),
                               )
                             }
                             className="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-500/10"
@@ -6306,9 +6030,7 @@ export default function ServiceConfigurations() {
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                           <div>
-                            <label className={labelClass}>
-                              Package ID
-                            </label>
+                            <label className={labelClass}>Package ID</label>
 
                             <input
                               value={item.id}
@@ -6322,9 +6044,7 @@ export default function ServiceConfigurations() {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              Package Name
-                            </label>
+                            <label className={labelClass}>Package Name</label>
 
                             <input
                               value={item.name}
@@ -6338,9 +6058,7 @@ export default function ServiceConfigurations() {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              Price (Minor Units)
-                            </label>
+                            <label className={labelClass}>Price (Minor Units)</label>
 
                             <input
                               type="number"
@@ -6349,9 +6067,7 @@ export default function ServiceConfigurations() {
                               value={item.priceMinor}
                               onChange={(event) =>
                                 updatePackage(index, {
-                                  priceMinor: Number(
-                                    event.target.value,
-                                  ),
+                                  priceMinor: Number(event.target.value),
                                 })
                               }
                               className={inputClass}
@@ -6359,9 +6075,7 @@ export default function ServiceConfigurations() {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              Display Order
-                            </label>
+                            <label className={labelClass}>Display Order</label>
 
                             <input
                               type="number"
@@ -6369,9 +6083,7 @@ export default function ServiceConfigurations() {
                               value={item.displayOrder ?? index}
                               onChange={(event) =>
                                 updatePackage(index, {
-                                  displayOrder: Number(
-                                    event.target.value,
-                                  ),
+                                  displayOrder: Number(event.target.value),
                                 })
                               }
                               className={inputClass}
@@ -6379,16 +6091,12 @@ export default function ServiceConfigurations() {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              Estimated Duration (Minutes)
-                            </label>
+                            <label className={labelClass}>Estimated Duration (Minutes)</label>
 
                             <input
                               type="number"
                               min="1"
-                              value={
-                                item.estimatedDurationMinutes ?? ''
-                              }
+                              value={item.estimatedDurationMinutes ?? ''}
                               onChange={(event) =>
                                 updatePackage(index, {
                                   estimatedDurationMinutes:
@@ -6419,9 +6127,7 @@ export default function ServiceConfigurations() {
                         </div>
 
                         <div className="mt-4">
-                          <label className={labelClass}>
-                            Description
-                          </label>
+                          <label className={labelClass}>Description</label>
 
                           <textarea
                             rows={2}
@@ -6436,9 +6142,7 @@ export default function ServiceConfigurations() {
                         </div>
 
                         <div className="mt-4">
-                          <label className={labelClass}>
-                            Inclusions (one per line)
-                          </label>
+                          <label className={labelClass}>Inclusions (one per line)</label>
 
                           <textarea
                             rows={3}
@@ -6460,10 +6164,7 @@ export default function ServiceConfigurations() {
               {/* Optional execution duration */}
               {pricingModel !== 'HOURLY' && (
                 <div>
-                  <label
-                    htmlFor="executionDurationHours"
-                    className={labelClass}
-                  >
+                  <label htmlFor="executionDurationHours" className={labelClass}>
                     Execution Duration (Hours) - Optional
                   </label>
 
@@ -6473,9 +6174,7 @@ export default function ServiceConfigurations() {
                     min="0.01"
                     step="0.01"
                     value={executionDurationHours}
-                    onChange={(event) =>
-                      setExecutionDurationHours(event.target.value)
-                    }
+                    onChange={(event) => setExecutionDurationHours(event.target.value)}
                     placeholder="Enter execution duration"
                     className={`${inputClass} max-w-md`}
                   />
@@ -6502,9 +6201,7 @@ export default function ServiceConfigurations() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-[#17243D] dark:text-white">
-                      Booking Modes
-                    </h3>
+                    <h3 className="font-bold text-[#17243D] dark:text-white">Booking Modes</h3>
 
                     <p className="text-xs text-[#8190A6] dark:text-[#AAB8CC]">
                       Select the booking options available for this task.
@@ -6523,9 +6220,7 @@ export default function ServiceConfigurations() {
                     <input
                       type="checkbox"
                       checked={supportsInstant}
-                      onChange={(event) =>
-                        setSupportsInstant(event.target.checked)
-                      }
+                      onChange={(event) => setSupportsInstant(event.target.checked)}
                       className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--primary-color)]"
                     />
 
@@ -6559,9 +6254,7 @@ export default function ServiceConfigurations() {
                     <input
                       type="checkbox"
                       checked={supportsScheduled}
-                      onChange={(event) =>
-                        setSupportsScheduled(event.target.checked)
-                      }
+                      onChange={(event) => setSupportsScheduled(event.target.checked)}
                       className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--primary-color)]"
                     />
 
@@ -6603,9 +6296,7 @@ export default function ServiceConfigurations() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-[#17243D] dark:text-white">
-                      Effective Period
-                    </h3>
+                    <h3 className="font-bold text-[#17243D] dark:text-white">Effective Period</h3>
 
                     <p className="text-xs text-[#8190A6] dark:text-[#AAB8CC]">
                       Optional start and end dates for this configuration.
@@ -6615,10 +6306,7 @@ export default function ServiceConfigurations() {
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="effectiveFrom"
-                      className={labelClass}
-                    >
+                    <label htmlFor="effectiveFrom" className={labelClass}>
                       Effective From
                     </label>
 
@@ -6626,18 +6314,13 @@ export default function ServiceConfigurations() {
                       id="effectiveFrom"
                       type="datetime-local"
                       value={effectiveFrom}
-                      onChange={(event) =>
-                        setEffectiveFrom(event.target.value)
-                      }
+                      onChange={(event) => setEffectiveFrom(event.target.value)}
                       className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="effectiveUntil"
-                      className={labelClass}
-                    >
+                    <label htmlFor="effectiveUntil" className={labelClass}>
                       Effective Until
                     </label>
 
@@ -6645,9 +6328,7 @@ export default function ServiceConfigurations() {
                       id="effectiveUntil"
                       type="datetime-local"
                       value={effectiveUntil}
-                      onChange={(event) =>
-                        setEffectiveUntil(event.target.value)
-                      }
+                      onChange={(event) => setEffectiveUntil(event.target.value)}
                       min={effectiveFrom || undefined}
                       className={inputClass}
                     />
@@ -6695,7 +6376,8 @@ export default function ServiceConfigurations() {
 
                 {fields.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[#DCE4F0] bg-[#F8FAFE] p-5 text-sm text-[#718097] dark:border-[#46556C] dark:bg-[#18243A] dark:text-[#AAB8CC]">
-                    No custom fields added. Add a field if customers need to provide task-specific information.
+                    No custom fields added. Add a field if customers need to provide task-specific
+                    information.
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -6721,9 +6403,7 @@ export default function ServiceConfigurations() {
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                           <div>
-                            <label className={labelClass}>
-                              Field ID
-                            </label>
+                            <label className={labelClass}>Field ID</label>
 
                             <input
                               value={field.id}
@@ -6737,9 +6417,7 @@ export default function ServiceConfigurations() {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              Field Label
-                            </label>
+                            <label className={labelClass}>Field Label</label>
 
                             <input
                               value={field.label}
@@ -6753,23 +6431,19 @@ export default function ServiceConfigurations() {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              Field Type
-                            </label>
+                            <label className={labelClass}>Field Type</label>
 
                             <select
                               value={field.type}
                               onChange={(event) => {
-                                const nextType =
-                                  event.target.value as ConfigurationFieldType
+                                const nextType = event.target.value as ConfigurationFieldType
 
                                 updateField(index, {
                                   type: nextType,
 
                                   options:
-                                    nextType === 'SELECT' ||
-                                    nextType === 'MULTI_SELECT'
-                                      ? field.options ?? []
+                                    nextType === 'SELECT' || nextType === 'MULTI_SELECT'
+                                      ? (field.options ?? [])
                                       : undefined,
                                 })
                               }}
@@ -6784,12 +6458,9 @@ export default function ServiceConfigurations() {
                           </div>
                         </div>
 
-                        {(field.type === 'SELECT' ||
-                          field.type === 'MULTI_SELECT') && (
+                        {(field.type === 'SELECT' || field.type === 'MULTI_SELECT') && (
                           <div className="mt-4">
-                            <label className={labelClass}>
-                              Options (one per line)
-                            </label>
+                            <label className={labelClass}>Options (one per line)</label>
 
                             <textarea
                               rows={3}
@@ -6815,7 +6486,6 @@ export default function ServiceConfigurations() {
                             }
                             className="h-4 w-4 accent-[var(--primary-color)]"
                           />
-
                           Required field
                         </label>
                       </div>
@@ -6833,7 +6503,8 @@ export default function ServiceConfigurations() {
                   />
 
                   <p>
-                    Field IDs must be unique. Labels are required. SELECT and MULTI_SELECT fields need at least one option.
+                    Field IDs must be unique. Labels are required. SELECT and MULTI_SELECT fields
+                    need at least one option.
                   </p>
                 </div>
               </div>
@@ -6860,17 +6531,21 @@ export default function ServiceConfigurations() {
                       <strong className="text-[#263653] dark:text-white">
                         {expectedVersion ?? 'Not supplied'}
                       </strong>
-                      . This value is read from the configuration returned by the backend and sent automatically when saving, publishing, or deactivating. It cannot be edited manually.
+                      . This value is read from the configuration returned by the backend and sent
+                      automatically when saving, publishing, or deactivating. It cannot be edited
+                      manually.
                     </p>
 
                     {configuration !== null && expectedVersion === null && (
                       <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                        A server version is required before updating, publishing, or deactivating this existing configuration.
+                        A server version is required before updating, publishing, or deactivating
+                        this existing configuration.
                       </p>
                     )}
                     {configuration === null && (
                       <p className="mt-2 text-xs font-medium text-[#718097] dark:text-[#B0BDD0]">
-                        No existing configuration found yet. Creating the first draft will omit expectedVersion until the server assigns one.
+                        No existing configuration found yet. Creating the first draft will omit
+                        expectedVersion until the server assigns one.
                       </p>
                     )}
                   </div>
@@ -6900,11 +6575,7 @@ export default function ServiceConfigurations() {
                     backgroundColor: 'var(--primary-color)',
                   }}
                 >
-                  {saving ? (
-                    <Loader2 size={17} className="animate-spin" />
-                  ) : (
-                    <Save size={17} />
-                  )}
+                  {saving ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
 
                   {saving
                     ? 'Processing...'
@@ -6916,11 +6587,7 @@ export default function ServiceConfigurations() {
                 <button
                   type="button"
                   onClick={() => void handlePublish()}
-                  disabled={
-                    saving ||
-                    loadingConfiguration ||
-                    publishRevision === null
-                  }
+                  disabled={saving || loadingConfiguration || publishRevision === null}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
                     borderColor: 'var(--primary-color)',
@@ -6935,11 +6602,7 @@ export default function ServiceConfigurations() {
                 <button
                   type="button"
                   onClick={() => void handleDeactivate()}
-                  disabled={
-                    saving ||
-                    loadingConfiguration ||
-                    !configuration
-                  }
+                  disabled={saving || loadingConfiguration || !configuration}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-600 transition-all hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
                 >
                   <Power size={17} />
@@ -6961,9 +6624,7 @@ export default function ServiceConfigurations() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-[#17243D] dark:text-white">
-                      Revision History
-                    </h3>
+                    <h3 className="font-bold text-[#17243D] dark:text-white">Revision History</h3>
 
                     <p className="text-xs text-[#8190A6] dark:text-[#AAB8CC]">
                       Revisions returned by the configuration detail endpoint.
@@ -6980,21 +6641,13 @@ export default function ServiceConfigurations() {
                     <table className="w-full min-w-[500px] text-left text-sm">
                       <thead className="bg-[#F5F8FD] text-xs uppercase tracking-wide text-[#718097] dark:bg-[#26364E] dark:text-[#B5C1D3]">
                         <tr>
-                          <th className="px-4 py-3 font-semibold">
-                            Revision
-                          </th>
+                          <th className="px-4 py-3 font-semibold">Revision</th>
 
-                          <th className="px-4 py-3 font-semibold">
-                            Status
-                          </th>
+                          <th className="px-4 py-3 font-semibold">Status</th>
 
-                          <th className="px-4 py-3 font-semibold">
-                            Created
-                          </th>
+                          <th className="px-4 py-3 font-semibold">Created</th>
 
-                          <th className="px-4 py-3 font-semibold">
-                            Published
-                          </th>
+                          <th className="px-4 py-3 font-semibold">Published</th>
                         </tr>
                       </thead>
 
@@ -7013,19 +6666,11 @@ export default function ServiceConfigurations() {
                             </td>
 
                             <td className="px-4 py-3 text-[#52627B] dark:text-[#C4D0DF]">
-                              {item.createdAt
-                                ? new Date(
-                                    item.createdAt,
-                                  ).toLocaleString()
-                                : '—'}
+                              {item.createdAt ? new Date(item.createdAt).toLocaleString() : '—'}
                             </td>
 
                             <td className="px-4 py-3 text-[#52627B] dark:text-[#C4D0DF]">
-                              {item.publishedAt
-                                ? new Date(
-                                    item.publishedAt,
-                                  ).toLocaleString()
-                                : '—'}
+                              {item.publishedAt ? new Date(item.publishedAt).toLocaleString() : '—'}
                             </td>
                           </tr>
                         ))}
@@ -7059,7 +6704,8 @@ export default function ServiceConfigurations() {
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-[#718097] dark:text-[#B0BDD0]">
-                    Publishing a revision does not automatically activate the configuration. Backend approval policies must still be satisfied.
+                    Publishing a revision does not automatically activate the configuration. Backend
+                    approval policies must still be satisfied.
                   </p>
                 </div>
               </div>
@@ -7082,12 +6728,11 @@ export default function ServiceConfigurations() {
             <Settings2 size={30} />
           </div>
 
-          <h3 className="text-lg font-bold text-[#17243D] dark:text-white">
-            Select a Category
-          </h3>
+          <h3 className="text-lg font-bold text-[#17243D] dark:text-white">Select a Category</h3>
 
           <p className="mt-2 max-w-md text-sm leading-6 text-[#718097] dark:text-[#AAB8CC]">
-            Choose a category and task above to view and manage its service configuration, pricing details, and booking options.
+            Choose a category and task above to view and manage its service configuration, pricing
+            details, and booking options.
           </p>
         </div>
       )}

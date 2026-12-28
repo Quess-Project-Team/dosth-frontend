@@ -6988,13 +6988,13 @@ function resolveHelperPhotoUrl(keyOrUrl?: string): string {
     return trimmed
   }
 
-  // Only treat root-relative paths (e.g. /api/v1/...) as fetchable image URLs.
-  // Bare object keys (e.g. helpers/123/photo.jpg) are kept as metadata until a URL is returned.
   if (trimmed.startsWith('/')) {
     const base = API_BASE_URL.replace(/\/+$/, '')
+
     if (base.endsWith('/api/v1') && trimmed.startsWith('/api/v1/')) {
       return `${base}${trimmed.slice('/api/v1'.length)}`
     }
+
     return `${base}${trimmed}`
   }
 
@@ -7167,7 +7167,6 @@ interface DetailModalProps {
 
 function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailModalProps) {
   const [helper, setHelper] = useState<AdminHelper | null>(initialData || null)
-
   const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
   const [photoFailed, setPhotoFailed] = useState(false)
@@ -7263,7 +7262,6 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
           {loading && !helper && (
             <div className="flex flex-col items-center py-14">
               <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-primary)]" />
-
               <p className="hm-muted mt-3 text-sm">Loading helper details…</p>
             </div>
           )}
@@ -7288,8 +7286,6 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
 
           {helper && (
             <div className="space-y-6">
-              {/* Profile overview */}
-
               <section className="hm-profile-summary">
                 <div className="hm-profile-summary-icon">
                   <UserRound className="h-5 w-5" />
@@ -7303,12 +7299,9 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
 
                 <div className="text-right">
                   <p className="hm-muted text-xs">Account</p>
-
                   <p className="mt-1 text-sm font-bold">{getAccountStatus(helper)}</p>
                 </div>
               </section>
-
-              {/* Contact */}
 
               <section>
                 <h3 className="hm-section-heading">Contact information</h3>
@@ -7346,52 +7339,51 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
                 </div>
               </section>
 
-              {/* Profile photo */}
-
               <section className="hm-photo-key">
                 <div className="flex items-center gap-2 font-semibold">
                   <ImageIcon className="h-4 w-4 text-[var(--hm-primary)]" />
                   Profile Photo
                 </div>
 
-                {helper.photoObjectKey ? (() => {
-                  const resolvedPhotoUrl = resolveHelperPhotoUrl(helper.photoObjectKey)
-                  return (
-                    <div className="mt-3 flex items-center gap-3">
-                      {resolvedPhotoUrl && !photoFailed ? (
-                        <img
-                          src={resolvedPhotoUrl}
-                          alt={`${helper.fullName} profile`}
-                          onError={() => setPhotoFailed(true)}
-                          className="h-12 w-12 rounded-full border border-[var(--hm-border)] object-cover"
-                        />
-                      ) : (
-                        <div className="hm-photo-placeholder">
-                          <ImageIcon className="h-5 w-5" />
+                {helper.photoObjectKey ? (
+                  (() => {
+                    const resolvedPhotoUrl = resolveHelperPhotoUrl(helper.photoObjectKey)
+
+                    return (
+                      <div className="mt-3 flex items-center gap-3">
+                        {resolvedPhotoUrl && !photoFailed ? (
+                          <img
+                            src={resolvedPhotoUrl}
+                            alt={`${helper.fullName} profile`}
+                            onError={() => setPhotoFailed(true)}
+                            className="h-12 w-12 rounded-full border border-[var(--hm-border)] object-cover"
+                          />
+                        ) : (
+                          <div className="hm-photo-placeholder">
+                            <ImageIcon className="h-5 w-5" />
+                          </div>
+                        )}
+
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold">
+                            {photoFailed
+                              ? 'Profile photo unavailable'
+                              : resolvedPhotoUrl
+                                ? 'Verified profile photo'
+                                : 'Photo uploaded (object key)'}
+                          </p>
+
+                          <p className="hm-muted mt-1 break-all font-mono text-xs">
+                            {helper.photoObjectKey}
+                          </p>
                         </div>
-                      )}
-
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold">
-                          {photoFailed
-                            ? 'Profile photo unavailable'
-                            : resolvedPhotoUrl
-                              ? 'Verified profile photo'
-                              : 'Photo uploaded (object key)'}
-                        </p>
-
-                        <p className="hm-muted mt-1 break-all font-mono text-xs">
-                          {helper.photoObjectKey}
-                        </p>
                       </div>
-                    </div>
-                  )
-                })() : (
+                    )
+                  })()
+                ) : (
                   <p className="hm-muted mt-2 text-sm">No profile photo uploaded</p>
                 )}
               </section>
-
-              {/* Performance */}
 
               <section>
                 <h3 className="hm-section-heading">Performance overview</h3>
@@ -7451,8 +7443,6 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
                 </div>
               </section>
 
-              {/* Services */}
-
               <section>
                 <h3 className="hm-section-heading">Service categories</h3>
 
@@ -7468,8 +7458,6 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
                   <p className="hm-muted text-sm">No service categories available.</p>
                 )}
               </section>
-
-              {/* About */}
 
               <section>
                 <h3 className="hm-section-heading">About</h3>
@@ -7629,7 +7617,6 @@ function HelperSparkline({ index, color }: { index: number; color: string }) {
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.28" />
-
           <stop offset="100%" stopColor={color} stopOpacity="0.015" />
         </linearGradient>
       </defs>
@@ -7656,20 +7643,19 @@ function HelperSparkline({ index, color }: { index: number; color: string }) {
 
 export default function HelperManagement() {
   const [helpers, setHelpers] = useState<AdminHelper[]>([])
-
   const [helperMetrics, setHelperMetrics] = useState<HelperMetrics | null>(null)
+
+  // FIX: This state was missing but used throughout the component.
+  const [directoryLoaded, setDirectoryLoaded] = useState(false)
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const [search, setSearch] = useState('')
-
   const [statusFilter, setStatusFilter] = useState<HelperStatusFilter>('ALL')
-
   const [sortBy, setSortBy] = useState<SortOption>('name')
 
   const [detailHelperId, setDetailHelperId] = useState<string | null>(null)
-
   const [detailHelperInitial, setDetailHelperInitial] = useState<AdminHelper | undefined>()
 
   const [deactivateTarget, setDeactivateTarget] = useState<AdminHelper | null>(null)
@@ -7682,31 +7668,32 @@ export default function HelperManagement() {
     setLoading(true)
     setError(null)
 
-    const [directory, dashboard] = await Promise.allSettled([fetchHelpers(), getAdminDashboard()])
+    try {
+      const [directory, dashboard] = await Promise.allSettled([fetchHelpers(), getAdminDashboard()])
 
-    const errors: string[] = []
+      const errors: string[] = []
 
-    if (directory.status === 'fulfilled') {
-      setHelpers(directory.value)
-      setDirectoryLoaded(true)
-    } else {
-      // Preserve previously loaded directory data if a refresh fails.
-      errors.push(getHelperErrorMessage(directory.reason))
+      if (directory.status === 'fulfilled') {
+        setHelpers(directory.value)
+        setDirectoryLoaded(true)
+      } else {
+        errors.push(getHelperErrorMessage(directory.reason))
+      }
+
+      if (dashboard.status === 'fulfilled') {
+        setHelperMetrics(dashboard.value.helpers)
+      } else {
+        errors.push(
+          `Dashboard helper metrics are unavailable. ${getHelperErrorMessage(dashboard.reason)}`,
+        )
+      }
+
+      if (errors.length > 0) {
+        setError(errors.join(' '))
+      }
+    } finally {
+      setLoading(false)
     }
-
-    if (dashboard.status === 'fulfilled') {
-      setHelperMetrics(dashboard.value.helpers)
-    } else {
-      errors.push(
-        `Dashboard helper metrics are unavailable. ${getHelperErrorMessage(dashboard.reason)}`,
-      )
-    }
-
-    if (errors.length > 0) {
-      setError(errors.join(' '))
-    }
-
-    setLoading(false)
   }, [])
 
   useEffect(() => {
@@ -7856,6 +7843,7 @@ export default function HelperManagement() {
     setHelpers((previous) =>
       previous.map((item) => (item.id === freshHelper.id ? freshHelper : item)),
     )
+
     setDetailHelperInitial((current) =>
       current && current.id === freshHelper.id ? freshHelper : current,
     )
@@ -7887,139 +7875,46 @@ export default function HelperManagement() {
   return (
     <div className="helper-management-page">
       <style>{`
-        /*
-         * GLOBAL THEME BRIDGE
-         *
-         * Reads the primary colour selected in application Settings.
-         */
-
         :root {
-          --hm-primary: var(
-            --primary-color,
-            var(
-              --color-primary,
-              var(
-                --theme-primary,
-                var(--primary, var(--accent-color, #EC4899))
-              )
-            )
-          );
-
-          --hm-primary-hover: var(
-            --primary-color-hover,
-            color-mix(in srgb, var(--hm-primary) 86%, #000000)
-          );
-
-          --hm-primary-active: var(
-            --primary-color-active,
-            color-mix(in srgb, var(--hm-primary) 72%, #000000)
-          );
-
-          --hm-primary-soft: var(
-            --primary-color-light,
-            color-mix(in srgb, var(--hm-primary) 10%, white)
-          );
-
-          --hm-primary-soft-hover: var(
-            --primary-color-soft-hover,
-            color-mix(in srgb, var(--hm-primary) 17%, white)
-          );
-
-          --hm-primary-border: var(
-            --primary-color-border,
-            color-mix(in srgb, var(--hm-primary) 32%, white)
-          );
-
-          --hm-primary-button-text: var(
-            --primary-foreground,
-            #FFFFFF
-          );
-
-          --hm-focus-ring: color-mix(
-            in srgb,
-            var(--hm-primary) 22%,
-            transparent
-          );
-
+          --hm-primary: var(--primary-color, var(--color-primary, var(--theme-primary, var(--primary, var(--accent-color, #EC4899)))));
+          --hm-primary-hover: var(--primary-color-hover, color-mix(in srgb, var(--hm-primary) 86%, #000000));
+          --hm-primary-active: var(--primary-color-active, color-mix(in srgb, var(--hm-primary) 72%, #000000));
+          --hm-primary-soft: var(--primary-color-light, color-mix(in srgb, var(--hm-primary) 10%, white));
+          --hm-primary-soft-hover: var(--primary-color-soft-hover, color-mix(in srgb, var(--hm-primary) 17%, white));
+          --hm-primary-border: var(--primary-color-border, color-mix(in srgb, var(--hm-primary) 32%, white));
+          --hm-primary-button-text: var(--primary-foreground, #FFFFFF);
+          --hm-focus-ring: color-mix(in srgb, var(--hm-primary) 22%, transparent);
           --hm-accent: #F59E0B;
-
           --hm-surface: #FFFFFF;
           --hm-surface-soft: #F8FAFC;
           --hm-surface-hover: #F1F5F9;
-
           --hm-text: #172033;
           --hm-muted: #64748B;
           --hm-border: #E2E8F0;
-
           --hm-shadow: 0 5px 20px rgba(15,23,42,.035);
           --hm-shadow-hover: 0 12px 28px rgba(15,23,42,.075);
         }
 
         .dark {
           color-scheme: dark;
-
-          --hm-primary: var(
-            --primary-color,
-            var(
-              --color-primary,
-              var(
-                --theme-primary,
-                var(--primary, var(--accent-color, #EC4899))
-              )
-            )
-          );
-
-          --hm-primary-hover: var(
-            --primary-color-hover,
-            color-mix(in srgb, var(--hm-primary) 80%, white)
-          );
-
-          --hm-primary-active: var(
-            --primary-color-active,
-            color-mix(in srgb, var(--hm-primary) 68%, white)
-          );
-
-          --hm-primary-soft: var(
-            --primary-color-light,
-            color-mix(in srgb, var(--hm-primary) 19%, #111827)
-          );
-
-          --hm-primary-soft-hover: var(
-            --primary-color-soft-hover,
-            color-mix(in srgb, var(--hm-primary) 27%, #111827)
-          );
-
-          --hm-primary-border: var(
-            --primary-color-border,
-            color-mix(in srgb, var(--hm-primary) 42%, #1E293B)
-          );
-
-          --hm-primary-button-text: var(
-            --primary-foreground,
-            #FFFFFF
-          );
-
-          --hm-focus-ring: color-mix(
-            in srgb,
-            var(--hm-primary) 30%,
-            transparent
-          );
-
+          --hm-primary: var(--primary-color, var(--color-primary, var(--theme-primary, var(--primary, var(--accent-color, #EC4899))));
+          --hm-primary-hover: var(--primary-color-hover, color-mix(in srgb, var(--hm-primary) 80%, white));
+          --hm-primary-active: var(--primary-color-active, color-mix(in srgb, var(--hm-primary) 68%, white));
+          --hm-primary-soft: var(--primary-color-light, color-mix(in srgb, var(--hm-primary) 19%, #111827));
+          --hm-primary-soft-hover: var(--primary-color-soft-hover, color-mix(in srgb, var(--hm-primary) 27%, #111827));
+          --hm-primary-border: var(--primary-color-border, color-mix(in srgb, var(--hm-primary) 42%, #1E293B));
+          --hm-primary-button-text: var(--primary-foreground, #FFFFFF);
+          --hm-focus-ring: color-mix(in srgb, var(--hm-primary) 30%, transparent);
           --hm-accent: #FBBF24;
-
           --hm-surface: #172334;
           --hm-surface-soft: #1E2D40;
           --hm-surface-hover: #263950;
-
           --hm-text: #F1F5F9;
           --hm-muted: #A3B2C5;
           --hm-border: #34445A;
-
           --hm-shadow: 0 3px 14px rgba(0,0,0,.12);
           --hm-shadow-hover: 0 12px 28px rgba(0,0,0,.22);
         }
-
-        /* Page */
 
         .helper-management-page {
           position: relative;
@@ -8040,15 +7935,8 @@ export default function HelperManagement() {
           box-sizing: border-box;
         }
 
-        .helper-management-page > * {
-          min-width: 0;
-        }
-
-        .hm-muted {
-          color: var(--hm-muted);
-        }
-
-        /* Header */
+        .helper-management-page > * { min-width: 0; }
+        .hm-muted { color: var(--hm-muted); }
 
         .hm-page-header {
           display: flex;
@@ -8082,14 +7970,8 @@ export default function HelperManagement() {
           box-shadow: 0 5px 16px var(--hm-focus-ring);
         }
 
-        .hm-page-icon svg {
-          width: 26px;
-          height: 26px;
-        }
-
-        .hm-page-heading-text {
-          min-width: 0;
-        }
+        .hm-page-icon svg { width: 26px; height: 26px; }
+        .hm-page-heading-text { min-width: 0; }
 
         .hm-page-heading-text h1 {
           margin: 0;
@@ -8106,8 +7988,6 @@ export default function HelperManagement() {
           font-size: 13px;
           line-height: 1.5;
         }
-
-        /* Panels */
 
         .hm-panel,
         .hm-stat-card {
@@ -8128,17 +8008,12 @@ export default function HelperManagement() {
           box-shadow: var(--hm-shadow-hover);
         }
 
-        /* Statistics */
-
         .hm-stat-card {
           position: relative;
           min-height: 142px;
           overflow: hidden;
           padding: 19px;
-          transition:
-            border-color .2s ease,
-            transform .2s ease,
-            box-shadow .2s ease;
+          transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
         }
 
         .hm-stat-card:hover {
@@ -8188,62 +8063,18 @@ export default function HelperManagement() {
           overflow: hidden;
         }
 
-        .hm-sparkline {
-          display: block;
-          width: 100%;
-          height: 100%;
-        }
+        .hm-sparkline { display: block; width: 100%; height: 100%; }
+        .hm-star-icon { fill: var(--hm-accent); color: var(--hm-accent); }
 
-        .hm-star-icon {
-          fill: var(--hm-accent);
-          color: var(--hm-accent);
-        }
+        .hm-chip-green { border-color: #A7F3D0; background: #E8F7EF; color: #168653; }
+        .hm-chip-amber { border-color: #FDE68A; background: #FFF5DD; color: #A66F0B; }
+        .hm-chip-red { border-color: #FECDD3; background: #FDECEC; color: #D64545; }
 
-        /* Semantic colours */
+        .dark .hm-chip-green { border-color: #236B4B; background: #17392D; color: #68D6A0; }
+        .dark .hm-chip-amber { border-color: #80602A; background: #3B3020; color: #F2C46D; }
+        .dark .hm-chip-red { border-color: #883A48; background: #432323; color: #FF8585; }
 
-        .hm-chip-green {
-          border-color: #A7F3D0;
-          background: #E8F7EF;
-          color: #168653;
-        }
-
-        .hm-chip-amber {
-          border-color: #FDE68A;
-          background: #FFF5DD;
-          color: #A66F0B;
-        }
-
-        .hm-chip-red {
-          border-color: #FECDD3;
-          background: #FDECEC;
-          color: #D64545;
-        }
-
-        .dark .hm-chip-green {
-          border-color: #236B4B;
-          background: #17392D;
-          color: #68D6A0;
-        }
-
-        .dark .hm-chip-amber {
-          border-color: #80602A;
-          background: #3B3020;
-          color: #F2C46D;
-        }
-
-        .dark .hm-chip-red {
-          border-color: #883A48;
-          background: #432323;
-          color: #FF8585;
-        }
-
-        /* Search */
-
-        .hm-search-wrap {
-          position: relative;
-          width: 100%;
-          max-width: 480px;
-        }
+        .hm-search-wrap { position: relative; width: 100%; max-width: 480px; }
 
         .hm-filter-input,
         .hm-filter-select {
@@ -8255,45 +8086,22 @@ export default function HelperManagement() {
           color: var(--hm-text);
           font-size: 13px;
           outline: none;
-          transition:
-            border-color .2s ease,
-            box-shadow .2s ease,
-            background .2s ease;
+          transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
         }
 
-        .hm-filter-input {
-          padding: 10px 40px;
-        }
-
-        .hm-filter-select {
-          appearance: none;
-          min-width: 210px;
-          padding: 10px 38px 10px 13px;
-          cursor: pointer;
-        }
-
-        .hm-filter-input::placeholder {
-          color: var(--hm-muted);
-          opacity: .85;
-        }
-
-        .hm-filter-select option {
-          background: var(--hm-surface);
-          color: var(--hm-text);
-        }
+        .hm-filter-input { padding: 10px 40px; }
+        .hm-filter-select { appearance: none; min-width: 210px; padding: 10px 38px 10px 13px; cursor: pointer; }
+        .hm-filter-input::placeholder { color: var(--hm-muted); opacity: .85; }
+        .hm-filter-select option { background: var(--hm-surface); color: var(--hm-text); }
 
         .hm-filter-input:hover,
-        .hm-filter-select:hover {
-          border-color: var(--hm-primary);
-        }
+        .hm-filter-select:hover { border-color: var(--hm-primary); }
 
         .hm-filter-input:focus,
         .hm-filter-select:focus {
           border-color: var(--hm-primary);
           box-shadow: 0 0 0 3px var(--hm-focus-ring);
         }
-
-        /* Buttons */
 
         .hm-primary-button,
         .hm-secondary-button,
@@ -8310,12 +8118,7 @@ export default function HelperManagement() {
           font-size: 12px;
           font-weight: 750;
           cursor: pointer;
-          transition:
-            background .18s ease,
-            border-color .18s ease,
-            color .18s ease,
-            transform .18s ease,
-            box-shadow .18s ease;
+          transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
         }
 
         .hm-primary-button,
@@ -8362,13 +8165,8 @@ export default function HelperManagement() {
           color: #E11D48;
         }
 
-        .hm-danger-button:hover:not(:disabled) {
-          background: #FFF1F2;
-        }
-
-        .dark .hm-danger-button:hover:not(:disabled) {
-          background: #432323;
-        }
+        .hm-danger-button:hover:not(:disabled) { background: #FFF1F2; }
+        .dark .hm-danger-button:hover:not(:disabled) { background: #432323; }
 
         .hm-danger-solid-button {
           border: 1px solid #E11D48;
@@ -8413,12 +8211,7 @@ export default function HelperManagement() {
           color: #D64545;
         }
 
-        .dark .hm-deactivate-icon {
-          background: #432323;
-          color: #FF8585;
-        }
-
-        /* Status badges */
+        .dark .hm-deactivate-icon { background: #432323; color: #FF8585; }
 
         .hm-status {
           display: inline-flex;
@@ -8433,49 +8226,14 @@ export default function HelperManagement() {
           white-space: nowrap;
         }
 
-        .hm-status-approved {
-          border-color: #A7F3D0;
-          background: #ECFDF5;
-          color: #047857;
-        }
+        .hm-status-approved { border-color: #A7F3D0; background: #ECFDF5; color: #047857; }
+        .hm-status-pending { border-color: #FDE68A; background: #FFFBEB; color: #B45309; }
+        .hm-status-rejected { border-color: #FECDD3; background: #FFF1F2; color: #BE123C; }
+        .hm-status-neutral { border-color: var(--hm-border); background: var(--hm-surface-soft); color: var(--hm-muted); }
 
-        .hm-status-pending {
-          border-color: #FDE68A;
-          background: #FFFBEB;
-          color: #B45309;
-        }
-
-        .hm-status-rejected {
-          border-color: #FECDD3;
-          background: #FFF1F2;
-          color: #BE123C;
-        }
-
-        .hm-status-neutral {
-          border-color: var(--hm-border);
-          background: var(--hm-surface-soft);
-          color: var(--hm-muted);
-        }
-
-        .dark .hm-status-approved {
-          border-color: #236B4B;
-          background: #17392D;
-          color: #68D6A0;
-        }
-
-        .dark .hm-status-pending {
-          border-color: #80602A;
-          background: #3B3020;
-          color: #F2C46D;
-        }
-
-        .dark .hm-status-rejected {
-          border-color: #883A48;
-          background: #432323;
-          color: #FF8585;
-        }
-
-        /* Categories */
+        .dark .hm-status-approved { border-color: #236B4B; background: #17392D; color: #68D6A0; }
+        .dark .hm-status-pending { border-color: #80602A; background: #3B3020; color: #F2C46D; }
+        .dark .hm-status-rejected { border-color: #883A48; background: #432323; color: #FF8585; }
 
         .hm-category-chip {
           display: inline-flex;
@@ -8489,8 +8247,6 @@ export default function HelperManagement() {
           font-weight: 700;
           line-height: 1.35;
         }
-
-        /* Errors */
 
         .hm-error-banner {
           display: flex;
@@ -8509,8 +8265,6 @@ export default function HelperManagement() {
           background: rgba(136,19,55,.22);
           color: #FDA4AF;
         }
-
-        /* Profile summary */
 
         .hm-profile-summary {
           display: flex;
@@ -8533,8 +8287,6 @@ export default function HelperManagement() {
           background: var(--hm-surface);
           color: var(--hm-primary);
         }
-
-        /* Modal */
 
         .hm-modal-backdrop {
           position: fixed;
@@ -8568,9 +8320,7 @@ export default function HelperManagement() {
           box-shadow: 0 24px 70px rgba(0,0,0,.3);
         }
 
-        .hm-detail-modal {
-          max-width: 700px;
-        }
+        .hm-detail-modal { max-width: 700px; }
 
         .hm-modal-header {
           display: flex;
@@ -8665,17 +8415,8 @@ export default function HelperManagement() {
           color: var(--hm-primary);
         }
 
-        .hm-metric-rating {
-          background: #FFF5DD;
-          color: #D18A0B;
-        }
-
-        .dark .hm-metric-rating {
-          background: #3B3020;
-          color: #F2C46D;
-        }
-
-        /* Table */
+        .hm-metric-rating { background: #FFF5DD; color: #D18A0B; }
+        .dark .hm-metric-rating { background: #3B3020; color: #F2C46D; }
 
         .hm-table-wrap {
           position: relative;
@@ -8695,9 +8436,7 @@ export default function HelperManagement() {
           color: var(--hm-text);
         }
 
-        .hm-table thead {
-          background: var(--hm-surface-soft);
-        }
+        .hm-table thead { background: var(--hm-surface-soft); }
 
         .hm-table th {
           padding: 14px 18px;
@@ -8724,23 +8463,11 @@ export default function HelperManagement() {
         }
 
         .hm-table tbody tr:hover {
-          background: color-mix(
-            in srgb,
-            var(--hm-primary) 6%,
-            var(--hm-surface)
-          );
+          background: color-mix(in srgb, var(--hm-primary) 6%, var(--hm-surface));
         }
 
-        .hm-table tbody tr:last-child td {
-          border-bottom: 0;
-        }
-
-        .hm-table tbody tr:focus-visible {
-          outline: 2px solid var(--hm-primary);
-          outline-offset: -2px;
-        }
-
-        /* Filter tabs */
+        .hm-table tbody tr:last-child td { border-bottom: 0; }
+        .hm-table tbody tr:focus-visible { outline: 2px solid var(--hm-primary); outline-offset: -2px; }
 
         .hm-tabs {
           display: flex;
@@ -8760,10 +8487,7 @@ export default function HelperManagement() {
           color: var(--hm-muted);
           font-size: 12px;
           font-weight: 700;
-          transition:
-            background .18s ease,
-            color .18s ease,
-            border-color .18s ease;
+          transition: background .18s ease, color .18s ease, border-color .18s ease;
           cursor: pointer;
         }
 
@@ -8794,13 +8518,7 @@ export default function HelperManagement() {
           color: inherit;
         }
 
-        /* Table actions */
-
-        .hm-action-cell {
-          position: relative;
-          z-index: 2;
-          pointer-events: auto;
-        }
+        .hm-action-cell { position: relative; z-index: 2; pointer-events: auto; }
 
         .hm-action-group {
           position: relative;
@@ -8828,10 +8546,7 @@ export default function HelperManagement() {
           cursor: pointer;
           pointer-events: auto;
           touch-action: manipulation;
-          transition:
-            background .18s ease,
-            color .18s ease,
-            border-color .18s ease;
+          transition: background .18s ease, color .18s ease, border-color .18s ease;
         }
 
         .hm-action-button:hover {
@@ -8839,16 +8554,12 @@ export default function HelperManagement() {
           background: var(--hm-primary-soft);
         }
 
-        .hm-action-danger {
-          color: #E11D48;
-        }
+        .hm-action-danger { color: #E11D48; }
 
         .hm-action-danger:hover {
           border-color: #FECDD3;
           background: rgba(225,29,72,.1);
         }
-
-        /* Empty state */
 
         .hm-empty-icon {
           display: flex;
@@ -8862,8 +8573,6 @@ export default function HelperManagement() {
           color: var(--hm-primary);
         }
 
-        /* Focus and disabled */
-
         .helper-management-page button:focus-visible,
         .hm-modal-backdrop button:focus-visible {
           outline: 2px solid var(--hm-primary);
@@ -8876,8 +8585,6 @@ export default function HelperManagement() {
           opacity: .55;
         }
 
-        /* Responsive */
-
         @media (max-width: 1024px) {
           .helper-management-page {
             padding-right: 20px;
@@ -8886,9 +8593,7 @@ export default function HelperManagement() {
         }
 
         @media (max-width: 640px) {
-          .helper-management-page {
-            padding: 14px 14px 24px;
-          }
+          .helper-management-page { padding: 14px 14px 24px; }
 
           .hm-page-header {
             align-items: flex-start;
@@ -8897,9 +8602,7 @@ export default function HelperManagement() {
             margin-bottom: 20px;
           }
 
-          .hm-page-heading {
-            gap: 12px;
-          }
+          .hm-page-heading { gap: 12px; }
 
           .hm-page-icon {
             width: 46px;
@@ -8908,26 +8611,11 @@ export default function HelperManagement() {
             border-radius: 13px;
           }
 
-          .hm-page-heading-text h1 {
-            font-size: 21px;
-          }
-
-          .hm-page-heading-text p {
-            font-size: 12px;
-          }
-
-          .hm-refresh-button {
-            margin-left: auto;
-          }
-
-          .hm-search-wrap {
-            max-width: none;
-          }
-
-          .hm-filter-select {
-            min-width: 0;
-            width: 100%;
-          }
+          .hm-page-heading-text h1 { font-size: 21px; }
+          .hm-page-heading-text p { font-size: 12px; }
+          .hm-refresh-button { margin-left: auto; }
+          .hm-search-wrap { max-width: none; }
+          .hm-filter-select { min-width: 0; width: 100%; }
 
           .hm-modal-backdrop {
             align-items: flex-start;
@@ -8942,18 +8630,10 @@ export default function HelperManagement() {
           }
 
           .hm-modal-header,
-          .hm-modal-content {
-            padding: 16px;
-          }
+          .hm-modal-content { padding: 16px; }
 
-          .hm-modal-footer {
-            padding: 14px 16px;
-          }
-
-          .hm-tab {
-            padding: 8px 10px;
-            font-size: 11px;
-          }
+          .hm-modal-footer { padding: 14px 16px; }
+          .hm-tab { padding: 8px 10px; font-size: 11px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -8966,9 +8646,7 @@ export default function HelperManagement() {
         }
       `}</style>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Header                                                             */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Header */}
 
       <div className="hm-page-header">
         <div className="hm-page-heading">
@@ -8978,7 +8656,6 @@ export default function HelperManagement() {
 
           <div className="hm-page-heading-text">
             <h1>Helper Management</h1>
-
             <p>Manage, monitor, and moderate all registered service helpers.</p>
           </div>
         </div>
@@ -8991,20 +8668,16 @@ export default function HelperManagement() {
           aria-label="Refresh helper directory"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Statistics                                                         */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Statistics */}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="hm-stat-card">
           <div className="flex items-center justify-between gap-2">
             <p className="hm-stat-label">Total Helpers</p>
-
             <div className="hm-stat-icon">
               <Users className="h-5 w-5" />
             </div>
@@ -9013,7 +8686,6 @@ export default function HelperManagement() {
           <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
             <div>
               <p className="hm-stat-value">{stats.total}</p>
-
               <p className="hm-stat-caption">Registered on platform</p>
             </div>
 
@@ -9026,7 +8698,6 @@ export default function HelperManagement() {
         <div className="hm-stat-card">
           <div className="flex items-center justify-between gap-2">
             <p className="hm-stat-label">Approved</p>
-
             <div className="hm-stat-icon hm-chip-green">
               <ShieldCheck className="h-5 w-5" />
             </div>
@@ -9035,7 +8706,6 @@ export default function HelperManagement() {
           <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
             <div>
               <p className="hm-stat-value">{stats.approved}</p>
-
               <p className="hm-stat-caption">Active approved helpers</p>
             </div>
 
@@ -9048,7 +8718,6 @@ export default function HelperManagement() {
         <div className="hm-stat-card">
           <div className="flex items-center justify-between gap-2">
             <p className="hm-stat-label">Average Rating</p>
-
             <div className="hm-stat-icon hm-chip-amber">
               <Star className="hm-star-icon h-5 w-5" />
             </div>
@@ -9059,7 +8728,6 @@ export default function HelperManagement() {
               <p className="hm-stat-value">
                 {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : EMPTY_VALUE}
               </p>
-
               <p className="hm-stat-caption">Across rated helpers</p>
             </div>
 
@@ -9072,7 +8740,6 @@ export default function HelperManagement() {
         <div className="hm-stat-card">
           <div className="flex items-center justify-between gap-2">
             <p className="hm-stat-label">Deactivated</p>
-
             <div className="hm-stat-icon hm-chip-red">
               <UserX className="h-5 w-5" />
             </div>
@@ -9081,7 +8748,6 @@ export default function HelperManagement() {
           <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
             <div>
               <p className="hm-stat-value">{stats.deactivated}</p>
-
               <p className="hm-stat-caption">Soft-deactivated accounts</p>
             </div>
 
@@ -9092,9 +8758,7 @@ export default function HelperManagement() {
         </div>
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Search, sorting and filters                                        */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Search, sorting and filters */}
 
       <div className="hm-panel mt-5 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -9130,7 +8794,6 @@ export default function HelperManagement() {
               aria-label="Sort helpers"
             >
               <option value="name">Sort: Name (A-Z)</option>
-
               <option value="rating">Sort: Rating (High to Low)</option>
             </select>
 
@@ -9151,7 +8814,6 @@ export default function HelperManagement() {
                 aria-pressed={isActive}
               >
                 {tab.label}
-
                 <span className="hm-tab-count">{statusCounts[tab.key]}</span>
               </button>
             )
@@ -9176,9 +8838,7 @@ export default function HelperManagement() {
         )}
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Error banner                                                       */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Error banner */}
 
       {error && (
         <div className="hm-error-banner mt-5">
@@ -9199,21 +8859,17 @@ export default function HelperManagement() {
         </div>
       )}
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Helpers table                                                      */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Helpers table */}
 
       <div className="hm-panel mt-5 min-w-0 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hm-border)] px-5 py-4">
           <div>
             <h2 className="text-sm font-bold">Helper Directory</h2>
-
             <p className="hm-muted mt-1 text-xs">Review helper profiles and account status.</p>
           </div>
 
           <div className="hm-muted flex items-center gap-2 text-xs">
             <Users className="h-4 w-4" />
-
             {directoryLoaded ? `${helpers.length} helpers` : 'Directory not loaded'}
           </div>
         </div>
@@ -9239,7 +8895,6 @@ export default function HelperManagement() {
                   <td colSpan={8}>
                     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
                       <Loader2 className="h-7 w-7 animate-spin text-[var(--hm-primary)]" />
-
                       <span className="hm-muted text-sm">Loading helper directory…</span>
                     </div>
                   </td>
@@ -9316,8 +8971,6 @@ export default function HelperManagement() {
                       aria-label={`View details for ${helper.fullName || 'helper'}`}
                       className="cursor-pointer"
                     >
-                      {/* Helper */}
-
                       <td>
                         <div className="flex items-center gap-3">
                           <HelperAvatar helper={helper} />
@@ -9335,8 +8988,6 @@ export default function HelperManagement() {
                         </div>
                       </td>
 
-                      {/* Contact */}
-
                       <td>
                         <div className="max-w-[190px]">
                           <p className="truncate text-sm">{helper.phone || EMPTY_VALUE}</p>
@@ -9346,8 +8997,6 @@ export default function HelperManagement() {
                           )}
                         </div>
                       </td>
-
-                      {/* Categories */}
 
                       <td>
                         {categories.length > 0 ? (
@@ -9367,8 +9016,6 @@ export default function HelperManagement() {
                         )}
                       </td>
 
-                      {/* Rating */}
-
                       <td>
                         <div className="flex items-center gap-1.5">
                           <Star className="hm-star-icon h-3.5 w-3.5" />
@@ -9381,8 +9028,6 @@ export default function HelperManagement() {
                         </div>
                       </td>
 
-                      {/* Acceptance */}
-
                       <td>
                         <span className="text-sm">
                           {helper.acceptanceRate != null
@@ -9391,13 +9036,9 @@ export default function HelperManagement() {
                         </span>
                       </td>
 
-                      {/* Bookings */}
-
                       <td>
                         <span className="text-sm font-bold">{helper.totalBookings ?? 0}</span>
                       </td>
-
-                      {/* Status */}
 
                       <td>
                         <div className="flex flex-col items-start gap-1.5">
@@ -9412,8 +9053,6 @@ export default function HelperManagement() {
                             )}
                         </div>
                       </td>
-
-                      {/* Actions */}
 
                       <td
                         className="hm-action-cell"
@@ -9474,8 +9113,6 @@ export default function HelperManagement() {
           </table>
         </div>
 
-        {/* Table footer */}
-
         <div className="flex flex-col gap-2 border-t border-[var(--hm-border)] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="hm-muted text-xs">
             Showing <span className="font-bold text-[var(--hm-text)]">{filtered.length}</span> of{' '}
@@ -9491,9 +9128,7 @@ export default function HelperManagement() {
         </div>
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Detail modal                                                       */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Detail modal */}
 
       {detailHelperId && (
         <DetailModal
@@ -9504,9 +9139,7 @@ export default function HelperManagement() {
         />
       )}
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Deactivate modal                                                   */}
-      {/* ------------------------------------------------------------------ */}
+      {/* Deactivate modal */}
 
       {deactivateTarget && (
         <DeactivateModal

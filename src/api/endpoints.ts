@@ -106,7 +106,6 @@
 //   },
 // }
 
-
 // export const ENDPOINTS = {
 //   auth: {
 //     adminLogin: '/api/v1/admin/auth/login',
@@ -232,7 +231,6 @@
 //   },
 // }
 
-
 export const ENDPOINTS = {
   // ---------------------------------------------------------------------------
   // Authentication
@@ -241,8 +239,7 @@ export const ENDPOINTS = {
   auth: {
     adminLogin: '/api/v1/admin/auth/login',
     enrollAdminTotp: '/api/v1/admin/auth/totp/enroll',
-    verifyAdminTotpEnrollment:
-      '/api/v1/admin/auth/totp/enroll/verify',
+    verifyAdminTotpEnrollment: '/api/v1/admin/auth/totp/enroll/verify',
     verifyAdminTotp: '/api/v1/admin/auth/totp/verify',
     verifyAdminRecovery: '/api/v1/admin/auth/recovery/verify',
     refresh: '/api/v1/admin/auth/refresh',
@@ -264,8 +261,7 @@ export const ENDPOINTS = {
 
   helpers: {
     list: '/api/v1/admin/helpers',
-    detail: (id: string | number) =>
-      `/api/v1/admin/helpers/${id}`,
+    detail: (id: string | number) => `/api/v1/admin/helpers/${id}`,
   },
 
   // ---------------------------------------------------------------------------
@@ -275,14 +271,10 @@ export const ENDPOINTS = {
   customers: {
     list: '/api/v1/admin/customers',
     summary: '/api/v1/admin/customers/summary',
-    detail: (id: string | number) =>
-      `/api/v1/admin/customers/${id}`,
-    status: (id: string | number) =>
-      `/api/v1/admin/customers/${id}/status`,
-    block: (id: string | number) =>
-      `/api/v1/admin/customers/${id}/block`,
-    unblock: (id: string | number) =>
-      `/api/v1/admin/customers/${id}/unblock`,
+    detail: (id: string | number) => `/api/v1/admin/customers/${id}`,
+    status: (id: string | number) => `/api/v1/admin/customers/${id}/status`,
+    block: (id: string | number) => `/api/v1/admin/customers/${id}/block`,
+    unblock: (id: string | number) => `/api/v1/admin/customers/${id}/unblock`,
   },
 
   // ---------------------------------------------------------------------------
@@ -292,23 +284,16 @@ export const ENDPOINTS = {
   kyc: {
     applications: '/api/v1/admin/kyc/applications',
 
-    helperKyc: (id: string | number) =>
-      `/api/v1/admin/helpers/${id}/kyc`,
+    helperKyc: (id: string | number) => `/api/v1/admin/helpers/${id}/kyc`,
 
-    documentContent: (
-      helperId: string | number,
-      docId: string | number,
-    ) =>
+    documentContent: (helperId: string | number, docId: string | number) =>
       `/api/v1/admin/helpers/${helperId}/kyc/documents/${docId}/content`,
 
-    review: (id: string | number) =>
-      `/api/v1/admin/helpers/${id}/kyc/review`,
+    review: (id: string | number) => `/api/v1/admin/helpers/${id}/kyc/review`,
 
-    decision: (id: string | number) =>
-      `/api/v1/admin/helpers/${id}/kyc/decision`,
+    decision: (id: string | number) => `/api/v1/admin/helpers/${id}/kyc/decision`,
 
-    history: (id: string | number) =>
-      `/api/v1/admin/helpers/${id}/kyc/history`,
+    history: (id: string | number) => `/api/v1/admin/helpers/${id}/kyc/history`,
   },
 
   // ---------------------------------------------------------------------------
@@ -317,8 +302,7 @@ export const ENDPOINTS = {
 
   bookings: {
     list: '/api/v1/admin/bookings',
-    detail: (id: string | number) =>
-      `/api/v1/admin/bookings/${id}`,
+    detail: (id: string | number) => `/api/v1/admin/bookings/${id}`,
   },
 
   // ---------------------------------------------------------------------------
@@ -329,41 +313,27 @@ export const ENDPOINTS = {
     list: '/api/v1/admin/categories',
     create: '/api/v1/admin/categories',
 
-    update: (id: string | number) =>
-      `/api/v1/admin/categories/${id}`,
+    update: (id: string | number) => `/api/v1/admin/categories/${id}`,
 
-    delete: (id: string | number) =>
-      `/api/v1/admin/categories/${id}`,
+    delete: (id: string | number) => `/api/v1/admin/categories/${id}`,
 
-    rates: (id: string | number) =>
-      `/api/v1/admin/categories/${id}/rates`,
+    rates: (id: string | number) => `/api/v1/admin/categories/${id}/rates`,
 
-    publishRate: (id: string | number) =>
-      `/api/v1/admin/categories/${id}/rates`,
+    publishRate: (id: string | number) => `/api/v1/admin/categories/${id}/rates`,
 
-    image: (id: string | number) =>
-      `/api/v1/admin/categories/${id}/image`,
+    image: (id: string | number) => `/api/v1/admin/categories/${id}/image`,
 
-    publicImage: (id: string | number) =>
-      `/api/v1/catalog-media/categories/${id}/image`,
+    publicImage: (id: string | number) => `/api/v1/catalog-media/categories/${id}/image`,
 
-    tasks: (id: string | number) =>
-      `/api/v1/admin/categories/${id}/tasks`,
+    tasks: (id: string | number) => `/api/v1/admin/categories/${id}/tasks`,
 
-    task: (
-      categoryId: string | number,
-      taskId: string | number,
-    ) =>
+    task: (categoryId: string | number, taskId: string | number) =>
       `/api/v1/admin/categories/${categoryId}/tasks/${taskId}`,
 
-    taskImage: (
-      categoryId: string | number,
-      taskId: string | number,
-    ) =>
+    taskImage: (categoryId: string | number, taskId: string | number) =>
       `/api/v1/admin/categories/${categoryId}/tasks/${taskId}/image`,
 
-    publicTaskImage: (taskId: string | number) =>
-      `/api/v1/catalog-media/tasks/${taskId}/image`,
+    publicTaskImage: (taskId: string | number) => `/api/v1/catalog-media/tasks/${taskId}/image`,
   },
 
   // ---------------------------------------------------------------------------
@@ -373,36 +343,19 @@ export const ENDPOINTS = {
   serviceConfigurations: {
     list: '/api/v1/admin/service-configurations',
 
-    detail: (
-      categoryId: string | number,
-      taskId: string | number,
-    ) =>
+    detail: (categoryId: string | number, taskId: string | number) =>
       `/api/v1/admin/service-configurations/${categoryId}/${taskId}`,
 
-    createDraft: (
-      categoryId: string | number,
-      taskId: string | number,
-    ) =>
+    createDraft: (categoryId: string | number, taskId: string | number) =>
       `/api/v1/admin/service-configurations/${categoryId}/${taskId}/drafts`,
 
-    editDraft: (
-      categoryId: string | number,
-      taskId: string | number,
-      revision: number,
-    ) =>
+    editDraft: (categoryId: string | number, taskId: string | number, revision: number) =>
       `/api/v1/admin/service-configurations/${categoryId}/${taskId}/drafts/${revision}`,
 
-    publish: (
-      categoryId: string | number,
-      taskId: string | number,
-      revision: number,
-    ) =>
+    publish: (categoryId: string | number, taskId: string | number, revision: number) =>
       `/api/v1/admin/service-configurations/${categoryId}/${taskId}/revisions/${revision}/publish`,
 
-    deactivate: (
-      categoryId: string | number,
-      taskId: string | number,
-    ) =>
+    deactivate: (categoryId: string | number, taskId: string | number) =>
       `/api/v1/admin/service-configurations/${categoryId}/${taskId}/deactivate`,
   },
 
@@ -413,22 +366,17 @@ export const ENDPOINTS = {
   promotions: {
     banners: '/api/v1/admin/promotions/banners',
 
-    banner: (id: string | number) =>
-      `/api/v1/admin/promotions/banners/${id}`,
+    banner: (id: string | number) => `/api/v1/admin/promotions/banners/${id}`,
 
-    bannerImage: (id: string | number) =>
-      `/api/v1/admin/promotions/banners/${id}/image`,
+    bannerImage: (id: string | number) => `/api/v1/admin/promotions/banners/${id}/image`,
 
-    publicBanner: (id: string | number) =>
-      `/api/v1/promotions/banners/${id}/image`,
+    publicBanner: (id: string | number) => `/api/v1/promotions/banners/${id}/image`,
 
     offers: '/api/v1/admin/promotions/offers',
 
-    offer: (id: string | number) =>
-      `/api/v1/admin/promotions/offers/${id}`,
+    offer: (id: string | number) => `/api/v1/admin/promotions/offers/${id}`,
 
-    redemptions: (id: string | number) =>
-      `/api/v1/admin/promotions/offers/${id}/redemptions`,
+    redemptions: (id: string | number) => `/api/v1/admin/promotions/offers/${id}/redemptions`,
   },
 
   // ---------------------------------------------------------------------------
@@ -446,11 +394,9 @@ export const ENDPOINTS = {
   disputes: {
     list: '/api/v1/admin/disputes',
 
-    detail: (id: string | number) =>
-      `/api/v1/admin/disputes/${id}`,
+    detail: (id: string | number) => `/api/v1/admin/disputes/${id}`,
 
-    update: (id: string | number) =>
-      `/api/v1/admin/disputes/${id}`,
+    update: (id: string | number) => `/api/v1/admin/disputes/${id}`,
   },
 
   // ---------------------------------------------------------------------------
@@ -477,17 +423,13 @@ export const ENDPOINTS = {
     list: '/api/v1/admin/admins',
     create: '/api/v1/admin/admins',
 
-    deactivate: (userId: number | string) =>
-      `/api/v1/admin/admins/${userId}/deactivate`,
+    deactivate: (userId: number | string) => `/api/v1/admin/admins/${userId}/deactivate`,
 
-    reactivate: (userId: number | string) =>
-      `/api/v1/admin/admins/${userId}/reactivate`,
+    reactivate: (userId: number | string) => `/api/v1/admin/admins/${userId}/reactivate`,
 
-    delete: (userId: number | string) =>
-      `/api/v1/admin/admins/${userId}`,
+    delete: (userId: number | string) => `/api/v1/admin/admins/${userId}`,
 
-    resetPassword: (userId: number | string) =>
-      `/api/v1/admin/admins/${userId}/reset-password`,
+    resetPassword: (userId: number | string) => `/api/v1/admin/admins/${userId}/reset-password`,
   },
 
   // ---------------------------------------------------------------------------
@@ -497,7 +439,6 @@ export const ENDPOINTS = {
   legal: {
     list: '/api/v1/admin/legal',
 
-    update: (audience: string, type: string) =>
-      `/api/v1/admin/legal/${audience}/${type}`,
+    update: (audience: string, type: string) => `/api/v1/admin/legal/${audience}/${type}`,
   },
 }

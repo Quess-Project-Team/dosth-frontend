@@ -286,8 +286,6 @@
 //   return unwrapResponse<unknown>(response)
 // }
 
-
-
 import axiosClient from '../api/axiosClient'
 import { ENDPOINTS } from '../api/endpoints'
 
@@ -309,11 +307,7 @@ type ApiRecord = Record<string, unknown>
 /* -------------------------------------------------------------------------- */
 
 function isRecord(value: unknown): value is ApiRecord {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value)
-  )
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function unwrapResponse(response: unknown): unknown {
@@ -344,22 +338,13 @@ function unwrapResult(response: unknown): unknown {
   return result
 }
 
-function validateId(
-  value: string | number,
-  fieldName: string,
-): void {
-  if (
-    value === undefined ||
-    value === null ||
-    String(value).trim() === ''
-  ) {
+function validateId(value: string | number, fieldName: string): void {
+  if (value === undefined || value === null || String(value).trim() === '') {
     throw new Error(`A valid ${fieldName} is required.`)
   }
 }
 
-function validateRevision(
-  revision: number | string,
-): number {
+function validateRevision(revision: number | string): number {
   const parsedRevision = Number(revision)
 
   if (
@@ -375,16 +360,9 @@ function validateRevision(
   return parsedRevision
 }
 
-function validateExpectedVersion(
-  expectedVersion: number,
-): void {
-  if (
-    !Number.isSafeInteger(expectedVersion) ||
-    expectedVersion < 0
-  ) {
-    throw new Error(
-      'A valid backend expectedVersion is required.',
-    )
+function validateExpectedVersion(expectedVersion: number): void {
+  if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+    throw new Error('A valid backend expectedVersion is required.')
   }
 }
 
@@ -392,11 +370,7 @@ function validateExpectedVersion(
 /* Array Extraction                                                           */
 /* -------------------------------------------------------------------------- */
 
-function extractArray<T>(
-  response: unknown,
-  possibleKeys: string[],
-  responseName: string,
-): T[] {
+function extractArray<T>(response: unknown, possibleKeys: string[], responseName: string): T[] {
   const result = unwrapResult(response)
 
   if (Array.isArray(result)) {
@@ -404,9 +378,7 @@ function extractArray<T>(
   }
 
   if (!isRecord(result)) {
-    throw new Error(
-      `Invalid ${responseName} response from the server.`,
-    )
+    throw new Error(`Invalid ${responseName} response from the server.`)
   }
 
   for (const key of possibleKeys) {
@@ -417,43 +389,28 @@ function extractArray<T>(
     }
   }
 
-  throw new Error(
-    `The server returned an invalid ${responseName} list.`,
-  )
+  throw new Error(`The server returned an invalid ${responseName} list.`)
 }
 
 /* -------------------------------------------------------------------------- */
 /* Configuration Extraction                                                  */
 /* -------------------------------------------------------------------------- */
 
-function extractConfiguration(
-  response: unknown,
-): ServiceConfiguration {
+function extractConfiguration(response: unknown): ServiceConfiguration {
   const result = unwrapResult(response)
 
   if (!isRecord(result)) {
-    throw new Error(
-      'Invalid service configuration response from the server.',
-    )
+    throw new Error('Invalid service configuration response from the server.')
   }
 
-  if (
-    'configuration' in result &&
-    !isRecord(result.configuration)
-  ) {
-    throw new Error(
-      'The server did not return a valid configuration.',
-    )
+  if ('configuration' in result && !isRecord(result.configuration)) {
+    throw new Error('The server did not return a valid configuration.')
   }
 
-  const configuration = isRecord(result.configuration)
-    ? result.configuration
-    : result
+  const configuration = isRecord(result.configuration) ? result.configuration : result
 
   if (Object.keys(configuration).length === 0) {
-    throw new Error(
-      'The server returned an empty service configuration.',
-    )
+    throw new Error('The server returned an empty service configuration.')
   }
 
   return configuration as unknown as ServiceConfiguration
@@ -463,15 +420,11 @@ function extractConfiguration(
 /* Configuration Detail Extraction                                           */
 /* -------------------------------------------------------------------------- */
 
-function extractConfigurationDetail(
-  response: unknown,
-): ServiceConfigurationDetailResponse {
+function extractConfigurationDetail(response: unknown): ServiceConfigurationDetailResponse {
   const result = unwrapResult(response)
 
   if (!isRecord(result)) {
-    throw new Error(
-      'Invalid service configuration detail response.',
-    )
+    throw new Error('Invalid service configuration detail response.')
   }
 
   const rawConfiguration = result.configuration
@@ -479,14 +432,12 @@ function extractConfigurationDetail(
   let configuration: ServiceConfiguration | null = null
 
   if (isRecord(rawConfiguration)) {
-    configuration =
-      rawConfiguration as unknown as ServiceConfiguration
+    configuration = rawConfiguration as unknown as ServiceConfiguration
   }
 
-  const revisions: ServiceConfigurationRevision[] =
-    Array.isArray(result.revisions)
-      ? (result.revisions as ServiceConfigurationRevision[])
-      : []
+  const revisions: ServiceConfigurationRevision[] = Array.isArray(result.revisions)
+    ? (result.revisions as ServiceConfigurationRevision[])
+    : []
 
   return {
     configuration,
@@ -503,21 +454,12 @@ function extractConfigurationDetail(
  *
  * Fetches all service configurations.
  */
-export async function fetchServiceConfigurations(): Promise<
-  ServiceConfiguration[]
-> {
-  const response = await axiosClient.get(
-    ENDPOINTS.serviceConfigurations.list,
-  )
+export async function fetchServiceConfigurations(): Promise<ServiceConfiguration[]> {
+  const response = await axiosClient.get(ENDPOINTS.serviceConfigurations.list)
 
   return extractArray<ServiceConfiguration>(
     response,
-    [
-      'configurations',
-      'items',
-      'content',
-      'results',
-    ],
+    ['configurations', 'items', 'content', 'results'],
     'service configuration',
   )
 }
@@ -531,21 +473,12 @@ export async function fetchServiceConfigurations(): Promise<
  *
  * Fetches available categories.
  */
-export async function fetchConfigurationCategories(): Promise<
-  CategoryOption[]
-> {
-  const response = await axiosClient.get(
-    ENDPOINTS.categories.list,
-  )
+export async function fetchConfigurationCategories(): Promise<CategoryOption[]> {
+  const response = await axiosClient.get(ENDPOINTS.categories.list)
 
   return extractArray<CategoryOption>(
     response,
-    [
-      'categories',
-      'items',
-      'content',
-      'results',
-    ],
+    ['categories', 'items', 'content', 'results'],
     'category',
   )
 }
@@ -559,25 +492,12 @@ export async function fetchConfigurationCategories(): Promise<
  *
  * Fetches tasks belonging to a category.
  */
-export async function fetchCategoryTasks(
-  categoryId: string | number,
-): Promise<TaskOption[]> {
+export async function fetchCategoryTasks(categoryId: string | number): Promise<TaskOption[]> {
   validateId(categoryId, 'category ID')
 
-  const response = await axiosClient.get(
-    ENDPOINTS.categories.tasks(categoryId),
-  )
+  const response = await axiosClient.get(ENDPOINTS.categories.tasks(categoryId))
 
-  return extractArray<TaskOption>(
-    response,
-    [
-      'tasks',
-      'items',
-      'content',
-      'results',
-    ],
-    'task',
-  )
+  return extractArray<TaskOption>(response, ['tasks', 'items', 'content', 'results'], 'task')
 }
 
 /* -------------------------------------------------------------------------- */
@@ -601,12 +521,7 @@ export async function fetchServiceConfiguration(
   validateId(categoryId, 'category ID')
   validateId(taskId, 'task ID')
 
-  const response = await axiosClient.get(
-    ENDPOINTS.serviceConfigurations.detail(
-      categoryId,
-      taskId,
-    ),
-  )
+  const response = await axiosClient.get(ENDPOINTS.serviceConfigurations.detail(categoryId, taskId))
 
   return extractConfigurationDetail(response)
 }
@@ -629,16 +544,11 @@ export async function createServiceConfigurationDraft(
   validateId(taskId, 'task ID')
 
   if (!payload) {
-    throw new Error(
-      'Service configuration draft data is required.',
-    )
+    throw new Error('Service configuration draft data is required.')
   }
 
   const response = await axiosClient.post(
-    ENDPOINTS.serviceConfigurations.createDraft(
-      categoryId,
-      taskId,
-    ),
+    ENDPOINTS.serviceConfigurations.createDraft(categoryId, taskId),
     payload,
   )
 
@@ -666,17 +576,11 @@ export async function updateServiceConfigurationDraft(
   const parsedRevision = validateRevision(revision)
 
   if (!payload) {
-    throw new Error(
-      'Service configuration draft data is required.',
-    )
+    throw new Error('Service configuration draft data is required.')
   }
 
   const response = await axiosClient.put(
-    ENDPOINTS.serviceConfigurations.editDraft(
-      categoryId,
-      taskId,
-      parsedRevision,
-    ),
+    ENDPOINTS.serviceConfigurations.editDraft(categoryId, taskId, parsedRevision),
     payload,
   )
 
@@ -706,19 +610,13 @@ export async function publishServiceConfiguration(
   const parsedRevision = validateRevision(revision)
 
   if (!payload) {
-    throw new Error(
-      'Publish configuration data is required.',
-    )
+    throw new Error('Publish configuration data is required.')
   }
 
   validateExpectedVersion(payload.expectedVersion)
 
   const response = await axiosClient.post(
-    ENDPOINTS.serviceConfigurations.publish(
-      categoryId,
-      taskId,
-      parsedRevision,
-    ),
+    ENDPOINTS.serviceConfigurations.publish(categoryId, taskId, parsedRevision),
     {
       expectedVersion: payload.expectedVersion,
     },
@@ -747,18 +645,13 @@ export async function deactivateServiceConfiguration(
   validateId(taskId, 'task ID')
 
   if (!payload) {
-    throw new Error(
-      'Deactivate configuration data is required.',
-    )
+    throw new Error('Deactivate configuration data is required.')
   }
 
   validateExpectedVersion(payload.expectedVersion)
 
   const response = await axiosClient.post(
-    ENDPOINTS.serviceConfigurations.deactivate(
-      categoryId,
-      taskId,
-    ),
+    ENDPOINTS.serviceConfigurations.deactivate(categoryId, taskId),
     {
       expectedVersion: payload.expectedVersion,
     },

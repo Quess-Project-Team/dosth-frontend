@@ -4730,7 +4730,6 @@
 //   )
 // }
 
-
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -5005,8 +5004,7 @@ export default function Categories() {
   const activeCategoriesCount = categories.filter((category) => category.active).length
 
   const avgHourlyRate = Math.round(
-    categories.reduce((acc, category) => acc + category.baseHourlyRate, 0) /
-      (totalCategories || 1),
+    categories.reduce((acc, category) => acc + category.baseHourlyRate, 0) / (totalCategories || 1),
   )
 
   const avgCommission = Math.round(
@@ -5014,10 +5012,7 @@ export default function Categories() {
       (totalCategories || 1),
   )
 
-  const totalHelpers = categories.reduce(
-    (acc, category) => acc + category.activeHelpersCount,
-    0,
-  )
+  const totalHelpers = categories.reduce((acc, category) => acc + category.activeHelpersCount, 0)
 
   const calcHelperRate = (rate: number, commission: number | '') => {
     if (commission === '' || !Number.isFinite(rate)) return 0
@@ -5102,9 +5097,7 @@ export default function Categories() {
       )
 
       setEditingCategory((prev) =>
-        prev
-          ? { ...prev, imageObjectKey: undefined, imageMediaType: undefined }
-          : null,
+        prev ? { ...prev, imageObjectKey: undefined, imageMediaType: undefined } : null,
       )
 
       setNotice(`Image removed from "${category.name}".`)
@@ -5457,10 +5450,7 @@ export default function Categories() {
 
         await loadData(false)
 
-        setNotice(
-          partialFailure ||
-            `Category "${trimmedName}" updated successfully.`,
-        )
+        setNotice(partialFailure || `Category "${trimmedName}" updated successfully.`)
       } else {
         const created = await createCategory({
           name: trimmedName,
@@ -5490,10 +5480,7 @@ export default function Categories() {
 
         await loadData(false)
 
-        setNotice(
-          partialFailure ||
-            `Category "${trimmedName}" created successfully.`,
-        )
+        setNotice(partialFailure || `Category "${trimmedName}" created successfully.`)
       }
 
       setIsModalOpen(false)
@@ -6196,7 +6183,9 @@ export default function Categories() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="cat-metric-value">{loading ? '—' : formatCurrency(avgHourlyRate)}</span>
+            <span className="cat-metric-value">
+              {loading ? '—' : formatCurrency(avgHourlyRate)}
+            </span>
             <span className="cat-muted ml-1 text-[11px]">/ hour</span>
           </div>
         </div>
@@ -6361,7 +6350,10 @@ export default function Categories() {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                      <h3
+                        className="truncate text-sm font-extrabold"
+                        style={{ color: 'var(--cat-text)' }}
+                      >
                         {cat.name}
                       </h3>
                       <p className="cat-muted mt-1 truncate text-[11px]">ID: #{cat.id}</p>
@@ -6385,9 +6377,14 @@ export default function Categories() {
                   {cat.description || 'No description provided.'}
                 </p>
 
-                <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl p-3.5" style={{ background: 'var(--cat-bg)' }}>
+                <div
+                  className="mt-4 grid grid-cols-2 gap-2 rounded-xl p-3.5"
+                  style={{ background: 'var(--cat-bg)' }}
+                >
                   <div className="min-w-0">
-                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">Hourly Rate</p>
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Hourly Rate
+                    </p>
                     <p className="mt-1 text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
                       {formatCurrency(cat.baseHourlyRate)}
                       <span className="cat-muted text-[10px]">/hr</span>
@@ -6395,26 +6392,43 @@ export default function Categories() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">Commission</p>
-                    <p className="cat-ember-text mt-1 text-sm font-extrabold">{cat.commissionPercent}%</p>
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Commission
+                    </p>
+                    <p className="cat-ember-text mt-1 text-sm font-extrabold">
+                      {cat.commissionPercent}%
+                    </p>
                   </div>
 
-                  <div className="min-w-0 border-t pt-2" style={{ borderColor: 'var(--cat-border)' }}>
-                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">Minimum Hours</p>
+                  <div
+                    className="min-w-0 border-t pt-2"
+                    style={{ borderColor: 'var(--cat-border)' }}
+                  >
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Minimum Hours
+                    </p>
                     <p className="mt-1 text-sm font-bold" style={{ color: 'var(--cat-text)' }}>
                       {cat.minimumHours} hr(s)
                     </p>
                   </div>
 
-                  <div className="min-w-0 border-t pt-2" style={{ borderColor: 'var(--cat-border)' }}>
-                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">Helper Payout</p>
+                  <div
+                    className="min-w-0 border-t pt-2"
+                    style={{ borderColor: 'var(--cat-border)' }}
+                  >
+                    <p className="cat-muted text-[10px] font-semibold uppercase tracking-wide">
+                      Helper Payout
+                    </p>
                     <p className="mt-1 text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
                       {formatCurrency(helperRate)}/hr
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-auto flex items-center justify-between gap-2 border-t pt-4" style={{ borderColor: 'var(--cat-border)' }}>
+                <div
+                  className="mt-auto flex items-center justify-between gap-2 border-t pt-4"
+                  style={{ borderColor: 'var(--cat-border)' }}
+                >
                   <span className="cat-muted min-w-0 truncate text-[11px]">
                     <Users className="mr-1 inline h-3.5 w-3.5" />
                     {cat.activeHelpersCount} Helpers
@@ -6481,7 +6495,9 @@ export default function Categories() {
                 return (
                   <tr key={cat.id}>
                     <td>
-                      <div className="font-bold" style={{ color: 'var(--cat-text)' }}>{cat.name}</div>
+                      <div className="font-bold" style={{ color: 'var(--cat-text)' }}>
+                        {cat.name}
+                      </div>
                       <div className="cat-muted mt-1 text-[10px]">#{cat.id}</div>
                     </td>
                     <td className="font-bold">{formatCurrency(cat.baseHourlyRate)}</td>
@@ -6500,7 +6516,11 @@ export default function Categories() {
                           cat.active ? 'cat-status-active' : 'cat-status-inactive'
                         }`}
                       >
-                        {statusBusyId === cat.id ? 'Updating...' : cat.active ? 'Active' : 'Inactive'}
+                        {statusBusyId === cat.id
+                          ? 'Updating...'
+                          : cat.active
+                            ? 'Active'
+                            : 'Inactive'}
                       </button>
                     </td>
                     <td>
@@ -6565,9 +6585,15 @@ export default function Categories() {
               >
                 <div className="cat-modal-header">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="cat-icon h-10 w-10"><Tag className="h-5 w-5" /></div>
+                    <div className="cat-icon h-10 w-10">
+                      <Tag className="h-5 w-5" />
+                    </div>
                     <div className="min-w-0">
-                      <h2 id="category-modal-title" className="text-base font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                      <h2
+                        id="category-modal-title"
+                        className="text-base font-extrabold"
+                        style={{ color: 'var(--cat-text)' }}
+                      >
                         {editingCategory ? 'Edit Category & Pricing' : 'Add New Category'}
                       </h2>
                       <p className="cat-muted mt-0.5 text-[11px]">
@@ -6575,7 +6601,13 @@ export default function Categories() {
                       </p>
                     </div>
                   </div>
-                  <button type="button" onClick={closeCategoryModal} disabled={isSubmitting} className="cat-action" aria-label="Close category modal">
+                  <button
+                    type="button"
+                    onClick={closeCategoryModal}
+                    disabled={isSubmitting}
+                    className="cat-action"
+                    aria-label="Close category modal"
+                  >
                     <X className="h-5 w-5" />
                   </button>
                 </div>
@@ -6583,7 +6615,9 @@ export default function Categories() {
                 <form onSubmit={handleSubmit} className="cat-modal-form">
                   <div className="cat-modal-body space-y-5">
                     <div>
-                      <label htmlFor="category-name" className="cat-label">Category Name *</label>
+                      <label htmlFor="category-name" className="cat-label">
+                        Category Name *
+                      </label>
                       <input
                         id="category-name"
                         type="text"
@@ -6611,12 +6645,16 @@ export default function Categories() {
                         aria-invalid={Boolean(formNameError)}
                       />
                       {formNameError && (
-                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{formNameError}</p>
+                        <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                          {formNameError}
+                        </p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="category-description" className="cat-label">Description</label>
+                      <label htmlFor="category-description" className="cat-label">
+                        Description
+                      </label>
                       <textarea
                         id="category-description"
                         rows={3}
@@ -6632,23 +6670,33 @@ export default function Categories() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="category-order" className="cat-label">Display Order</label>
+                        <label htmlFor="category-order" className="cat-label">
+                          Display Order
+                        </label>
                         <input
                           id="category-order"
                           type="number"
                           min={0}
                           step={1}
                           value={formDisplayOrder}
-                          onChange={(event) => setFormDisplayOrder(Math.max(0, Number(event.target.value) || 0))}
+                          onChange={(event) =>
+                            setFormDisplayOrder(Math.max(0, Number(event.target.value) || 0))
+                          }
                           className="cat-input"
                         />
                       </div>
                       <div>
-                        <label className="cat-label" htmlFor="category-image">Category Image</label>
+                        <label className="cat-label" htmlFor="category-image">
+                          Category Image
+                        </label>
                         <label className="cat-secondary-button w-full cursor-pointer">
                           <Upload className="h-4 w-4" />
                           <span className="max-w-[200px] truncate">
-                            {formImage ? formImage.name : editingCategory ? 'Replace image' : 'Upload image'}
+                            {formImage
+                              ? formImage.name
+                              : editingCategory
+                                ? 'Replace image'
+                                : 'Upload image'}
                           </span>
                           <input
                             id="category-image"
@@ -6682,7 +6730,10 @@ export default function Categories() {
                         <div className="cat-icon h-14 w-14 overflow-hidden">
                           {editingCategory.imageObjectKey ? (
                             <CatalogMediaImage
-                              src={getCategoryImageUrl(editingCategory.id, editingCategory.imageObjectKey)}
+                              src={getCategoryImageUrl(
+                                editingCategory.id,
+                                editingCategory.imageObjectKey,
+                              )}
                               alt={`${editingCategory.name} category`}
                               loading="eager"
                               fallback={<ImageIcon className="h-5 w-5" />}
@@ -6692,7 +6743,9 @@ export default function Categories() {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold" style={{ color: 'var(--cat-text)' }}>Current category image</p>
+                          <p className="text-xs font-bold" style={{ color: 'var(--cat-text)' }}>
+                            Current category image
+                          </p>
                           <p className="cat-muted mt-1 text-[10px]">Catalog media image</p>
                         </div>
                         <button
@@ -6712,7 +6765,9 @@ export default function Categories() {
                         <button
                           type="button"
                           onClick={() => void handleCategoryImageRemove()}
-                          disabled={categoryImageBusy || isSubmitting || !editingCategory.imageObjectKey}
+                          disabled={
+                            categoryImageBusy || isSubmitting || !editingCategory.imageObjectKey
+                          }
                           className="cat-secondary-button text-red-600"
                         >
                           {categoryImageBusy ? 'Removing...' : 'Remove Image'}
@@ -6723,7 +6778,9 @@ export default function Categories() {
                     {/* Pricing configuration */}
                     <div className="cat-soft-panel p-4">
                       <div className="mb-3 flex items-center gap-2">
-                        <div className="cat-icon h-8 w-8"><DollarSign className="h-4 w-4" /></div>
+                        <div className="cat-icon h-8 w-8">
+                          <DollarSign className="h-4 w-4" />
+                        </div>
                         <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
                           Pricing Configuration
                         </h3>
@@ -6731,7 +6788,9 @@ export default function Categories() {
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                          <label htmlFor="category-rate" className="cat-label">Base Rate (₹/hr) *</label>
+                          <label htmlFor="category-rate" className="cat-label">
+                            Base Rate (₹/hr) *
+                          </label>
                           <input
                             id="category-rate"
                             type="number"
@@ -6740,14 +6799,18 @@ export default function Categories() {
                             required
                             value={formRate}
                             onChange={(event) => {
-                              setFormRate(event.target.value === '' ? 0 : Number(event.target.value))
+                              setFormRate(
+                                event.target.value === '' ? 0 : Number(event.target.value),
+                              )
                               setFormError(null)
                             }}
                             className="cat-input"
                           />
                         </div>
                         <div>
-                          <label htmlFor="category-min-hours" className="cat-label">Min Hours *</label>
+                          <label htmlFor="category-min-hours" className="cat-label">
+                            Min Hours *
+                          </label>
                           <input
                             id="category-min-hours"
                             type="number"
@@ -6756,14 +6819,18 @@ export default function Categories() {
                             required
                             value={formMinHours}
                             onChange={(event) => {
-                              setFormMinHours(event.target.value === '' ? 0 : Number(event.target.value))
+                              setFormMinHours(
+                                event.target.value === '' ? 0 : Number(event.target.value),
+                              )
                               setFormError(null)
                             }}
                             className="cat-input"
                           />
                         </div>
                         <div>
-                          <label htmlFor="category-commission" className="cat-label">Commission % *</label>
+                          <label htmlFor="category-commission" className="cat-label">
+                            Commission % *
+                          </label>
                           <input
                             id="category-commission"
                             type="number"
@@ -6786,7 +6853,9 @@ export default function Categories() {
                         className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
                         style={{ borderColor: 'var(--cat-border)', background: 'var(--cat-card)' }}
                       >
-                        <span className="cat-muted text-xs font-semibold">Calculated Helper Payout</span>
+                        <span className="cat-muted text-xs font-semibold">
+                          Calculated Helper Payout
+                        </span>
                         <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
                           {formCommission === '' || formRate <= 0
                             ? '—'
@@ -6795,7 +6864,10 @@ export default function Categories() {
                       </div>
                     </div>
 
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold" style={{ color: 'var(--cat-text)' }}>
+                    <label
+                      className="flex cursor-pointer items-center gap-2 text-xs font-semibold"
+                      style={{ color: 'var(--cat-text)' }}
+                    >
                       <input
                         type="checkbox"
                         checked={formActive}
@@ -6825,11 +6897,17 @@ export default function Categories() {
                         <div className="min-w-0 text-xs leading-5">
                           <p style={{ color: 'var(--cat-text)' }}>
                             <label htmlFor="accept-policies">I agree to the </label>
-                            <Link to={ROUTE_PATHS.termsAndConditions} className="cat-primary-text font-bold underline underline-offset-2">
+                            <Link
+                              to={ROUTE_PATHS.termsAndConditions}
+                              className="cat-primary-text font-bold underline underline-offset-2"
+                            >
                               Terms &amp; Conditions
                             </Link>
                             {' and '}
-                            <Link to={ROUTE_PATHS.privacyPolicy} className="cat-primary-text font-bold underline underline-offset-2">
+                            <Link
+                              to={ROUTE_PATHS.privacyPolicy}
+                              className="cat-primary-text font-bold underline underline-offset-2"
+                            >
                               Privacy Policy
                             </Link>
                             .
@@ -6899,9 +6977,15 @@ export default function Categories() {
               >
                 <div className="cat-modal-header">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="cat-icon h-10 w-10"><Layers className="h-5 w-5" /></div>
+                    <div className="cat-icon h-10 w-10">
+                      <Layers className="h-5 w-5" />
+                    </div>
                     <div className="min-w-0">
-                      <h2 id="task-modal-title" className="text-base font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                      <h2
+                        id="task-modal-title"
+                        className="text-base font-extrabold"
+                        style={{ color: 'var(--cat-text)' }}
+                      >
                         Task Management
                       </h2>
                       <p className="cat-muted mt-0.5 truncate text-[11px]">
@@ -6927,7 +7011,11 @@ export default function Categories() {
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{taskError}</span>
                       </div>
-                      <button type="button" onClick={() => setTaskError(null)} aria-label="Dismiss task error">
+                      <button
+                        type="button"
+                        onClick={() => setTaskError(null)}
+                        aria-label="Dismiss task error"
+                      >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
@@ -6936,12 +7024,18 @@ export default function Categories() {
                   {!isTaskFormOpen && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>Category Tasks</h3>
+                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                          Category Tasks
+                        </h3>
                         <p className="cat-muted mt-1 text-[11px]">
                           Add and maintain the tasks available under this category.
                         </p>
                       </div>
-                      <button type="button" onClick={() => openTaskEditor()} className="cat-primary-button">
+                      <button
+                        type="button"
+                        onClick={() => openTaskEditor()}
+                        className="cat-primary-button"
+                      >
                         <Plus className="h-4 w-4" />
                         Add Task
                       </button>
@@ -6952,14 +7046,18 @@ export default function Categories() {
                   {isTaskFormOpen && (
                     <div className="cat-soft-panel space-y-4 p-4">
                       <div className="flex items-center gap-2">
-                        <div className="cat-icon h-8 w-8"><Edit2 className="h-4 w-4" /></div>
+                        <div className="cat-icon h-8 w-8">
+                          <Edit2 className="h-4 w-4" />
+                        </div>
                         <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
                           {taskEditor ? 'Edit Task' : 'Create New Task'}
                         </h3>
                       </div>
 
                       <div>
-                        <label htmlFor="task-name" className="cat-label">Task Name *</label>
+                        <label htmlFor="task-name" className="cat-label">
+                          Task Name *
+                        </label>
                         <input
                           id="task-name"
                           type="text"
@@ -6975,7 +7073,9 @@ export default function Categories() {
                       </div>
 
                       <div>
-                        <label htmlFor="task-description" className="cat-label">Description</label>
+                        <label htmlFor="task-description" className="cat-label">
+                          Description
+                        </label>
                         <textarea
                           id="task-description"
                           rows={3}
@@ -6988,18 +7088,25 @@ export default function Categories() {
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                          <label htmlFor="task-order" className="cat-label">Display Order</label>
+                          <label htmlFor="task-order" className="cat-label">
+                            Display Order
+                          </label>
                           <input
                             id="task-order"
                             type="number"
                             min={0}
                             step={1}
                             value={taskDisplayOrder}
-                            onChange={(event) => setTaskDisplayOrder(Math.max(0, Number(event.target.value) || 0))}
+                            onChange={(event) =>
+                              setTaskDisplayOrder(Math.max(0, Number(event.target.value) || 0))
+                            }
                             className="cat-input"
                           />
                         </div>
-                        <label className="flex cursor-pointer items-center gap-2 self-center pt-2 text-xs font-semibold" style={{ color: 'var(--cat-text)' }}>
+                        <label
+                          className="flex cursor-pointer items-center gap-2 self-center pt-2 text-xs font-semibold"
+                          style={{ color: 'var(--cat-text)' }}
+                        >
                           <input
                             type="checkbox"
                             checked={taskActive}
@@ -7010,7 +7117,10 @@ export default function Categories() {
                         </label>
                       </div>
 
-                      <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end" style={{ borderColor: 'var(--cat-border)' }}>
+                      <div
+                        className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end"
+                        style={{ borderColor: 'var(--cat-border)' }}
+                      >
                         <button
                           type="button"
                           onClick={() => {
@@ -7043,9 +7153,12 @@ export default function Categories() {
                   <div>
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>Existing Tasks</h3>
+                        <h3 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                          Existing Tasks
+                        </h3>
                         <p className="cat-muted mt-1 text-[11px]">
-                          {categoryTasks.length} task{categoryTasks.length === 1 ? '' : 's'} configured
+                          {categoryTasks.length} task{categoryTasks.length === 1 ? '' : 's'}{' '}
+                          configured
                         </p>
                       </div>
                       <button
@@ -7054,7 +7167,9 @@ export default function Categories() {
                         disabled={tasksLoading}
                         className="cat-secondary-button"
                       >
-                        <RefreshCw className={`h-3.5 w-3.5 ${tasksLoading ? 'animate-spin' : ''}`} />
+                        <RefreshCw
+                          className={`h-3.5 w-3.5 ${tasksLoading ? 'animate-spin' : ''}`}
+                        />
                         Refresh
                       </button>
                     </div>
@@ -7066,11 +7181,21 @@ export default function Categories() {
                       </div>
                     ) : categoryTasks.length === 0 ? (
                       <div className="cat-soft-panel flex min-h-40 flex-col items-center justify-center p-6 text-center">
-                        <div className="cat-icon mb-3 h-12 w-12"><Layers className="h-5 w-5" /></div>
-                        <p className="text-sm font-bold" style={{ color: 'var(--cat-text)' }}>No tasks found</p>
-                        <p className="cat-muted mt-1 text-xs">Add your first task to this category.</p>
+                        <div className="cat-icon mb-3 h-12 w-12">
+                          <Layers className="h-5 w-5" />
+                        </div>
+                        <p className="text-sm font-bold" style={{ color: 'var(--cat-text)' }}>
+                          No tasks found
+                        </p>
+                        <p className="cat-muted mt-1 text-xs">
+                          Add your first task to this category.
+                        </p>
                         {!isTaskFormOpen && (
-                          <button type="button" onClick={() => openTaskEditor()} className="cat-primary-button mt-4">
+                          <button
+                            type="button"
+                            onClick={() => openTaskEditor()}
+                            className="cat-primary-button mt-4"
+                          >
                             <Plus className="h-4 w-4" />
                             Add Task
                           </button>
@@ -7097,12 +7222,17 @@ export default function Categories() {
 
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="text-sm font-extrabold" style={{ color: 'var(--cat-text)' }}>
+                                <h4
+                                  className="text-sm font-extrabold"
+                                  style={{ color: 'var(--cat-text)' }}
+                                >
                                   {task.name}
                                 </h4>
-                                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                                  task.active ? 'cat-status-active' : 'cat-status-inactive'
-                                }`}>
+                                <span
+                                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                                    task.active ? 'cat-status-active' : 'cat-status-inactive'
+                                  }`}
+                                >
                                   {task.active ? 'Active' : 'Inactive'}
                                 </span>
                               </div>
@@ -7115,11 +7245,15 @@ export default function Categories() {
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                              <label className={`cat-secondary-button cursor-pointer ${
-                                taskImageBusyId !== null ? 'pointer-events-none opacity-50' : ''
-                              }`}>
+                              <label
+                                className={`cat-secondary-button cursor-pointer ${
+                                  taskImageBusyId !== null ? 'pointer-events-none opacity-50' : ''
+                                }`}
+                              >
                                 <Upload className="h-3.5 w-3.5" />
-                                {taskImageBusyId === String(task.id) ? 'Working...' : 'Upload Image'}
+                                {taskImageBusyId === String(task.id)
+                                  ? 'Working...'
+                                  : 'Upload Image'}
                                 <input
                                   type="file"
                                   accept="image/png,image/jpeg"
