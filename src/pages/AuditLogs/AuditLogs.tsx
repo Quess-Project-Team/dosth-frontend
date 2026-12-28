@@ -963,13 +963,18 @@ export default function AuditLogs() {
   }
 
   return (
-    <div className="audit-logs-page w-full space-y-6 px-4 py-6 text-slate-900 dark:text-slate-100 sm:px-6 lg:px-8 lg:py-8">
-      {/* Header */}
-      <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
-            <ClipboardList className="h-6 w-6" />
-          </div>
+    //   <div className="audit-logs-page space-y-5 text-slate-900 dark:text-slate-100">
+    // return (
+    <div className="admin-page-background min-h-screen p-4 sm:p-6">
+      {/* Page Header */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-gradient-to-r from-[#F2F6FF] via-white to-[#EDF3FF] p-4 shadow-sm dark:border-[#34445E] dark:from-[#202D43] dark:via-[#202D43] dark:to-[#263852]">
+        <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-blue-200/30 blur-3xl dark:bg-blue-500/10" />
+
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <ClipboardList className="h-6 w-6" />
+            </div>
 
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">

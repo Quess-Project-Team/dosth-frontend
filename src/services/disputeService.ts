@@ -6,10 +6,23 @@ import type {
   UpdateDisputePayload,
 } from '../types/dispute.types'
 
+// export interface QueryDisputesParams {
+//   page?: number
+//   size?: number
+//   status?: string[]
+//   raisedByRole?: string
+//   bookingId?: number
+//   createdFrom?: string
+//   createdTo?: string
+//   sortBy?: string
+//   direction?: 'ASC' | 'DESC'
+// }
+
 export interface QueryDisputesParams {
   page?: number
   size?: number
   status?: string[]
+  category?: string
   raisedByRole?: string
   bookingId?: number
   createdFrom?: string
@@ -23,10 +36,19 @@ export async function getDisputes(params?: QueryDisputesParams): Promise<Dispute
     page: params?.page ?? 0,
     size: params?.size ?? 50,
   }
+  // if (params?.status && params.status.length === 1) queryParams.status = params.status[0]
+  // else if (params?.status && params.status.length > 1) queryParams.status = params.status
+  // if (params?.raisedByRole && params.raisedByRole !== 'ALL')
+  //   queryParams.raisedByRole = params.raisedByRole
+
   if (params?.status && params.status.length === 1) queryParams.status = params.status[0]
   else if (params?.status && params.status.length > 1) queryParams.status = params.status
+
+  if (params?.category && params.category !== 'ALL') queryParams.category = params.category
+
   if (params?.raisedByRole && params.raisedByRole !== 'ALL')
     queryParams.raisedByRole = params.raisedByRole
+
   if (params?.bookingId) queryParams.bookingId = params.bookingId
   if (params?.createdFrom) queryParams.createdFrom = params.createdFrom
   if (params?.createdTo) queryParams.createdTo = params.createdTo

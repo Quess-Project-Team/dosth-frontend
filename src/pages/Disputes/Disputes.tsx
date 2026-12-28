@@ -836,6 +836,8 @@
 //   )
 // }
 
+import { getApiErrorMessage } from '../../utils/apiError'
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useNavigate } from 'react-router-dom'
@@ -855,6 +857,7 @@ import {
 } from 'lucide-react'
 
 import { getDisputes, getDispute, updateDispute } from '../../services/disputeService'
+import { getBookingDetail } from '../../services/bookingService'
 
 import type { DisputeDetailResponse, DisputeListItem } from '../../types/dispute.types'
 
@@ -863,7 +866,7 @@ type DisputeStatusFilter = 'ALL' | 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'REJECTED
 
 type RoleFilter = 'ALL' | 'CUSTOMER' | 'HELPER'
 
-const DISPUTE_PAGE_SIZE = 10
+const DISPUTE_PAGE_SIZE = 20
 
 const STATUS_FILTERS: {
   value: DisputeStatusFilter
@@ -875,29 +878,6 @@ const STATUS_FILTERS: {
   { value: 'RESOLVED', label: 'Resolved' },
   { value: 'REJECTED', label: 'Rejected' },
 ]
-
-function getErrorMessage(err: unknown): string {
-  if (!err || typeof err !== 'object') {
-    return 'Something went wrong. Please try again.'
-  }
-
-  const error = err as {
-    message?: string
-    response?: {
-      data?: {
-        message?: string
-        detail?: string
-      }
-    }
-  }
-
-  return (
-    error.response?.data?.message ||
-    error.response?.data?.detail ||
-    error.message ||
-    'Something went wrong. Please try again.'
-  )
-}
 
 function formatStatus(status: string): string {
   if (status === 'IN_REVIEW') return 'UNDER REVIEW'
@@ -980,6 +960,10 @@ export default function Disputes() {
   const [totalPages, setTotalPages] = useState(0)
   const [totalElements, setTotalElements] = useState(0)
 
+  const startItem = totalElements === 0 ? 0 : currentPage * DISPUTE_PAGE_SIZE + 1
+
+  const endItem = Math.min((currentPage + 1) * DISPUTE_PAGE_SIZE, totalElements)
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -1058,12 +1042,21 @@ export default function Disputes() {
       const apiRole = roleFilter === 'ALL' ? undefined : roleFilter
 
       const [filteredResponse, allResponse] = await Promise.all([
+        // getDisputes({
+        //   page: currentPage,
+        //   size: DISPUTE_PAGE_SIZE,
+        //   status: apiStatus ? [apiStatus] : undefined,
+        //   raisedByRole: apiRole,
+        // }),
+
         getDisputes({
           page: currentPage,
           size: DISPUTE_PAGE_SIZE,
           status: apiStatus ? [apiStatus] : undefined,
           raisedByRole: apiRole,
+          category: categoryFilter === 'ALL' ? undefined : categoryFilter,
         }),
+
         getDisputes({
           page: 0,
           size: 100,
@@ -1071,16 +1064,18 @@ export default function Disputes() {
       ])
 
       setDisputes(filteredResponse.content ?? [])
-      setTotalPages(filteredResponse.totalPages ?? 0)
+      // setTotalPages(filteredResponse.totalPages ?? 0)
+      setTotalPages(Math.ceil(filteredResponse.totalElements / DISPUTE_PAGE_SIZE))
       setTotalElements(filteredResponse.totalElements ?? 0)
 
       setAllDisputes(allResponse.content ?? [])
     } catch (err: unknown) {
-      setError(getErrorMessage(err))
+      setError(getApiErrorMessage(err))
     } finally {
       setLoading(false)
     }
-  }, [statusFilter, roleFilter, currentPage])
+    // }, [statusFilter, roleFilter, currentPage])
+  }, [statusFilter, roleFilter, categoryFilter, currentPage])
 
   useEffect(() => {
     void fetchDisputeList()
@@ -1101,14 +1096,34 @@ export default function Disputes() {
     setNote('')
 
     try {
+      // Step 1: Fetch dispute details.
       const response = await getDispute(id)
-      setDetail(response)
+
+      // Step 2: Fetch customer and helper details using booking ID.
+      let enrichedResponse: DisputeDetailResponse = response
+
+      try {
+        const bookingResponse = await getBookingDetail(response.dispute.bookingId)
+
+        // Step 3: Add customer and helper information.
+        enrichedResponse = {
+          ...response,
+          customer: bookingResponse.customer,
+          helper: bookingResponse.helper ?? null,
+        }
+      } catch {
+        // Keep dispute details available even if booking details fail.
+        setNotice('Dispute loaded, but customer and helper information could not be loaded.')
+      }
+
+      // Step 4: Display the enriched dispute details.
+      setDetail(enrichedResponse)
 
       if (response.allowedNextStatuses && response.allowedNextStatuses.length > 0) {
         setNextStatus(response.allowedNextStatuses[0])
       }
     } catch (err: unknown) {
-      setNotice(`Could not load dispute details: ${getErrorMessage(err)}`)
+      setNotice(`Could not load dispute details: ${getApiErrorMessage(err)}`)
     } finally {
       setDetailLoading(false)
     }
@@ -1151,7 +1166,7 @@ export default function Disputes() {
 
       await fetchDisputeList()
     } catch (err: unknown) {
-      setNotice(`Error: ${getErrorMessage(err)}`)
+      setNotice(`Error: ${getApiErrorMessage(err)}`)
     } finally {
       setSubmittingAction(false)
     }
@@ -1174,24 +1189,38 @@ export default function Disputes() {
   // }, [disputes, search])
 
   // Search and filter disputes by ID, category and raised-by details.
+  // const filtered = useMemo(() => {
+  //   const query = search.toLowerCase().trim()
+
+  //   return disputes.filter((dispute) => {
+  //     const matchesSearch =
+  //       !query ||
+  //       String(dispute.id).includes(query) ||
+  //       String(dispute.bookingId).includes(query) ||
+  //       dispute.reasonSummary?.toLowerCase().includes(query) ||
+  //       dispute.raisedBy?.fullName?.toLowerCase().includes(query)
+
+  //     const disputeCategory = dispute.category || dispute.categoryName || 'GENERAL'
+
+  //     const matchesCategory = categoryFilter === 'ALL' || disputeCategory === categoryFilter
+
+  //     return matchesSearch && matchesCategory
+  //   })
+  // }, [disputes, search, categoryFilter])
+
   const filtered = useMemo(() => {
     const query = search.toLowerCase().trim()
 
     return disputes.filter((dispute) => {
-      const matchesSearch =
+      return (
         !query ||
         String(dispute.id).includes(query) ||
         String(dispute.bookingId).includes(query) ||
         dispute.reasonSummary?.toLowerCase().includes(query) ||
         dispute.raisedBy?.fullName?.toLowerCase().includes(query)
-
-      const disputeCategory = dispute.category || dispute.categoryName || 'GENERAL'
-
-      const matchesCategory = categoryFilter === 'ALL' || disputeCategory === categoryFilter
-
-      return matchesSearch && matchesCategory
+      )
     })
-  }, [disputes, search, categoryFilter])
+  }, [disputes, search])
 
   // Statistics use the complete dispute list.
   const totalCount = allDisputes.length
@@ -1209,6 +1238,7 @@ export default function Disputes() {
   //
 
   const resolvedCount = allDisputes.filter((dispute) => dispute.status === 'RESOLVED').length
+  const rejectedCount = allDisputes.filter((dispute) => dispute.status === 'REJECTED').length
 
   return (
     <div className="min-h-full space-y-6 bg-[#F2F6FC] p-4 text-[#17243D] transition-colors duration-200 dark:bg-[#17243A] dark:text-[#E7EDF7] md:p-6">
@@ -1286,7 +1316,8 @@ export default function Disputes() {
       )}
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"> */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {/* Total Disputes */}
         <div className={`${cardClassName} p-5`}>
           <div className="flex items-center gap-4">
@@ -1356,90 +1387,56 @@ export default function Disputes() {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Search and Filters */}
-      {/* <div
-  className={`${cardClassName} grid grid-cols-1 items-center gap-4 p-4 xl:grid-cols-[minmax(260px,1fr)_auto_180px_180px] xl:gap-5`}
-></div>
-        {/* Search
-        <div className="relative w-full min-w-0">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8492A8] dark:text-[#9AAAC0]" />
+        {/* Rejected */}
+        <div className={`${cardClassName} p-5`}>
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              <AlertCircle className="h-7 w-7" />
+            </div>
 
-          <input
-            type="search"
-            placeholder="Search dispute or booking ID..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search disputes"
-            className={`${inputClassName} py-3 pl-10`}
-          />
-        </div>
-
-        {/* Status Filters
-        <div className="w-full min-w-0 overflow-x-auto xl:w-auto">
-          <div className="flex w-max min-w-full items-center gap-1 rounded-xl border border-[#E1E9F3] bg-[#F5F8FC] p-1 dark:border-[#3A4A63] dark:bg-[#19283F] xl:min-w-0">
-            {STATUS_FILTERS.map((filter) => {
-              const isActive = statusFilter === filter.value
-
-              return (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() => setStatusFilter(filter.value)}
-                  aria-pressed={isActive}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-semibold transition-all duration-200 ${
-                    isActive
-                      ? 'text-white shadow-sm'
-                      : 'text-[#65748B] hover:bg-white hover:text-[#24344D] dark:text-[#B4C0D1] dark:hover:bg-[#2A3A53] dark:hover:text-white'
-                  }`}
-                  style={
-                    isActive
-                      ? { backgroundColor: 'var(--primary-color)' }
-                      : undefined
-                  }
-                >
-                  {filter.label}
-                </button>
-              )
-            })}
+            <div>
+              <p className="text-sm font-medium text-[#718097] dark:text-[#AAB8CC]">Rejected</p>
+              <p className="mt-1 text-3xl font-bold text-rose-700 dark:text-rose-300">
+                {rejectedCount}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Role Filter
-        <div className="w-full min-w-0">
-          <select
-            value={roleFilter}
-            onChange={(event) =>
-              setRoleFilter(event.target.value as RoleFilter)
-            }
-            aria-label="Filter disputes by role"
-            className={`${inputClassName} cursor-pointer py-3`}
-          >
-            <option value="ALL">All Roles</option>
-            <option value="CUSTOMER">Customer</option>
-            <option value="HELPER">Helper</option>
-          </select>
-        {/* </div>
+        {/* Rejected
+        <div className={`${cardClassName} p-5`}>
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+              <AlertCircle className="h-7 w-7" />
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-[#718097] dark:text-[#AAB8CC]">
+                Rejected
+              </p>
+              <p className="mt-1 text-3xl font-bold text-rose-700 dark:text-rose-300">
+                {rejectedCount}
+              </p>
+            </div>
+          </div>
+        </div> */}
+
+        {/* <div className="flex items-center gap-4">
+    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+      <AlertCircle className="h-7 w-7" />
+    </div>
+
+    <div>
+      <p className="text-sm font-medium text-[#718097] dark:text-[#AAB8CC]">
+        Rejected
+      </p>
+      <p className="mt-1 text-3xl font-bold text-rose-700 dark:text-rose-300">
+        {rejectedCount}
+      </p>
+    </div> 
+  </div>*/}
       </div>
-
-     {/* Category Filter
-<div className="w-full min-w-0">
-  <select
-    value={categoryFilter}
-    onChange={(event) => setCategoryFilter(event.target.value)}
-    aria-label="Filter disputes by category"
-    className={`${inputClassName} cursor-pointer py-3`}
-  >
-    <option value="ALL">All Categories</option>
-
-    {categoryOptions.map((category) => (
-      <option key={category} value={category}>
-        {formatCategory(category)}
-      </option>
-    ))}
-  </select>
-</div> */}
 
       {/* Search and Filters */}
       <div
@@ -1453,7 +1450,6 @@ export default function Disputes() {
             type="search"
             placeholder="Search dispute or booking ID..."
             value={search}
-            // onChange={(event) => setSearch(event.target.value)}
             onChange={(event) => {
               setSearch(event.target.value)
               setCurrentPage(0)
@@ -1473,7 +1469,6 @@ export default function Disputes() {
                 <button
                   key={filter.value}
                   type="button"
-                  // onClick={() => setStatusFilter(filter.value)}
                   onClick={() => {
                     setStatusFilter(filter.value)
                     setCurrentPage(0)
@@ -1497,9 +1492,6 @@ export default function Disputes() {
         <div className="w-full min-w-0">
           <select
             value={roleFilter}
-            // onChange={(event) =>
-            //   setRoleFilter(event.target.value as RoleFilter)
-            // }
             onChange={(event) => {
               setRoleFilter(event.target.value as RoleFilter)
               setCurrentPage(0)
@@ -1517,7 +1509,6 @@ export default function Disputes() {
         <div className="w-full min-w-0">
           <select
             value={categoryFilter}
-            // onChange={(event) => setCategoryFilter(event.target.value)}
             onChange={(event) => {
               setCategoryFilter(event.target.value)
               setCurrentPage(0)
@@ -1526,7 +1517,6 @@ export default function Disputes() {
             className={`${inputClassName} cursor-pointer py-3`}
           >
             <option value="ALL">All Categories</option>
-
             {categoryOptions.map((category) => (
               <option key={category} value={category}>
                 {formatCategory(category)}
@@ -1535,6 +1525,8 @@ export default function Disputes() {
           </select>
         </div>
       </div>
+
+      {/* Disputes Table */}
 
       {/* Disputes Table */}
       {loading ? (
@@ -1682,7 +1674,7 @@ export default function Disputes() {
           className={`${cardClassName} mt-4 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between`}
         >
           {/* Pagination Information */}
-          <div className="text-sm text-[#718097] dark:text-[#AAB8CC]">
+          {/* <div className="text-sm text-[#718097] dark:text-[#AAB8CC]">
             <p>
               Page{' '}
               <span className="font-semibold text-[#263653] dark:text-[#E7EDF7]">
@@ -1693,6 +1685,23 @@ export default function Disputes() {
             </p>
 
             <p className="mt-1">Total disputes: {totalElements}</p>
+          </div> */}
+          <div className="text-sm text-[#718097] dark:text-[#AAB8CC]">
+            <p>
+              Showing{' '}
+              <span className="font-semibold text-[#263653] dark:text-[#E7EDF7]">
+                {startItem}–{endItem}
+              </span>{' '}
+              of{' '}
+              <span className="font-semibold text-[#263653] dark:text-[#E7EDF7]">
+                {totalElements}
+              </span>{' '}
+              disputes
+            </p>
+
+            <p className="mt-1">
+              Page {currentPage + 1} of {totalPages}
+            </p>
           </div>
 
           {/* Pagination Buttons */}
@@ -1899,36 +1908,84 @@ export default function Disputes() {
                   )}
                 </section>
                 {/* Customer Information */}
-                {detail.dispute.raisedBy?.role?.toUpperCase() === 'CUSTOMER' && (
-                  <section className="rounded-xl border border-[#E1E9F3] bg-[#F6F9FD] p-4 dark:border-[#3A4A63] dark:bg-[#19283F]">
-                    <h3 className="text-sm font-bold text-[#263653] dark:text-[#E7EDF7]">
-                      Customer Information
-                    </h3>
+                <section className="rounded-xl border border-[#E1E9F3] bg-[#F6F9FD] p-4 dark:border-[#3A4A63] dark:bg-[#19283F]">
+                  <h3 className="text-sm font-bold text-[#263653] dark:text-[#E7EDF7]">
+                    Customer Information
+                  </h3>
 
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Customer Name</p>
+                      <p className="mt-1 text-sm font-semibold text-[#263653] dark:text-white">
+                        {detail.customer?.fullName ||
+                          (detail.dispute.raisedBy.role.toUpperCase() === 'CUSTOMER'
+                            ? detail.dispute.raisedBy.fullName
+                            : 'Not provided by API')}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Customer ID</p>
+                      <p className="mt-1 text-sm font-semibold text-[#263653] dark:text-white">
+                        {detail.customer?.id ??
+                          (detail.dispute.raisedBy.role.toUpperCase() === 'CUSTOMER'
+                            ? detail.dispute.raisedBy.userId
+                            : 'Not provided by API')}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Phone Number</p>
+                      <p className="mt-1 text-sm text-[#263653] dark:text-white">
+                        {detail.customer?.maskedPhone || 'Not provided by API'}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+                {/* Helper Information */}
+                <section className="rounded-xl border border-[#E1E9F3] bg-[#F6F9FD] p-4 dark:border-[#3A4A63] dark:bg-[#19283F]">
+                  <h3 className="text-sm font-bold text-[#263653] dark:text-[#E7EDF7]">
+                    Helper Information
+                  </h3>
+
+                  {detail.helper ? (
                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Customer Name</p>
+                        <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Helper Name</p>
                         <p className="mt-1 text-sm font-semibold text-[#263653] dark:text-white">
-                          {detail.dispute.raisedBy.fullName || 'Not available'}
+                          {detail.helper.fullName}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Customer ID</p>
+                        <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Helper ID</p>
                         <p className="mt-1 text-sm font-semibold text-[#263653] dark:text-white">
-                          #{detail.dispute.raisedBy.userId}
+                          #{detail.helper.id}
                         </p>
                       </div>
 
                       <div>
                         <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">Phone Number</p>
-                        <p className="mt-1 text-sm text-[#8492A8] dark:text-[#9AAAC0]">
-                          Not provided by API
+                        <p className="mt-1 text-sm text-[#263653] dark:text-white">
+                          {detail.helper.maskedPhone || 'Not provided by API'}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-[#8492A8] dark:text-[#9AAAC0]">
+                          Approval Status
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-[#263653] dark:text-white">
+                          {detail.helper.approvalStatus || 'Not available'}
                         </p>
                       </div>
                     </div>
-                  </section>
-                )}
+                  ) : (
+                    <p className="mt-3 text-sm text-[#8492A8] dark:text-[#9AAAC0]">
+                      Helper information is not provided by the dispute detail API.
+                    </p>
+                  )}
+                </section>
                 {/* Booking Details */}
                 <section className={`${cardClassName} p-4`}>
                   <h3 className="text-sm font-bold text-[#263653] dark:text-[#E7EDF7]">

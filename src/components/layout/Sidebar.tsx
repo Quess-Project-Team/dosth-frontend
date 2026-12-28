@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getDisputes } from '../../services/disputeService'
 import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -30,16 +31,6 @@ interface MenuItem {
 interface MenuSection {
   title: string
   items: MenuItem[]
-}
-
-interface DisputeCountResponse {
-  totalElements?: number
-  data?: {
-    totalElements?: number
-  }
-  result?: {
-    totalElements?: number
-  }
 }
 
 const menuSections: MenuSection[] = [
@@ -155,6 +146,9 @@ const menuSections: MenuSection[] = [
   },
 ]
 
+// export default function Sidebar() {
+//   const [collapsed, setCollapsed] = useState(false)
+
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
   const [openDisputeCount, setOpenDisputeCount] = useState(0)
@@ -167,43 +161,30 @@ export default function Sidebar() {
   useEffect(() => {
     let isMounted = true
 
-    const fetchOpenDisputeCount = async () => {
+    const fetchOpenDisputesCount = async () => {
       try {
-        const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '')
-
-        const accessToken = localStorage.getItem('accessToken')
-
-        const response = await fetch(`${baseUrl}/admin/disputes?status=OPEN&size=1`, {
-          method: 'GET',
-          headers: {
-            Accept: 'application/json',
-            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-          },
-          credentials: 'include',
+        const response = await getDisputes({
+          status: ['OPEN'],
+          page: 0,
+          size: 1,
         })
 
-        if (!response.ok) {
-          throw new Error('Unable to fetch open disputes')
-        }
-
-        const result: DisputeCountResponse = await response.json()
-
-        const count =
-          result.totalElements ?? result.data?.totalElements ?? result.result?.totalElements ?? 0
-
         if (isMounted) {
-          const parsedCount = Number(count)
-
-          setOpenDisputeCount(Number.isFinite(parsedCount) ? Math.max(0, parsedCount) : 0)
+          setOpenDisputeCount(Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0)
         }
       } catch {
         // Keep the sidebar usable if the count request fails.
+        // Do not log API response data or personal information.
       }
     }
 
-    fetchOpenDisputeCount()
+    // Fetch count immediately when Sidebar loads.
+    void fetchOpenDisputesCount()
 
-    const intervalId = window.setInterval(fetchOpenDisputeCount, 30_000)
+    // Refresh the count every 30 seconds.
+    const intervalId = window.setInterval(() => {
+      void fetchOpenDisputesCount()
+    }, 30_000)
 
     return () => {
       isMounted = false

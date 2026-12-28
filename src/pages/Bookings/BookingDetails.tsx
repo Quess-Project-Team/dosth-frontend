@@ -1028,155 +1028,6 @@ import {
 
 import BookingStatusBadge from '../../components/bookings/BookingStatusBadge'
 
-const formatDate = (value?: string | null): string => {
-  if (!value) return '—'
-
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) return '—'
-
-  return date.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
-const formatTime = (value?: string | null): string => {
-  if (!value) return '—'
-
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) return '—'
-
-  return date.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  })
-}
-
-const formatDateTime = (value?: string | null): string => {
-  if (!value) return '—'
-
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) return '—'
-
-  return date.toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  })
-}
-
-const formatAmount = (amount?: number | null): string => {
-  if (amount === null || amount === undefined || !Number.isFinite(amount)) {
-    return '—'
-  }
-
-  return `₹${new Intl.NumberFormat('en-IN', {
-    maximumFractionDigits: 2,
-  }).format(amount)}`
-}
-
-const formatPaymentAmount = (amount?: number | null, currency?: string | null): string => {
-  if (amount === null || amount === undefined || !Number.isFinite(amount)) {
-    return '—'
-  }
-
-  const currencyCode = currency?.trim().toUpperCase()
-
-  if (!currencyCode) {
-    return new Intl.NumberFormat('en-IN', {
-      maximumFractionDigits: 2,
-    }).format(amount)
-  }
-
-  try {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: currencyCode,
-      maximumFractionDigits: 2,
-    }).format(amount)
-  } catch {
-    return `${currencyCode} ${new Intl.NumberFormat('en-IN', {
-      maximumFractionDigits: 2,
-    }).format(amount)}`
-  }
-}
-
-const formatDuration = (minutes?: number | null): string => {
-  if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) {
-    return '—'
-  }
-
-  const safeMinutes = Math.max(0, Math.floor(minutes))
-  const hours = Math.floor(safeMinutes / 60)
-  const remainingMinutes = safeMinutes % 60
-
-  if (hours === 0) {
-    return `${remainingMinutes} mins`
-  }
-
-  if (remainingMinutes === 0) {
-    return `${hours} hrs`
-  }
-
-  return `${hours} hrs ${remainingMinutes} mins`
-}
-
-const getErrorMessage = (error: unknown): string => {
-  if (error && typeof error === 'object' && 'response' in error) {
-    const response = (
-      error as {
-        response?: {
-          data?: {
-            message?: string
-          }
-        }
-      }
-    ).response
-
-    if (response?.data?.message) {
-      return response.data.message
-    }
-  }
-
-  if (error instanceof Error && error.message) {
-    return error.message
-  }
-
-  return 'Failed to load booking details. Please try again.'
-}
-
-const getPaymentStatusStyle = (status?: string | null): string => {
-  switch (status?.toUpperCase()) {
-    case 'SUCCESS':
-    case 'SUCCEEDED':
-    case 'PAID':
-      return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-
-    case 'FAILED':
-    case 'FAILURE':
-      return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
-
-    case 'REFUNDED':
-      return 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
-
-    case 'PROCESSING':
-    case 'INITIATED':
-    case 'PENDING':
-      return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
-
-    default:
-      return 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-  }
-}
-
 const BookingDetails = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -1185,60 +1036,27 @@ const BookingDetails = () => {
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
-    let active = true
-
-    const loadBooking = async () => {
-      if (!id || !id.trim()) {
-        setError('Booking ID is missing.')
-        setDetail(null)
-        setLoading(false)
-        return
-      }
-
+    if (!id) return
+    const fetchDetail = async () => {
       setLoading(true)
       setError(null)
-
       try {
-        const response = await getBookingDetail(id)
-
-        if (!active) return
-
-        if (!response?.booking || !response?.customer) {
-          setDetail(null)
-          setError('The booking response is incomplete.')
-          return
-        }
-
-        setDetail(response)
+        const res = await getBookingDetail(id)
+        setDetail(res)
       } catch (err: unknown) {
-        if (!active) return
-
-        setDetail(null)
-        setError(getErrorMessage(err))
+        const msg =
+          err && typeof err === 'object' && 'message' in err
+            ? String((err as { message: unknown }).message)
+            : 'Failed to load booking details'
+        setError(msg)
       } finally {
-        if (active) {
-          setLoading(false)
-        }
+        setLoading(false)
       }
     }
-
-    loadBooking()
-
-    return () => {
-      active = false
-    }
-  }, [id, retryCount])
-
-  const handleRetry = () => {
-    setRetryCount((previous) => previous + 1)
-  }
-
-  const handleBack = () => {
-    navigate('/bookings')
-  }
+    fetchDetail()
+  }, [id])
 
   if (loading) {
     return (
@@ -1305,7 +1123,7 @@ const BookingDetails = () => {
 
   const labelClass = 'text-xs font-medium text-gray-500 dark:text-slate-400'
 
-  const valueClass = 'mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100'
+  const bookingStatusMapped = mapBackendStatusToBookingStatus(booking.status)
 
   return (
     <div className="space-y-6 text-gray-900 dark:text-gray-100">
@@ -1339,14 +1157,20 @@ const BookingDetails = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Status:</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Status:</span>
 
           <BookingStatusBadge status={bookingStatus} />
 
           <span className="rounded-md bg-gray-100 px-2 py-1 font-mono text-xs text-gray-700 dark:bg-slate-700 dark:text-gray-200">
             {booking.status || 'Unknown'}
           </span>
+
+          {hasOpenDispute && (
+            <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
+              Open Dispute
+            </span>
+          )}
         </div>
       </div>
 
@@ -1727,6 +1551,86 @@ const BookingDetails = () => {
             <p className="text-sm text-gray-500 dark:text-slate-400">
               No audit timeline events are available for this booking.
             </p>
+          </div>
+        )}
+      </div>
+      {/* Disputes Card */}
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-white">
+            <AlertCircle size={19} className="text-primary" />
+            Disputes
+          </h2>
+
+          <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-slate-700 dark:text-gray-200">
+            {disputes.length} {disputes.length === 1 ? 'Dispute' : 'Disputes'}
+          </span>
+        </div>
+
+        {disputesError ? (
+          <p className="text-sm text-red-600 dark:text-red-400">{disputesError}</p>
+        ) : disputes.length === 0 ? (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            No disputes found for this booking.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {disputes.map((dispute) => (
+              <div
+                key={dispute.id}
+                className="rounded-lg border border-gray-200 p-4 dark:border-slate-600"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-gray-800 dark:text-white">
+                    Dispute #{dispute.id}
+                  </p>
+
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      dispute.status === 'OPEN'
+                        ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                        : dispute.status === 'IN_REVIEW'
+                          ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300'
+                          : dispute.status === 'RESOLVED'
+                            ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                            : 'bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-gray-300'
+                    }`}
+                  >
+                    {dispute.status.replace(/_/g, ' ')}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2 text-sm">
+                  <p className="text-gray-600 dark:text-gray-300">
+                    <span className="font-medium">Category:</span>{' '}
+                    {dispute.categoryName || dispute.category || 'Not available'}
+                  </p>
+
+                  <p className="text-gray-600 dark:text-gray-300">
+                    <span className="font-medium">Reason:</span>{' '}
+                    {dispute.reasonSummary || 'Not available'}
+                  </p>
+
+                  <p className="text-gray-500 dark:text-gray-400">
+                    <span className="font-medium">Raised:</span>{' '}
+                    {new Date(dispute.createdAt).toLocaleString('en-IN')}
+                  </p>
+
+                  {dispute.resolvedAt && (
+                    <p className="text-gray-500 dark:text-gray-400">
+                      <span className="font-medium">Resolved:</span>{' '}
+                      {new Date(dispute.resolvedAt).toLocaleString('en-IN')}
+                    </p>
+                  )}
+
+                  {dispute.bookingStatus && (
+                    <p className="text-gray-500 dark:text-gray-400">
+                      <span className="font-medium">Booking Status:</span> {dispute.bookingStatus}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
