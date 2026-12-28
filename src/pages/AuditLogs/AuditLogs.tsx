@@ -766,7 +766,7 @@
 //   )
 // }
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ClipboardList,
   Search,
@@ -838,7 +838,7 @@ export default function AuditLogs() {
   const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null)
   const [copiedJson, setCopiedJson] = useState(false)
 
-  const loadLogs = async () => {
+  const loadLogs = useCallback(async () => {
     setLoading(true)
     setError(null)
 
@@ -859,11 +859,11 @@ export default function AuditLogs() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [entityFilter])
 
   useEffect(() => {
     void loadLogs()
-  }, [entityFilter])
+  }, [loadLogs])
 
   const filteredLogs = useMemo(() => {
     const now = Date.now()
@@ -874,15 +874,24 @@ export default function AuditLogs() {
     return logs.filter((log) => {
       const logTime = new Date(log.timestamp).getTime()
 
-      if (dateFilter === 'TODAY' && now - logTime > oneDay) return false
-      if (dateFilter === 'WEEK' && now - logTime > oneWeek) return false
-      if (dateFilter === 'MONTH' && now - logTime > oneMonth) return false
+      if (!Number.isFinite(logTime)) return false
 
-      if (entityFilter !== 'ALL' && log.entityType !== entityFilter) return false
-      if (severityFilter !== 'ALL' && log.severity !== severityFilter) return false
+      const age = now - logTime
+
+      if (dateFilter === 'TODAY' && (age < 0 || age > oneDay)) return false
+      if (dateFilter === 'WEEK' && (age < 0 || age > oneWeek)) return false
+      if (dateFilter === 'MONTH' && (age < 0 || age > oneMonth)) return false
+
+      if (entityFilter !== 'ALL' && log.entityType !== entityFilter) {
+        return false
+      }
+
+      if (severityFilter !== 'ALL' && log.severity !== severityFilter) {
+        return false
+      }
 
       if (search.trim()) {
-        const query = search.toLowerCase()
+        const query = search.trim().toLowerCase()
 
         const matchSearch =
           log.actor.name.toLowerCase().includes(query) ||
@@ -890,7 +899,7 @@ export default function AuditLogs() {
           log.actionLabel.toLowerCase().includes(query) ||
           log.entityName.toLowerCase().includes(query) ||
           log.entityId.toLowerCase().includes(query) ||
-          log.ipAddress.includes(query) ||
+          log.ipAddress.toLowerCase().includes(query) ||
           log.id.toLowerCase().includes(query)
 
         if (!matchSearch) return false
@@ -901,11 +910,13 @@ export default function AuditLogs() {
   }, [logs, search, entityFilter, severityFilter, dateFilter])
 
   const totalEvents = logs.length
-  const criticalEvents = logs.filter((l) => l.severity === 'CRITICAL').length
-  const securityEvents = logs.filter((l) => l.entityType === 'AUTH').length
-  const uniqueActors = new Set(logs.map((l) => l.actor.id)).size
+  const criticalEvents = logs.filter((log) => log.severity === 'CRITICAL').length
+  const securityEvents = logs.filter((log) => log.entityType === 'AUTH').length
+  const uniqueActors = new Set(logs.map((log) => log.actor.id)).size
 
   const exportCSV = () => {
+    if (filteredLogs.length === 0) return
+
     const headers = [
       'Event ID',
       'Timestamp',
@@ -917,20 +928,20 @@ export default function AuditLogs() {
       'IP Address',
     ]
 
-    const escapeCsv = (value: string) => `"${String(value).replace(/"/g, '""')}"`
+    const escapeCsv = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`
 
-    const rows = filteredLogs.map((l) => [
-      escapeCsv(l.id),
-      escapeCsv(new Date(l.timestamp).toLocaleString()),
-      escapeCsv(`${l.actor.name} (${l.actor.email})`),
-      escapeCsv(l.actor.role),
-      escapeCsv(l.actionLabel),
-      escapeCsv(`${l.entityName} (${l.entityId})`),
-      escapeCsv(l.severity),
-      escapeCsv(l.ipAddress),
+    const rows = filteredLogs.map((log) => [
+      escapeCsv(log.id),
+      escapeCsv(new Date(log.timestamp).toLocaleString()),
+      escapeCsv(`${log.actor.name} (${log.actor.email})`),
+      escapeCsv(log.actor.role),
+      escapeCsv(log.actionLabel),
+      escapeCsv(`${log.entityName} (${log.entityId})`),
+      escapeCsv(log.severity),
+      escapeCsv(log.ipAddress),
     ])
 
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
+    const csvContent = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n')
 
     const blob = new Blob([csvContent], {
       type: 'text/csv;charset=utf-8;',
@@ -956,71 +967,71 @@ export default function AuditLogs() {
       await navigator.clipboard.writeText(JSON.stringify(selectedLog, null, 2))
 
       setCopiedJson(true)
-      setTimeout(() => setCopiedJson(false), 2000)
+      window.setTimeout(() => setCopiedJson(false), 2000)
     } catch {
+      setCopiedJson(false)
       console.error('Unable to copy JSON')
     }
   }
 
   return (
-    //   <div className="audit-logs-page space-y-5 text-slate-900 dark:text-slate-100">
-    // return (
     <div className="admin-page-background min-h-screen p-4 sm:p-6">
       {/* Page Header */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-gradient-to-r from-[#F2F6FF] via-white to-[#EDF3FF] p-4 shadow-sm dark:border-[#34445E] dark:from-[#202D43] dark:via-[#202D43] dark:to-[#263852]">
         <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-blue-200/30 blur-3xl dark:bg-blue-500/10" />
 
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <ClipboardList className="h-6 w-6" />
             </div>
 
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Audit Logs
-            </h1>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Audit Logs
+              </h1>
 
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Immutable historical record of administrative actions, role updates, and system
-              events.
-            </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Immutable historical record of administrative actions, role updates, and system
+                events.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void loadLogs()}
+              disabled={loading}
+              className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={exportCSV}
+              disabled={filteredLogs.length === 0}
+              className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              Export to CSV
+            </button>
           </div>
         </div>
-
-        <div className="flex shrink-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={loadLogs}
-            disabled={loading}
-            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={exportCSV}
-            disabled={filteredLogs.length === 0}
-            className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download className="h-4 w-4" />
-            Export to CSV
-          </button>
-        </div>
-      </header>
+      </div>
 
       {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
+        <div className="mt-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
           <AlertCircle size={18} className="shrink-0" />
 
           <span>{error}</span>
 
           <button
             type="button"
-            onClick={loadLogs}
+            onClick={() => void loadLogs()}
             className="ml-auto shrink-0 font-semibold underline"
           >
             Retry
@@ -1029,7 +1040,7 @@ export default function AuditLogs() {
       )}
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {/* Total Logs */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
           <div className="flex items-center justify-between gap-4">
@@ -1057,7 +1068,7 @@ export default function AuditLogs() {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
           <div className="flex items-center justify-between gap-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Auth & Security
+              Auth &amp; Security
             </span>
 
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
@@ -1071,7 +1082,7 @@ export default function AuditLogs() {
             </span>
 
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              sign-ins & 2FA checks
+              sign-ins &amp; 2FA checks
             </span>
           </div>
         </div>
@@ -1094,7 +1105,7 @@ export default function AuditLogs() {
             </span>
 
             <span className="text-xs font-medium text-rose-600 dark:text-rose-400">
-              suspensions & policy changes
+              suspensions &amp; policy changes
             </span>
           </div>
         </div>
@@ -1124,7 +1135,7 @@ export default function AuditLogs() {
       </div>
 
       {/* Search and Filters */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
+      <div className="mt-5 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Search */}
           <div className="relative w-full max-w-xl flex-1">
@@ -1134,8 +1145,8 @@ export default function AuditLogs() {
               type="text"
               placeholder="Search by actor, action, target entity, or IP..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[var(--primary-color)]"
+              onChange={(event) => setSearch(event.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[var(--primary-color)]"
             />
           </div>
 
@@ -1173,7 +1184,7 @@ export default function AuditLogs() {
 
             <select
               value={entityFilter}
-              onChange={(e) => setEntityFilter(e.target.value as typeof entityFilter)}
+              onChange={(event) => setEntityFilter(event.target.value as typeof entityFilter)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
             >
               <option value="ALL">All Entities</option>
@@ -1193,7 +1204,7 @@ export default function AuditLogs() {
 
             <select
               value={severityFilter}
-              onChange={(e) => setSeverityFilter(e.target.value as typeof severityFilter)}
+              onChange={(event) => setSeverityFilter(event.target.value as typeof severityFilter)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 outline-none focus:border-[var(--primary-color)] focus:ring-4 focus:ring-[var(--primary-color-soft)] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
             >
               <option value="ALL">All Levels</option>
@@ -1212,7 +1223,7 @@ export default function AuditLogs() {
       </div>
 
       {/* Audit Logs Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
@@ -1281,7 +1292,7 @@ export default function AuditLogs() {
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white">
                             {log.actor.name
                               .split(' ')
-                              .map((n) => n[0])
+                              .map((name) => name[0])
                               .join('')
                               .slice(0, 2)}
                           </div>
@@ -1334,8 +1345,8 @@ export default function AuditLogs() {
                       <td className="whitespace-nowrap px-5 py-4 text-right">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
+                          onClick={(event) => {
+                            event.stopPropagation()
                             setSelectedLog(log)
                           }}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--primary-color)] bg-white px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white dark:border-[var(--primary-color)] dark:bg-slate-900 dark:text-primary dark:hover:bg-primary dark:hover:text-white"
@@ -1355,8 +1366,17 @@ export default function AuditLogs() {
 
       {/* Log Detail Inspector Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedLog(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="audit-log-modal-title"
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800"
+          >
             <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-700">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft font-mono text-xs font-bold text-primary">
@@ -1365,7 +1385,10 @@ export default function AuditLogs() {
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    <h3
+                      id="audit-log-modal-title"
+                      className="text-lg font-bold text-slate-900 dark:text-white"
+                    >
                       {selectedLog.actionLabel}
                     </h3>
 
@@ -1469,7 +1492,7 @@ export default function AuditLogs() {
 
                   <button
                     type="button"
-                    onClick={handleCopyJson}
+                    onClick={() => void handleCopyJson()}
                     className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-primary transition hover:opacity-80"
                   >
                     {copiedJson ? (
