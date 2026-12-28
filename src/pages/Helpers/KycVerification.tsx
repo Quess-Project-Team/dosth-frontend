@@ -59,7 +59,6 @@
 //   }
 
 //   return records.filter(isRecord).map((item) => {
-//     console.log('COMPLETE KYC ITEM:', JSON.stringify(item, null, 2))
 
 //     const documents: KycApplication['documents'] = Array.isArray(item.documents)
 //       ? item.documents.filter(isRecord).map((document) => ({
@@ -181,18 +180,14 @@
 //               documents,
 //             }
 //           } catch (error) {
-//             console.error(`Failed to fetch KYC details for helper ${application.helper_id}:`, error)
 
 //             return application
 //           }
 //         }),
 //       )
 
-//       console.log('APPLICATIONS WITH DETAILS:', applicationsWithDetails)
-
 //       setApplications(applicationsWithDetails)
 //     } catch (err: unknown) {
-//       console.error('KYC applications error:', err)
 
 //       setError(getKycErrorMessage(err, 'Unable to load KYC applications.'))
 //     } finally {
@@ -461,9 +456,7 @@ export default function KycVerification() {
               email: getString(details.email ?? personalInfo.email ?? personalInfo.email_address),
               documents,
             }
-          } catch (error) {
-            console.error(`Failed to fetch KYC details for helper ${application.helper_id}:`, error)
-
+          } catch {
             return application
           }
         }),
@@ -471,8 +464,6 @@ export default function KycVerification() {
 
       setApplications(applicationsWithDetails)
     } catch (err: unknown) {
-      console.error('KYC applications error:', err)
-
       setError(getKycErrorMessage(err, 'Unable to load KYC applications.'))
     } finally {
       setLoading(false)
@@ -503,35 +494,15 @@ export default function KycVerification() {
   }, [applications, search, status])
 
   return (
-    //   <div className="
-    //   admin-page-background min-h-screen
-    //   space-y-6 p-4 text-slate-800
-    //   transition-colors duration-200
-    //   md:p-6
-    //   dark:text-slate-100
-    // ">
     <div
       className="
-    admin-page-background min-h-screen w-full min-w-0
-    space-y-6 p-2 text-slate-800
-  transition-colors duration-200
-  md:p-2
-   dark:text-slate-100
-"
+      admin-page-background min-h-screen
+      space-y-6 p-4 text-slate-800
+      transition-colors duration-200
+      md:p-6
+      dark:text-slate-100
+    "
     >
-      {/* <div
-  className="
-    admin-page-background
-    min-h-screen w-full min-w-0 flex-1
-    box-border
-    space-y-6
-    p-0
-    text-slate-800
-    transition-colors duration-200
-    dark:text-slate-100
-  "
-> */}
-
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">

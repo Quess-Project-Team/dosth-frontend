@@ -443,7 +443,8 @@ export default function KycDocumentViewer({ helperId, documentId, documentName, 
                 object-contain shadow-sm
               "
             />
-          ) : url && (isPdf || contentType.startsWith('text/')) ? (
+          ) : // ) : url && (isPdf || contentType.startsWith('text/')) ? (
+          url && isPdf ? (
             <iframe
               src={url}
               title="KYC Document Preview"
