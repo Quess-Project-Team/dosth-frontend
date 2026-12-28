@@ -1174,6 +1174,7 @@ export default function AuditLogs() {
               <option value="ALL">All Entities</option>
               <option value="AUTH">Authentication</option>
               <option value="CUSTOMER">Customers</option>
+              <option value="HELPER">Helpers</option>
               <option value="KYC">KYC Verification</option>
               <option value="CATEGORY">Categories</option>
               <option value="PRICING">Pricing</option>

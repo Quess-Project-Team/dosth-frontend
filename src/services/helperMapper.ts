@@ -1,32 +1,61 @@
-import type { AdminHelper, HelperApprovalStatus } from '../types/helper.types'
+import type { AdminHelper, HelperApprovalStatus, HelperCategory } from '../types/helper.types'
 
 type RawRecord = Record<string, unknown>
 
-function extractCategories(raw: unknown): string[] {
+function extractCategoryData(
+  raw: unknown,
+  rawIds?: unknown,
+): {
+  categories: string[]
+  categoryIds: string[]
+  categoryDetails: HelperCategory[]
+} {
+  const categories: string[] = []
+  const categoryIds: string[] = []
+  const categoryDetails: HelperCategory[] = []
+
   if (Array.isArray(raw)) {
-    return raw
-      .map((item) => {
-        if (typeof item === 'string') return item
-        if (item && typeof item === 'object') {
-          const obj = item as RawRecord
-          if (typeof obj.name === 'string') return obj.name
-          if (typeof obj.category_name === 'string') return obj.category_name
-          if (typeof obj.categoryName === 'string') return obj.categoryName
-          if (obj.id != null) return String(obj.id)
+    for (const item of raw) {
+      if (typeof item === 'string') {
+        const trimmed = item.trim()
+        if (trimmed) categories.push(trimmed)
+      } else if (item && typeof item === 'object') {
+        const obj = item as RawRecord
+        const rawId = obj.id ?? obj.category_id ?? obj.categoryId
+        const id = rawId != null ? String(rawId).trim() : ''
+        const rawName = obj.name ?? obj.category_name ?? obj.categoryName
+        const name = typeof rawName === 'string' ? rawName.trim() : id
+
+        if (name) categories.push(name)
+        if (id) categoryIds.push(id)
+        if (id || name) {
+          categoryDetails.push({ id, name })
         }
-        return ''
-      })
-      .filter((s): s is string => Boolean(s && s.trim().length > 0))
+      }
+    }
+  } else if (typeof raw === 'string') {
+    for (const part of raw.split(',')) {
+      const trimmed = part.trim()
+      if (trimmed) categories.push(trimmed)
+    }
   }
 
-  if (typeof raw === 'string') {
-    return raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0)
+  if (Array.isArray(rawIds)) {
+    const explicitIds = rawIds
+      .map((val) => (val != null ? String(val).trim() : ''))
+      .filter((val) => val.length > 0)
+
+    if (explicitIds.length > 0 && categoryIds.length === 0) {
+      categoryIds.push(...explicitIds)
+      if (categoryDetails.length === 0 && categories.length === explicitIds.length) {
+        categories.forEach((name, idx) => {
+          categoryDetails.push({ id: explicitIds[idx], name })
+        })
+      }
+    }
   }
 
-  return []
+  return { categories, categoryIds, categoryDetails }
 }
 
 export function mapHelperResponse(data: unknown): AdminHelper {
@@ -72,7 +101,17 @@ export function mapHelperResponse(data: unknown): AdminHelper {
   const rawCity = item.city ?? item.location
   const city = typeof rawCity === 'string' ? rawCity.trim() : undefined
 
-  const rawPhoto = item.photo_object_key ?? item.photoObjectKey ?? item.photo_url ?? item.photoUrl
+  const rawPhoto =
+    item.profile_picture_url ??
+    item.profilePictureUrl ??
+    item.profile_photo_url ??
+    item.profilePhotoUrl ??
+    item.avatar_url ??
+    item.avatarUrl ??
+    item.photo_url ??
+    item.photoUrl ??
+    item.photo_object_key ??
+    item.photoObjectKey
   const photoObjectKey = typeof rawPhoto === 'string' ? rawPhoto.trim() : undefined
 
   const rawApproval = item.approval_status ?? item.approvalStatus ?? 'PENDING'
@@ -115,7 +154,11 @@ export function mapHelperResponse(data: unknown): AdminHelper {
 
   const rawCategories =
     item.categories ?? item.category_names ?? item.categoryNames ?? item.category_ids
-  const categories = extractCategories(rawCategories)
+  const rawCategoryIds = item.category_ids ?? item.categoryIds
+  const { categories, categoryIds, categoryDetails } = extractCategoryData(
+    rawCategories,
+    rawCategoryIds,
+  )
 
   const rawCreatedAt = item.created_at ?? item.createdAt
   const createdAt = typeof rawCreatedAt === 'string' ? rawCreatedAt : undefined
@@ -152,6 +195,8 @@ export function mapHelperResponse(data: unknown): AdminHelper {
     acceptanceRate,
     totalBookings,
     categories,
+    ...(categoryIds.length > 0 ? { categoryIds } : {}),
+    ...(categoryDetails.length > 0 ? { categoryDetails } : {}),
     createdAt,
     approvedAt,
     updatedAt,

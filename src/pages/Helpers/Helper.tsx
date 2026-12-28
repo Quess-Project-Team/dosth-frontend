@@ -1,4 +1,4 @@
-﻿// import { useCallback, useEffect, useMemo, useState } from 'react'
+// import { useCallback, useEffect, useMemo, useState } from 'react'
 // import type { ReactNode } from 'react'
 // import { createPortal } from 'react-dom'
 
@@ -6916,6 +6916,7 @@ import { isActiveApprovedHelper, mapHelperSummary } from '../../services/helperM
 
 import { getAdminDashboard } from '../../services/dashboardService'
 import type { HelperMetrics } from '../../types/dashboard.types'
+import { API_BASE_URL } from '../../api/apiBaseUrl'
 
 /* -------------------------------------------------------------------------- */
 /* Constants                                                                  */
@@ -6977,14 +6978,29 @@ function getInitials(name?: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-function isImageUri(keyOrUrl?: string): boolean {
-  if (!keyOrUrl) return false
+function resolveHelperPhotoUrl(keyOrUrl?: string): string {
+  const trimmed = keyOrUrl?.trim()
+  if (!trimmed) return ''
 
-  return (
-    keyOrUrl.startsWith('http://') ||
-    keyOrUrl.startsWith('https://') ||
-    keyOrUrl.startsWith('data:image/')
-  )
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:image/')
+  ) {
+    return trimmed
+  }
+
+  // Only treat root-relative paths (e.g. /api/v1/...) as fetchable image URLs.
+  // Bare object keys (e.g. helpers/123/photo.jpg) are kept as metadata until a URL is returned.
+  if (trimmed.startsWith('/')) {
+    const base = API_BASE_URL.replace(/\/+$/, '')
+    if (base.endsWith('/api/v1') && trimmed.startsWith('/api/v1/')) {
+      return `${base}${trimmed.slice('/api/v1'.length)}`
+    }
+    return `${base}${trimmed}`
+  }
+
+  return ''
 }
 
 function formatDate(dateStr?: string): string {
@@ -7081,11 +7097,16 @@ function HelperAvatar({
 
   const fullName = helper.fullName || 'Helper'
   const avatarSeed = helper.id || fullName
+  const resolvedPhotoUrl = resolveHelperPhotoUrl(helper.photoObjectKey)
 
-  if (helper.photoObjectKey && isImageUri(helper.photoObjectKey) && !imgError) {
+  useEffect(() => {
+    setImgError(false)
+  }, [resolvedPhotoUrl])
+
+  if (resolvedPhotoUrl && !imgError) {
     return (
       <img
-        src={helper.photoObjectKey}
+        src={resolvedPhotoUrl}
         alt={`${fullName} profile`}
         onError={() => setImgError(true)}
         className={`${sizeClasses} shrink-0 rounded-full border border-[var(--hm-border)] object-cover shadow-sm`}
@@ -7143,13 +7164,19 @@ interface DetailModalProps {
   helperId: string
   initialData?: AdminHelper
   onClose: () => void
+  onHelperLoaded?: (helper: AdminHelper) => void
 }
 
-function DetailModal({ helperId, initialData, onClose }: DetailModalProps) {
+function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailModalProps) {
   const [helper, setHelper] = useState<AdminHelper | null>(initialData || null)
 
   const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
+  const [photoFailed, setPhotoFailed] = useState(false)
+
+  useEffect(() => {
+    setPhotoFailed(false)
+  }, [helperId, helper?.photoObjectKey])
 
   const loadDetail = useCallback(async () => {
     setLoading(true)
@@ -7158,18 +7185,17 @@ function DetailModal({ helperId, initialData, onClose }: DetailModalProps) {
     try {
       const data = await fetchHelper(helperId)
       setHelper(data)
+      onHelperLoaded?.(data)
     } catch (err) {
       setError(getHelperErrorMessage(err))
     } finally {
       setLoading(false)
     }
-  }, [helperId])
+  }, [helperId, onHelperLoaded])
 
   useEffect(() => {
-    if (!initialData) {
-      void loadDetail()
-    }
-  }, [initialData, loadDetail])
+    void loadDetail()
+  }, [loadDetail])
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -7330,29 +7356,39 @@ function DetailModal({ helperId, initialData, onClose }: DetailModalProps) {
                   Profile Photo
                 </div>
 
-                {helper.photoObjectKey ? (
-                  <div className="mt-3 flex items-center gap-3">
-                    {isImageUri(helper.photoObjectKey) ? (
-                      <img
-                        src={helper.photoObjectKey}
-                        alt={`${helper.fullName} profile`}
-                        className="h-12 w-12 rounded-full border border-[var(--hm-border)] object-cover"
-                      />
-                    ) : (
-                      <div className="hm-photo-placeholder">
-                        <ImageIcon className="h-5 w-5" />
+                {helper.photoObjectKey ? (() => {
+                  const resolvedPhotoUrl = resolveHelperPhotoUrl(helper.photoObjectKey)
+                  return (
+                    <div className="mt-3 flex items-center gap-3">
+                      {resolvedPhotoUrl && !photoFailed ? (
+                        <img
+                          src={resolvedPhotoUrl}
+                          alt={`${helper.fullName} profile`}
+                          onError={() => setPhotoFailed(true)}
+                          className="h-12 w-12 rounded-full border border-[var(--hm-border)] object-cover"
+                        />
+                      ) : (
+                        <div className="hm-photo-placeholder">
+                          <ImageIcon className="h-5 w-5" />
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold">
+                          {photoFailed
+                            ? 'Profile photo unavailable'
+                            : resolvedPhotoUrl
+                              ? 'Verified profile photo'
+                              : 'Photo uploaded (object key)'}
+                        </p>
+
+                        <p className="hm-muted mt-1 break-all font-mono text-xs">
+                          {helper.photoObjectKey}
+                        </p>
                       </div>
-                    )}
-
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold">Photo uploaded</p>
-
-                      <p className="hm-muted mt-1 break-all font-mono text-xs">
-                        {helper.photoObjectKey}
-                      </p>
                     </div>
-                  </div>
-                ) : (
+                  )
+                })() : (
                   <p className="hm-muted mt-2 text-sm">No profile photo uploaded</p>
                 )}
               </section>
@@ -7818,6 +7854,15 @@ export default function HelperManagement() {
   const closeDetail = useCallback(() => {
     setDetailHelperId(null)
     setDetailHelperInitial(undefined)
+  }, [])
+
+  const handleHelperLoaded = useCallback((freshHelper: AdminHelper) => {
+    setHelpers((previous) =>
+      previous.map((item) => (item.id === freshHelper.id ? freshHelper : item)),
+    )
+    setDetailHelperInitial((current) =>
+      current && current.id === freshHelper.id ? freshHelper : current,
+    )
   }, [])
 
   const openDeactivate = (helper: AdminHelper) => {
@@ -9459,6 +9504,7 @@ export default function HelperManagement() {
           helperId={detailHelperId}
           initialData={detailHelperInitial}
           onClose={closeDetail}
+          onHelperLoaded={handleHelperLoaded}
         />
       )}
 
