@@ -207,13 +207,13 @@ const BookingFilters = ({
 
   return (
     <div className="rounded-xl border border-[#eeeafa] bg-white p-4 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800 sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        {/* <div>
           <h3 className="text-sm font-semibold text-gray-800 dark:text-white">Filter Bookings</h3>
           <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
             Search and narrow bookings by status, service, or date.
           </p>
-        </div>
+        </div> */}
 
         {hasActiveFilters && (
           <button

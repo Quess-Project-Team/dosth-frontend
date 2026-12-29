@@ -986,7 +986,11 @@ export default function AdminManagement() {
       <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           {/* SAME ICON STYLE AS SIDEBAR */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-pink-600 shadow-sm dark:bg-pink-500/10 dark:text-pink-400">
+          {/* <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-pink-600 shadow-sm dark:bg-pink-500/10 dark:text-pink-400">
+            <UserCog size={25} strokeWidth={2} />
+          </div> */}
+
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-[var(--primary-color)] shadow-sm">
             <UserCog size={25} strokeWidth={2} />
           </div>
 
