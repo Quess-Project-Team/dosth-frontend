@@ -303,6 +303,9 @@ export const ENDPOINTS = {
   bookings: {
     list: '/api/v1/admin/bookings',
     detail: (id: string | number) => `/api/v1/admin/bookings/${id}`,
+
+    cancellationWaiver: (id: string | number) =>
+      `/api/v1/admin/bookings/${id}/cancellation-waivers`,
   },
 
   // ---------------------------------------------------------------------------

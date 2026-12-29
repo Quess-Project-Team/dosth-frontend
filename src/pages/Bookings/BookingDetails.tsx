@@ -1020,11 +1020,26 @@ import {
   Info,
 } from 'lucide-react'
 
+// import {
+//   getBookingDetail,
+//   mapBackendStatusToBookingStatus,
+//   type BackendBookingDetailResponse,
+// } from '../../services/bookingService'
+
 import {
   getBookingDetail,
+  createCancellationWaiver,
   mapBackendStatusToBookingStatus,
   type BackendBookingDetailResponse,
+  type CancellationWaiverRequest,
 } from '../../services/bookingService'
+
+// import BookingStatusBadge from '../../components/bookings/BookingStatusBadge'
+
+// import CancellationWaiverModal from '../../components/bookings/CancellationWaiverModal'
+
+import CancellationWaiverModal from '../../components/bookings/CancellationWaiverModal'
+// import BookingStatusBadge from '../../components/bookings/BookingStatusBadge'
 
 import { getDisputes } from '../../services/disputeService'
 import type { DisputeListItem } from '../../types/dispute.types'
@@ -1161,6 +1176,10 @@ const BookingDetails = () => {
   const [disputes, setDisputes] = useState<DisputeListItem[]>([])
   const [disputesError, setDisputesError] = useState<string | null>(null)
 
+  const [isWaiverModalOpen, setIsWaiverModalOpen] = useState(false)
+  const [waiverSuccess, setWaiverSuccess] = useState('')
+  const [waiverError, setWaiverError] = useState('')
+
   const handleBack = useCallback(() => {
     navigate('/bookings')
   }, [navigate])
@@ -1295,10 +1314,75 @@ const BookingDetails = () => {
   const hasSnapshot =
     booking.hourlyRateSnapshot !== null && booking.hourlyRateSnapshot !== undefined
 
-  const hasOpenDispute = disputes.some((dispute) => dispute.status === 'OPEN')
+  const canCreateWaiver = true
+
+  const handleCreateWaiver = async (data: {
+    reason: 'PLATFORM_FAILURE' | 'HELPER_UNAVAILABLE'
+    justification: string
+  }) => {
+    try {
+      setWaiverError('')
+      setWaiverSuccess('')
+
+      // 1. Check booking status
+      const allowedStatuses = ['SEARCHING', 'ASSIGNED', 'EN_ROUTE']
+
+      if (!allowedStatuses.includes((booking.status || '').toUpperCase())) {
+        throw new Error(`Cancellation waiver is not allowed for booking status: ${booking.status}`)
+      }
+
+      // 2. Get actual booking generation
+      const generation = booking.generation
+
+      if (typeof generation !== 'number' || !Number.isInteger(generation) || generation < 0) {
+        throw new Error('Booking generation is unavailable. Please check the Admin booking API.')
+      }
+
+      // 3. Validate justification
+      const justification = data.justification.trim()
+
+      if (!justification || justification.length > 500) {
+        throw new Error('Justification is required and must not exceed 500 characters.')
+      }
+
+      // 4. Prepare backend request
+      const payload: CancellationWaiverRequest = {
+        expected_generation: generation,
+        reason: data.reason,
+        justification,
+      }
+
+      // 5. Submit waiver
+      await createCancellationWaiver(booking.id, payload)
+
+      // 6. Show success
+      setWaiverSuccess('Cancellation waiver created successfully.')
+      setIsWaiverModalOpen(false)
+    } catch (err) {
+      console.error('Cancellation waiver error:', err)
+
+      const message = err instanceof Error ? err.message : 'Failed to create cancellation waiver.'
+
+      setWaiverError(message)
+      throw err
+    }
+  }
+
+  const hasOpenDispute = disputes.some((dispute) =>
+    ['OPEN', 'IN_REVIEW'].includes(String(dispute.status || '').toUpperCase()),
+  )
 
   return (
-    <div className="space-y-6 text-gray-900 dark:text-gray-100">
+    // <div className="space-y-4 text-gray-900 dark:text-gray-100">
+    <div className="space-y-4 px-4 py-3 text-gray-900 dark:text-gray-100">
+      {waiverSuccess && (
+        <p className="rounded-lg bg-green-100 p-3 text-sm text-green-700">{waiverSuccess}</p>
+      )}
+
+      {waiverError && (
+        <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700">{waiverError}</p>
+      )}
+
       {/* Back Button */}
       <button
         type="button"
@@ -1312,9 +1396,7 @@ const BookingDetails = () => {
       {/* Booking Header */}
       <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-            Booking #{booking.id}
-          </h1>
+          <h1 className="text-xl font-bold text-gray-800 dark:text-white">Booking #{booking.id}</h1>
 
           <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
             Booking Type: {booking.bookingType || '—'}
@@ -1342,6 +1424,29 @@ const BookingDetails = () => {
             <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
               Open Dispute
             </span>
+          )}
+          {/* {canCreateWaiver && (
+  <button
+    type="button"
+    onClick={() => setIsWaiverModalOpen(true)}
+    className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
+  >
+    Create Cancellation Waiver
+  </button>
+          )} */}
+
+          {canCreateWaiver && (
+            <button
+              type="button"
+              onClick={() => {
+                setWaiverError('')
+                setWaiverSuccess('')
+                setIsWaiverModalOpen(true)
+              }}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
+            >
+              Create Cancellation Waiver
+            </button>
           )}
         </div>
       </div>
@@ -1811,6 +1916,20 @@ const BookingDetails = () => {
           </div>
         )}
       </div>
+      {/* <CancellationWaiverModal
+        isOpen={isWaiverModalOpen}
+        onClose={() => setIsWaiverModalOpen(false)}
+        onSubmit={async (data) => {
+          console.log('Cancellation waiver data:', data)
+        }}
+      /> */}
+
+      <CancellationWaiverModal
+        isOpen={isWaiverModalOpen}
+        onClose={() => setIsWaiverModalOpen(false)}
+
+        onSubmit={handleCreateWaiver}
+      />
     </div>
   )
 }

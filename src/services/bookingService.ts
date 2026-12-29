@@ -230,10 +230,10 @@ export interface BackendBookingPageResponse {
   first: boolean
   last: boolean
 }
-
 export interface BackendBookingDetailResponse {
   booking: {
     id: number
+    generation?: number
     status: string
     bookingType: string
 
@@ -571,3 +571,57 @@ export async function getBookingDetail(id: string | number): Promise<BackendBook
 
   return response.data
 }
+
+// export type CancellationWaiverReason =
+//   | 'PLATFORM_FAILURE'
+//   | 'HELPER_UNAVAILABLE'
+
+// export interface CancellationWaiverRequest {
+//   expected_generation: number
+
+//   reason: CancellationWaiverReason
+//   justification: string
+// }
+
+// export interface CancellationWaiverResponse {
+//   status: 'VERIFIED'
+// }
+
+// export const createCancellationWaiver = (
+//   id: string | number,
+//   payload: CancellationWaiverRequest,
+// ) =>
+//   axiosClient.post<CancellationWaiverResponse>(
+//     ENDPOINTS.bookings.cancellationWaiver(id),
+//     payload,
+//   )
+
+// export interface CancellationWaiverRequest {
+//   expected_generation: number
+//   reason: CancellationWaiverReason
+//   justification: string
+// }
+
+// export const createCancellationWaiver = (
+//   id: string | number,
+//   payload: CancellationWaiverRequest,
+// ) =>
+//   axiosClient.post(
+//     ENDPOINTS.bookings.cancellationWaiver(id),
+//     payload,
+//   )
+
+export type CancellationWaiverReason = 'PLATFORM_FAILURE' | 'HELPER_UNAVAILABLE'
+
+export interface CancellationWaiverRequest {
+  expected_generation: number
+  reason: CancellationWaiverReason
+  justification: string
+}
+
+export interface CancellationWaiverResponse {
+  status: 'VERIFIED'
+}
+
+export const createCancellationWaiver = (id: string | number, payload: CancellationWaiverRequest) =>
+  axiosClient.post<CancellationWaiverResponse>(ENDPOINTS.bookings.cancellationWaiver(id), payload)
