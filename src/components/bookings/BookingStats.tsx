@@ -19,13 +19,15 @@
 //     {
 //       title: 'Total Bookings',
 //       value: total,
+//       subtitle: 'All customer bookings',
 //       icon: CalendarDays,
 //       iconColor: 'text-primary',
-//       bgColor: 'bg-primary-soft',
+//       bgColor: 'bg-primary-soft dark:bg-primary/20',
 //     },
 //     {
 //       title: 'Pending Review',
 //       value: pending,
+//       subtitle: 'Awaiting review',
 //       icon: Clock,
 //       iconColor: 'text-amber-500',
 //       bgColor: 'bg-amber-100',
@@ -33,6 +35,7 @@
 //     {
 //       title: 'Approved',
 //       value: approved,
+//       subtitle: 'Approved bookings',
 //       icon: CircleCheck,
 //       iconColor: 'text-green-600',
 //       bgColor: 'bg-green-100',
@@ -40,6 +43,7 @@
 //     {
 //       title: 'Rejected',
 //       value: rejected,
+//       subtitle: 'Rejected bookings',
 //       icon: CircleX,
 //       iconColor: 'text-red-500',
 //       bgColor: 'bg-red-100',
@@ -76,7 +80,7 @@
 
 // export default BookingStats
 
-import { CalendarDays, Clock, CircleCheck, CircleX } from 'lucide-react'
+import { CalendarDays, Clock, CircleCheck, CircleX, AlertCircle } from 'lucide-react'
 
 import type { Booking } from '../../types/booking.types'
 
@@ -93,75 +97,66 @@ const BookingStats = ({ bookings }: BookingStatsProps) => {
 
   const rejected = bookings.filter((booking) => booking.status === 'Rejected').length
 
+  const unknown = bookings.filter((booking) => booking.status === 'Unknown').length
+
   const stats = [
     {
       title: 'Total Bookings',
       value: total,
-      subtitle: 'All customer bookings',
       icon: CalendarDays,
       iconColor: 'text-primary',
-      bgColor: 'bg-primary-soft',
+      bgColor: 'bg-primary-soft dark:bg-primary/20',
     },
     {
       title: 'Pending Review',
       value: pending,
-      subtitle: 'Awaiting review',
       icon: Clock,
-      iconColor: 'text-amber-500 dark:text-amber-400',
-      bgColor: 'bg-amber-100 dark:bg-amber-500/15',
+      iconColor: 'text-amber-600 dark:text-amber-400',
+      bgColor: 'bg-amber-100 dark:bg-amber-900/30',
     },
     {
       title: 'Approved',
       value: approved,
-      subtitle: 'Approved bookings',
       icon: CircleCheck,
       iconColor: 'text-green-600 dark:text-green-400',
-      bgColor: 'bg-green-100 dark:bg-green-500/15',
+      bgColor: 'bg-green-100 dark:bg-green-900/30',
     },
     {
       title: 'Rejected',
       value: rejected,
-      subtitle: 'Rejected bookings',
       icon: CircleX,
-      iconColor: 'text-red-500 dark:text-red-400',
-      bgColor: 'bg-red-100 dark:bg-red-500/15',
+      iconColor: 'text-red-600 dark:text-red-400',
+      bgColor: 'bg-red-100 dark:bg-red-900/30',
+    },
+    {
+      title: 'Unknown Status',
+      value: unknown,
+      icon: AlertCircle,
+      iconColor: 'text-slate-600 dark:text-slate-300',
+      bgColor: 'bg-slate-100 dark:bg-slate-700',
     },
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {stats.map((item) => {
         const Icon = item.icon
 
         return (
           <div
             key={item.title}
-            className="
-              flex min-w-0 items-center justify-between gap-3
-              rounded-2xl border border-[#E2EAF5]
-              bg-white p-4
-              shadow-[0_3px_12px_rgba(31,54,88,0.06)]
-              transition-all duration-200
-              hover:-translate-y-0.5 hover:shadow-md
-              dark:border-[#34445E] dark:bg-[#202D43]
-              dark:shadow-none
-              md:p-5
-            "
+            className="flex min-w-0 items-center gap-4 rounded-xl border border-[#eeeafa] bg-white p-5 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-800"
           >
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[#718097] dark:text-[#AAB8CC]">{item.title}</p>
-
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#17243D] dark:text-white">
-                {item.value}
-              </h2>
-
-              <p className="mt-1 text-xs text-[#8A96AA] dark:text-[#8998AE]">{item.subtitle}</p>
+            <div
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${item.bgColor}`}
+            >
+              <Icon size={27} className={item.iconColor} />
             </div>
 
-            <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl md:h-14 md:w-14 ${item.bgColor}`}
-            >
-              <Icon size={26} strokeWidth={2} className={item.iconColor} />
+            <div className="min-w-0">
+              <p className="text-sm text-gray-500 dark:text-slate-400">{item.title}</p>
+
+              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{item.value}</h2>
             </div>
           </div>
         )

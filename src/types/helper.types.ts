@@ -23,17 +23,14 @@ export interface AdminHelper {
   acceptanceRate: number
   totalBookings?: number
   categories: string[]
+  categoryIds?: string[]
+  categoryDetails?: HelperCategory[]
   createdAt?: string
   approvedAt?: string
   updatedAt?: string
   lastActive?: string
   bio?: string
   experience?: string
-}
-
-export interface UpdateHelperPayload {
-  full_name?: string
-  photo_object_key?: string
 }
 
 export type HelperStatusFilter =

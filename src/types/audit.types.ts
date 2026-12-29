@@ -14,9 +14,10 @@ export type AuditAction =
   | 'USER_ROLE_CHANGED'
   | 'COMMISSION_RATE_UPDATED'
   | 'SYSTEM_SETTINGS_UPDATED'
+  | 'HELPER_SELF_CATEGORIES_UPDATED'
 
 export type AuditEntityType =
-  'AUTH' | 'CUSTOMER' | 'KYC' | 'CATEGORY' | 'PRICING' | 'BOOKING' | 'USER' | 'SETTINGS'
+  'AUTH' | 'CUSTOMER' | 'HELPER' | 'KYC' | 'CATEGORY' | 'PRICING' | 'BOOKING' | 'USER' | 'SETTINGS'
 
 export interface AuditDiffField {
   field: string

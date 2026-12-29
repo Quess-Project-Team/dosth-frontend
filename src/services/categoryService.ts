@@ -170,9 +170,7 @@ export async function getCategoryRates(id: string | number): Promise<CategoryRat
 export async function uploadCategoryImage(id: string | number, file: File): Promise<void> {
   const formData = new FormData()
   formData.append('file', file)
-  await axiosClient.post(ENDPOINTS.categories.image(id), formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  await axiosClient.post(ENDPOINTS.categories.image(id), formData)
 }
 
 export async function deleteCategoryImage(id: string | number): Promise<void> {
@@ -239,9 +237,7 @@ export async function uploadTaskImage(
 ): Promise<void> {
   const formData = new FormData()
   formData.append('file', file)
-  await axiosClient.post(ENDPOINTS.categories.taskImage(categoryId, taskId), formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  await axiosClient.post(ENDPOINTS.categories.taskImage(categoryId, taskId), formData)
 }
 
 export async function deleteTaskImage(

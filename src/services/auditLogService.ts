@@ -48,9 +48,17 @@ function deriveSeverity(action: string): AuditSeverity {
 function mapEntityType(rawType: string): AuditEntityType {
   const upper = (rawType || '').toUpperCase()
   if (
-    ['AUTH', 'CUSTOMER', 'KYC', 'CATEGORY', 'PRICING', 'BOOKING', 'USER', 'SETTINGS'].includes(
-      upper,
-    )
+    [
+      'AUTH',
+      'CUSTOMER',
+      'HELPER',
+      'KYC',
+      'CATEGORY',
+      'PRICING',
+      'BOOKING',
+      'USER',
+      'SETTINGS',
+    ].includes(upper)
   ) {
     return upper as AuditEntityType
   }

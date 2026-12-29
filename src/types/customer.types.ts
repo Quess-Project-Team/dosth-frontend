@@ -15,13 +15,6 @@ export interface CustomerSummary {
   blockedCustomers: number
 }
 
-export interface UpdateCustomerPayload {
-  full_name?: string
-  fullName?: string
-  email?: string
-  phone?: string
-}
-
 export interface CustomerStatusPayload {
   status: CustomerStatus
 }
