@@ -1445,7 +1445,7 @@ const BookingDetails = () => {
               }}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
             >
-              Create Cancellation Waiver
+              Cancellation Waiver
             </button>
           )}
         </div>
