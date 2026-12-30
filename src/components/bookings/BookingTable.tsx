@@ -145,7 +145,7 @@
 
 // export default BookingTable
 
-import { Eye, CalendarX, ClipboardList } from 'lucide-react'
+import { Eye, CalendarDays, ClipboardList } from 'lucide-react'
 
 import type { Booking } from '../../types/booking.types'
 import BookingStatusBadge from './BookingStatusBadge'
@@ -157,12 +157,25 @@ interface Props {
   onReject?: (booking: Booking) => void
 }
 
-const formatBookingDate = (date: string): string => {
-  if (!date) return '—'
+// const formatBookingDate = (date: string): string => {
+//   if (!date) return '—'
 
-  const parsedDate = new Date(`${date}T00:00:00`)
+//   const parsedDate = new Date(`${date}T00:00:00`)
 
-  if (Number.isNaN(parsedDate.getTime())) return '—'
+//   if (Number.isNaN(parsedDate.getTime())) return '—'
+
+//   return parsedDate.toLocaleDateString('en-IN', {
+//     day: '2-digit',
+//     month: 'short',
+//     year: 'numeric',
+//   })
+// }
+const formatBookingDate = (date?: string | null): string => {
+  if (!date?.trim()) return 'Not scheduled'
+
+  const parsedDate = new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00` : date)
+
+  if (Number.isNaN(parsedDate.getTime())) return 'Not scheduled'
 
   return parsedDate.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -215,7 +228,8 @@ const BookingTable = ({ bookings, onView }: Props) => {
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1100px] border-collapse text-left">
-          <thead className="bg-primary-soft dark:bg-slate-700">
+          {/* <thead className="bg-primary-soft dark:bg-slate-700"> */}
+          <thead className="bg-[#F1F4FC] dark:bg-slate-700">
             <tr>
               {[
                 'Booking ID',
@@ -231,7 +245,8 @@ const BookingTable = ({ bookings, onView }: Props) => {
                 <th
                   key={heading}
                   scope="col"
-                  className="whitespace-nowrap px-4 py-4 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-200"
+                  // className="whitespace-nowrap px-4 py-4 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-200"
+                  className="whitespace-nowrap px-5 py-3.5 text-xs font-bold uppercase tracking-wide text-[#536176] dark:text-gray-200"
                 >
                   {heading}
                 </th>
@@ -241,9 +256,13 @@ const BookingTable = ({ bookings, onView }: Props) => {
 
           <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
             {bookings.map((booking) => (
+              // <tr
+              //   key={booking.id}
+              //   className="bg-white transition-colors hover:bg-[var(--primary-color-soft)] dark:bg-slate-800 dark:hover:bg-slate-700"
+              // >
               <tr
                 key={booking.id}
-                className="bg-white transition-colors hover:bg-[var(--primary-color-soft)] dark:bg-slate-800 dark:hover:bg-slate-700"
+                className="bg-white transition-colors hover:bg-[#F7F8FC] dark:bg-slate-800 dark:hover:bg-slate-700"
               >
                 {/* Booking ID */}
                 <td className="whitespace-nowrap px-4 py-4 text-sm font-semibold text-gray-800 dark:text-white">
@@ -268,14 +287,19 @@ const BookingTable = ({ bookings, onView }: Props) => {
                 {/* Booking Date */}
                 <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
                   <div className="flex items-center gap-2">
-                    <CalendarX size={15} className="shrink-0 text-gray-400 dark:text-slate-500" />
+                    <CalendarDays
+                      size={16}
+                      className="shrink-0 text-gray-400 dark:text-slate-400"
+                    />
+
                     {formatBookingDate(booking.bookingDate)}
                   </div>
                 </td>
 
                 {/* Booking Time */}
                 <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
-                  {booking.bookingTime || '—'}
+                  {/* {booking.bookingTime || '—'} */}
+                  {booking.bookingTime?.trim() || 'Not scheduled'}
                 </td>
 
                 {/* Amount */}
