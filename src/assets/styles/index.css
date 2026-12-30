@@ -347,3 +347,47 @@ html::-webkit-scrollbar {
   flex: 1;
   margin: 0;
 }
+/* Help section scrollbar - Light mode */
+.help-custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #a1a1aa #f1f1f5;
+}
+
+/* Chrome, Edge and Safari */
+.help-custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.help-custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f5;
+  border-radius: 10px;
+}
+
+.help-custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #a1a1aa;
+  border-radius: 10px;
+  border: 2px solid #f1f1f5;
+}
+
+.help-custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #71717a;
+}
+
+/* Help section scrollbar - Dark mode */
+.dark .help-custom-scrollbar {
+  scrollbar-color: #64748b #151e32;
+}
+
+.dark .help-custom-scrollbar::-webkit-scrollbar-track {
+  background: #151e32;
+}
+
+.dark .help-custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border: 2px solid #151e32;
+}
+
+.dark .help-custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

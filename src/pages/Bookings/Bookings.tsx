@@ -676,11 +676,8 @@ export function Bookings() {
   // --------------------------------------------------
 
   return (
-    <div className="bookings-page min-h-full space-y-6 bg-gray-50 p-4 text-gray-800 dark:bg-gray-900 dark:text-gray-100 md:p-6">
-      {/* --------------------------------------------- */}
-      {/* Page heading */}
-      {/* --------------------------------------------- */}
-
+    // <div className="bookings-page min-h-full space-y-6 bg-gray-50 p-4 text-gray-800 dark:bg-gray-900 dark:text-gray-100 md:p-6">
+    <div className="bookings-page admin-page-background min-h-full space-y-6 bg-gray-50 p-4 text-gray-800 dark:bg-gray-900 dark:text-gray-100 md:p-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
@@ -768,11 +765,16 @@ export function Bookings() {
         {/* Filter information */}
 
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          {/* <p className="text-xs text-gray-500 dark:text-gray-400">
             {activeFilterCount > 0
               ? `${activeFilterCount} active filter${activeFilterCount > 1 ? 's' : ''}`
               : 'Showing all available bookings'}
-          </p>
+          </p> */}
+          {activeFilterCount > 0 && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {`${activeFilterCount} active filter${activeFilterCount > 1 ? 's' : ''}`}
+            </p>
+          )}
 
           {activeFilterCount > 0 && (
             <button

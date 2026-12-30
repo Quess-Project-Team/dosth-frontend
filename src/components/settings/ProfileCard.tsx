@@ -533,27 +533,47 @@ const ProfileCard = ({
       {/* Profile Header */}
       <div
         className="
-          relative h-32 overflow-visible rounded-t-2xl
-          bg-slate-100 dark:bg-slate-800
-        "
+    relative h-32 overflow-visible rounded-t-2xl
+    bg-slate-100 dark:bg-slate-800
+  "
+
         style={{
           background: `linear-gradient(120deg, var(--primary-color), color-mix(in srgb, var(--primary-color) 65%, #172554))`,
         }}
       >
         {/* Decorative shapes */}
-        <div
-          className="
-          pointer-events-none absolute -right-5 -top-10
-          h-36 w-36 rounded-full border border-white/15
-        "
-        />
+        {/* <div
+  className="
+    pointer-events-none absolute -right-5 -top-10
+    h-36 w-36 rounded-full border border-white/15
+  "
+/>
 
-        <div
-          className="
-          pointer-events-none absolute right-16 top-14
-          h-24 w-24 rounded-full border border-white/15
-        "
-        />
+<div
+  className="
+    pointer-events-none absolute right-16 top-14
+    h-24 w-24 rounded-full border border-white/15
+  "
+/> */}
+
+        {/* Decorative shapes - clipped inside header only */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-2xl">
+          <div
+            className="
+      absolute -right-5 -top-10
+      h-36 w-36 rounded-full
+      border border-white/15
+    "
+          />
+
+          <div
+            className="
+      absolute right-16 top-14
+      h-24 w-24 rounded-full
+      border border-white/15
+    "
+          />
+        </div>
 
         <span
           className="

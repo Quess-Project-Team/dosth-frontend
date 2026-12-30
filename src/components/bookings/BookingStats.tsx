@@ -80,7 +80,8 @@
 
 // export default BookingStats
 
-import { CalendarDays, Clock, CircleCheck, CircleX, AlertCircle } from 'lucide-react'
+// import { CalendarDays, Clock, CircleCheck, CircleX, AlertCircle } from 'lucide-react'
+import { ClipboardList, Clock, CircleCheck, CircleX, AlertCircle } from 'lucide-react'
 
 import type { Booking } from '../../types/booking.types'
 
@@ -103,7 +104,7 @@ const BookingStats = ({ bookings }: BookingStatsProps) => {
     {
       title: 'Total Bookings',
       value: total,
-      icon: CalendarDays,
+      icon: ClipboardList,
       iconColor: 'text-primary',
       bgColor: 'bg-primary-soft dark:bg-primary/20',
     },
