@@ -4623,7 +4623,7 @@ ${recoveryCodes.map((item, index) => `${index + 1}. ${item}`).join('\n')}
                     : isRateLimited
                       ? `Please wait (${Math.ceil(retryAfterSeconds / 60)} min)`
                       : step === 'credentials'
-                        ? 'Continue to Dashboard'
+                        ? 'Continue to Authenticator'
                         : step === 'enrollment'
                           ? 'Verify authenticator'
                           : step === 'totp'
