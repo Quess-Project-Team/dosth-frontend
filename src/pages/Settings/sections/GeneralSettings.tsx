@@ -284,7 +284,7 @@ const GeneralSettings = ({
                 </div>
 
                 {/* Time Zone */}
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <label className={labelClass}>Time Zone</label>
 
                   <select
@@ -294,6 +294,20 @@ const GeneralSettings = ({
                   >
                     <option>IST (UTC +05:30)</option>
                     <option>UTC</option>
+                  </select> */}
+
+                {/* Time Zone */}
+                <div className="space-y-2">
+                  <label className={labelClass}>Time Zone</label>
+
+                  <select
+                    value={general.timezone}
+                    onChange={(event) => onUpdateGeneral('timezone', event.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="Asia/Kolkata">IST (UTC +05:30)</option>
+
+                    <option value="UTC">UTC</option>
                   </select>
                 </div>
               </div>

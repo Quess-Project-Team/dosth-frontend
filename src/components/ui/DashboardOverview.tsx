@@ -279,6 +279,9 @@ export default function DashboardOverview() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const [dashboardTimezone, setDashboardTimezone] = useState<'Asia/Kolkata' | 'UTC'>('Asia/Kolkata')
+  const [clockNow, setClockNow] = useState(() => new Date())
+
   /* -------------------------------------------------------
      FETCH DASHBOARD DATA
   ------------------------------------------------------- */
@@ -314,6 +317,48 @@ export default function DashboardOverview() {
   useEffect(() => {
     void fetchDashboard()
   }, [fetchDashboard])
+
+  /* -------------------------------------------------------
+     DASHBOARD CLOCK AND SETTINGS TIMEZONE
+  ------------------------------------------------------- */
+
+  useEffect(() => {
+    const updateTimezone = () => {
+      try {
+        const savedSettings = localStorage.getItem('dosth-settings')
+
+        if (!savedSettings) {
+          setDashboardTimezone('Asia/Kolkata')
+          return
+        }
+
+        const parsed = JSON.parse(savedSettings)
+
+        setDashboardTimezone(parsed?.general?.timezone === 'UTC' ? 'UTC' : 'Asia/Kolkata')
+      } catch (error) {
+        console.error('Could not read dashboard timezone:', error)
+        setDashboardTimezone('Asia/Kolkata')
+      }
+    }
+
+    updateTimezone()
+
+    window.addEventListener('storage', updateTimezone)
+    window.addEventListener('dosth-settings-updated', updateTimezone)
+
+    return () => {
+      window.removeEventListener('storage', updateTimezone)
+      window.removeEventListener('dosth-settings-updated', updateTimezone)
+    }
+  }, [])
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setClockNow(new Date())
+    }, 1000)
+
+    return () => window.clearInterval(interval)
+  }, [])
 
   /* -------------------------------------------------------
      BOOKING STATUS DISTRIBUTION
@@ -484,6 +529,23 @@ export default function DashboardOverview() {
   const platformCommission = data?.earnings?.platformCommissionInRange ?? 0
   const helperEarnings = data?.earnings?.helperEarningsInRange ?? 0
 
+  const dashboardTime = new Intl.DateTimeFormat('en-IN', {
+    timeZone: dashboardTimezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(clockNow)
+
+  const dashboardDate = new Intl.DateTimeFormat('en-IN', {
+    timeZone: dashboardTimezone,
+    weekday: 'long',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(clockNow)
+
+  const timezoneLabel = dashboardTimezone === 'UTC' ? 'UTC' : 'IST (UTC +05:30)'
+
   /* =======================================================
      DASHBOARD UI AND STYLES
   ======================================================= */
@@ -647,8 +709,9 @@ export default function DashboardOverview() {
           overflow: hidden;
           display: flex;
           flex-direction: column;
-          gap: 16px;
-          padding: 22px 24px;
+          padding: 6px 12px;
+gap: 4px;
+
           border: 1px solid var(--dashboard-border);
           border-radius: 16px;
           background: linear-gradient(110deg, color-mix(in srgb, var(--primary-color, #2563EB) 9%, transparent), transparent 55%), var(--dashboard-card);
@@ -933,10 +996,10 @@ export default function DashboardOverview() {
           }
         }
 
-        @media (max-width: 640px) {
-          .dashboard-header {
-            padding: 17px;
-          }
+       @media (max-width: 640px) {
+  .dashboard-header {
+    padding: 14px 16px;
+  }
 
           .dashboard-header-controls {
             width: 100%;
@@ -1025,12 +1088,28 @@ export default function DashboardOverview() {
               </span>
             </div>
 
-            <h1 className="dashboard-header-title text-2xl font-bold sm:text-[28px]">Dashboard</h1>
+            {/* <h1 className="dashboard-header-title text-2xl font-bold sm:text-[28px]">Dashboard</h1> */}
 
-            <p className="dashboard-header-description mt-1 text-sm">
+            <h1 className="dashboard-header-title text-xl font-bold sm:text-2xl">Dashboard</h1>
+
+            {/* <p className="dashboard-header-description mt-1 text-sm">
               Monitor customer activity, helper availability, booking progress, and revenue
               performance across your selected date range.
-            </p>
+            </p> */}
+            {/* <div className="dashboard-muted mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"> */}
+            <div className="dashboard-muted mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <div className="flex items-center gap-2">
+                <Clock size={15} className="dashboard-eyebrow" />
+
+                <span className="dashboard-text font-semibold tabular-nums">{dashboardTime}</span>
+
+                <span className="text-xs font-medium">{timezoneLabel}</span>
+              </div>
+
+              <span className="hidden text-xs sm:inline">•</span>
+
+              <span className="text-xs">{dashboardDate}</span>
+            </div>
           </div>
 
           <div className="dashboard-header-controls shrink-0">
