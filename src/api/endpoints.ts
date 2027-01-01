@@ -558,7 +558,7 @@ export const ENDPOINTS = {
   // Service configurations
   // ---------------------------------------------------------------------------
 
-  serviceConfigurations: {
+  /* serviceConfigurations: {
     list: '/api/v1/admin/service-configurations',
 
     detail: (categoryId: string | number, taskId: string | number) =>
@@ -575,8 +575,28 @@ export const ENDPOINTS = {
 
     deactivate: (categoryId: string | number, taskId: string | number) =>
       `/api/v1/admin/service-configurations/${categoryId}/${taskId}/deactivate`,
-  },
+  }, */
+  serviceConfigurations: {
+    list: '/api/v1/admin/service-configurations',
 
+    detail: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}`,
+
+    createDraft: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/drafts`,
+
+    editDraft: (
+      categoryId: string | number,
+      taskId: string | number,
+      revisionId: string | number,
+    ) => `/api/v1/admin/service-configurations/${categoryId}/${taskId}/drafts/${revisionId}`,
+
+    publish: (categoryId: string | number, taskId: string | number, revisionId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/revisions/${revisionId}/publish`,
+
+    deactivate: (categoryId: string | number, taskId: string | number) =>
+      `/api/v1/admin/service-configurations/${categoryId}/${taskId}/deactivate`,
+  },
   // ---------------------------------------------------------------------------
   // Promotions and booking offers
   // ---------------------------------------------------------------------------
