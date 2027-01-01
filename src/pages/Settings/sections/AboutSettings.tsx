@@ -35,7 +35,7 @@ import SystemInformation from '../../../components/settings/SystemInformation'
 const AboutSettings = () => {
   return (
     <SettingsCard
-      title="About MyDOSTH"
+      title="About MyDosth"
       description="Application information and system details."
       icon={<Info size={22} className="text-[var(--primary-color)]" />}
     >
@@ -56,7 +56,7 @@ const AboutSettings = () => {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  MyDOSTH Admin Panel
+                  MyDosth Admin Panel
                 </h3>
 
                 <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">

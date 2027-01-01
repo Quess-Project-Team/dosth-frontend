@@ -68,7 +68,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }, [])
 
   return (
-    <div className="dashboard-layout flex h-dvh w-full flex-row overflow-hidden bg-[#F6F5FA] text-[#25243A] dark:bg-[#151422] dark:text-[#F2F0FA]">
+    // <div className="dashboard-layout flex h-dvh w-full flex-row overflow-hidden bg-[#F6F5FA] text-[#25243A] dark:bg-[#151422] dark:text-[#F2F0FA]">
+    <div className="dashboard-layout flex h-dvh w-full flex-row overflow-hidden text-[#25243A] dark:text-[#F2F0FA]">
       {/* Sidebar - Fixed position */}
       <aside className="dashboard-sidebar relative z-40 h-full w-auto shrink-0 overflow-hidden">
         <Sidebar />
@@ -82,7 +83,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         {/* Dashboard content - occupies remaining height */}
-        <main className="dashboard-content relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden bg-[#F6F5FA] dark:bg-[#151422]">
+        {/* <main className="dashboard-content relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden bg-[#F6F5FA] dark:bg-[#151422]"> */}
+        <main className="dashboard-content admin-page-background relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
           <div className="dashboard-page flex min-h-full w-full min-w-0 flex-1 flex-col">
             {children}
           </div>

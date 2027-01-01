@@ -733,11 +733,18 @@ const defaultSettings: AppSettings = {
     role: 'Admin - DOSTH Application',
   },
 
+  // general: {
+  //   applicationName: 'MyDosth',
+  //   tagline: 'Together for a Better Community',
+  //   language: 'English',
+  //   timezone: 'IST (UTC +05:30)',
+  // },
+
   general: {
     applicationName: 'MyDosth',
     tagline: 'Together for a Better Community',
     language: 'English',
-    timezone: 'IST (UTC +05:30)',
+    timezone: 'Asia/Kolkata',
   },
 
   notifications: {
@@ -786,10 +793,17 @@ const Settings = () => {
             ...defaultSettings.profile,
             ...parsed.profile,
           },
+          // general: {
+          //   ...defaultSettings.general,
+          //   ...parsed.general,
+          // },
+
           general: {
             ...defaultSettings.general,
             ...parsed.general,
+            timezone: parsed.general?.timezone === 'UTC' ? 'UTC' : 'Asia/Kolkata',
           },
+
           notifications: {
             ...defaultSettings.notifications,
             ...parsed.notifications,
@@ -955,15 +969,46 @@ const Settings = () => {
   }
 
   // Update general settings
-  const updateGeneral = (field: keyof AppSettings['general'], value: string) => {
-    setSettings((prev) => ({
-      ...prev,
-      general: {
-        ...prev.general,
-        [field]: value,
-      },
-    }))
-  }
+  // const updateGeneral = (field: keyof AppSettings['general'], value: string) => {
+  //   setSettings((prev) => ({
+  //     ...prev,
+  //     general: {
+  //       ...prev.general,
+  //       [field]: value,
+  //     },
+  //   }))
+  // }
+
+  // Update general settings
+  // const updateGeneral = (
+  //   field: keyof AppSettings['general'],
+  //   value: string,
+  // ) => {
+  //   setSettings((prev) => {
+  //     const updatedSettings = {
+  //       ...prev,
+  //       general: {
+  //         ...prev.general,
+  //         [field]: value,
+  //       },
+  //     }
+
+  //     if (field === 'timezone') {
+  //       try {
+  //         localStorage.setItem(
+  //           'dosth-settings',
+  //           JSON.stringify(updatedSettings),
+  //         )
+
+  //         window.dispatchEvent(new Event('dosth-settings-updated'))
+  //       } catch (error) {
+  //         console.error('Could not save timezone:', error)
+  //       }
+  //     }
+
+  //     return updatedSettings
+  //   })
+  // }
 
   // Update notification settings
   const updateNotification = (field: keyof AppSettings['notifications'], value: boolean) => {
@@ -1021,9 +1066,73 @@ const Settings = () => {
   }
 
   // Save all settings
+  // const handleSave = () => {
+  //   try {
+  //     localStorage.setItem('dosth-settings', JSON.stringify(settings))
+  //     setMessage('Settings saved successfully!')
+  //   } catch (error) {
+  //     console.error('Could not save settings:', error)
+  //     setMessage('Unable to save settings.')
+  //   }
+  // }
+
+  // const handleSave = () => {
+  //   try {
+  //     localStorage.setItem('dosth-settings', JSON.stringify(settings))
+
+  //     window.dispatchEvent(new Event('dosth-settings-updated'))
+
+  //     setMessage('Settings saved successfully!')
+  //   } catch (error) {
+  //     console.error('Could not save settings:', error)
+  //     setMessage('Unable to save settings.')
+  //   }
+  // }
+
+  const updateGeneral = (field: keyof AppSettings['general'], value: string) => {
+    const updatedSettings = {
+      ...settings,
+      general: {
+        ...settings.general,
+        [field]: value,
+      },
+    }
+
+    setSettings(updatedSettings)
+
+    // Save timezone immediately
+    if (field === 'timezone') {
+      try {
+        localStorage.setItem('dosth-settings', JSON.stringify(updatedSettings))
+
+        window.dispatchEvent(new Event('dosth-settings-updated'))
+      } catch (error) {
+        console.error('Could not save timezone:', error)
+      }
+    }
+  }
+
+  // Reset settings
+  // const handleReset = () => {
+  //   setSettings(defaultSettings)
+  //   applyPrimaryColor(defaultSettings.primaryColor)
+
+  //   try {
+  //     localStorage.removeItem('dosth-settings')
+  //     setMessage('Settings restored to default values.')
+  //   } catch (error) {
+  //     console.error('Could not reset settings:', error)
+  //     setMessage('Unable to reset settings.')
+  //   }
+  // }
+
+  // Save all settings
   const handleSave = () => {
     try {
       localStorage.setItem('dosth-settings', JSON.stringify(settings))
+
+      window.dispatchEvent(new Event('dosth-settings-updated'))
+
       setMessage('Settings saved successfully!')
     } catch (error) {
       console.error('Could not save settings:', error)
@@ -1031,13 +1140,15 @@ const Settings = () => {
     }
   }
 
-  // Reset settings
   const handleReset = () => {
     setSettings(defaultSettings)
     applyPrimaryColor(defaultSettings.primaryColor)
 
     try {
       localStorage.removeItem('dosth-settings')
+
+      window.dispatchEvent(new Event('dosth-settings-updated'))
+
       setMessage('Settings restored to default values.')
     } catch (error) {
       console.error('Could not reset settings:', error)

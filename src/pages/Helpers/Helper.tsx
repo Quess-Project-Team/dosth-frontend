@@ -1,4 +1,4 @@
-﻿// import { useCallback, useEffect, useMemo, useState } from 'react'
+// import { useCallback, useEffect, useMemo, useState } from 'react'
 // import type { ReactNode } from 'react'
 // import { createPortal } from 'react-dom'
 
@@ -89,7 +89,7 @@
 // }
 
 // function formatDate(dateStr?: string): string {
-//   if (!dateStr) return 'â€”'
+//   if (!dateStr) return '—'
 
 //   const date = new Date(dateStr)
 //   if (Number.isNaN(date.getTime())) return dateStr
@@ -235,10 +235,10 @@
 
 //               <div className="min-w-0">
 //                 <h2 id="helper-detail-title" className="truncate text-lg font-bold">
-//                   {helper.fullName || 'â€”'}
+//                   {helper.fullName || '—'}
 //                 </h2>
 
-//                 <p className="hm-muted text-sm">ID: {helper.id || 'â€”'}</p>
+//                 <p className="hm-muted text-sm">ID: {helper.id || '—'}</p>
 
 //                 <div className="mt-2 flex flex-wrap gap-2">
 //                   <ApprovalStatusBadge status={helper.approvalStatus} />
@@ -272,7 +272,7 @@
 //           {loading && !helper && (
 //             <div className="flex flex-col items-center py-14">
 //               <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-primary)]" />
-//               <p className="hm-muted mt-3 text-sm">Loading helper detailsâ€¦</p>
+//               <p className="hm-muted mt-3 text-sm">Loading helper details…</p>
 //             </div>
 //           )}
 
@@ -300,22 +300,22 @@
 //                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 //                   <div className="hm-detail-item">
 //                     <Phone />
-//                     <span>{helper.phone || 'â€”'}</span>
+//                     <span>{helper.phone || '—'}</span>
 //                   </div>
 
 //                   <div className="hm-detail-item">
 //                     <Mail />
-//                     <span className="break-all">{helper.email || 'â€”'}</span>
+//                     <span className="break-all">{helper.email || '—'}</span>
 //                   </div>
 
 //                   <div className="hm-detail-item">
 //                     <MapPin />
-//                     <span>{helper.city || 'â€”'}</span>
+//                     <span>{helper.city || '—'}</span>
 //                   </div>
 
 //                   <div className="hm-detail-item">
 //                     <Briefcase />
-//                     <span>{helper.experience || 'â€”'}</span>
+//                     <span>{helper.experience || '—'}</span>
 //                   </div>
 
 //                   <div className="hm-detail-item">
@@ -336,7 +336,7 @@
 //                   Photo Object Key
 //                 </div>
 
-//                 <p className="mt-2 break-all font-mono text-xs">{helper.photoObjectKey || 'â€”'}</p>
+//                 <p className="mt-2 break-all font-mono text-xs">{helper.photoObjectKey || '—'}</p>
 //               </section>
 
 //               <section>
@@ -350,7 +350,7 @@
 //                       <span className="font-bold">
 //                         {helper.ratingAverage != null
 //                           ? Number(helper.ratingAverage).toFixed(1)
-//                           : 'â€”'}
+//                           : '—'}
 //                       </span>
 //                     </div>
 //                     <p className="hm-muted text-xs">{helper.ratingCount ?? 0} reviews</p>
@@ -359,14 +359,14 @@
 //                   <div className="hm-metric-card">
 //                     <p className="hm-muted text-xs">Acceptance</p>
 //                     <p className="mt-2 font-bold">
-//                       {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : 'â€”'}
+//                       {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : '—'}
 //                     </p>
 //                     <p className="hm-muted text-xs">Job offers</p>
 //                   </div>
 
 //                   <div className="hm-metric-card">
 //                     <p className="hm-muted text-xs">Bookings</p>
-//                     <p className="mt-2 font-bold">{helper.totalBookings ?? 'â€”'}</p>
+//                     <p className="mt-2 font-bold">{helper.totalBookings ?? '—'}</p>
 //                     <p className="hm-muted text-xs">Fulfilled</p>
 //                   </div>
 
@@ -398,7 +398,7 @@
 
 //               <section>
 //                 <h3 className="hm-section-heading">About</h3>
-//                 <p className="hm-muted text-sm">{helper.bio || 'â€”'}</p>
+//                 <p className="hm-muted text-sm">{helper.bio || '—'}</p>
 //               </section>
 //             </div>
 //           )}
@@ -1602,7 +1602,7 @@
 //           }}
 //         >
 //           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-//           {loading ? 'Refreshingâ€¦' : 'Refresh'}
+//           {loading ? 'Refreshing…' : 'Refresh'}
 //         </button>
 //       </div>
 
@@ -1657,7 +1657,7 @@
 //           <div className="mt-2 flex min-h-[54px] items-end justify-between gap-2">
 //             <div>
 //               <p className="hm-stat-value">
-//                 {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : 'â€”'}
+//                 {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : '—'}
 //               </p>
 //               <p className="hm-stat-caption">Across rated helpers</p>
 //             </div>
@@ -1695,7 +1695,7 @@
 
 //             <input
 //               type="search"
-//               placeholder="Search by name, ID, phone, emailâ€¦"
+//               placeholder="Search by name, ID, phone, email…"
 //               value={search}
 //               onChange={(event) => setSearch(event.target.value)}
 //               className="hm-filter-input"
@@ -1790,7 +1790,7 @@
 //                   <td colSpan={8}>
 //                     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
 //                       <Loader2 className="h-7 w-7 animate-spin text-[var(--hm-primary)]" />
-//                       <span className="hm-muted text-sm">Loading helper directoryâ€¦</span>
+//                       <span className="hm-muted text-sm">Loading helper directory…</span>
 //                     </div>
 //                   </td>
 //                 </tr>
@@ -1848,10 +1848,10 @@
 //                         <div className="flex items-center gap-3">
 //                           <HelperAvatar helper={helper} />
 //                           <div className="min-w-0">
-//                             <p className="truncate text-sm font-bold">{helper.fullName || 'â€”'}</p>
+//                             <p className="truncate text-sm font-bold">{helper.fullName || '—'}</p>
 //                             <p className="hm-muted mt-0.5 text-xs">
-//                               ID: {helper.id || 'â€”'}
-//                               {helper.city ? ` Â· ${helper.city}` : ''}
+//                               ID: {helper.id || '—'}
+//                               {helper.city ? ` · ${helper.city}` : ''}
 //                             </p>
 //                           </div>
 //                         </div>
@@ -1859,7 +1859,7 @@
 
 //                       <td>
 //                         <div className="max-w-[180px]">
-//                           <p className="truncate text-sm">{helper.phone || 'â€”'}</p>
+//                           <p className="truncate text-sm">{helper.phone || '—'}</p>
 //                           {helper.email && (
 //                             <p className="hm-muted mt-0.5 truncate text-xs">{helper.email}</p>
 //                           )}
@@ -1879,7 +1879,7 @@
 //                             )}
 //                           </div>
 //                         ) : (
-//                           <span className="hm-muted text-xs">â€”</span>
+//                           <span className="hm-muted text-xs">—</span>
 //                         )}
 //                       </td>
 
@@ -1893,18 +1893,18 @@
 //                             <span className="hm-muted text-xs">({helper.ratingCount ?? 0})</span>
 //                           </div>
 //                         ) : (
-//                           <span className="hm-muted text-xs">â€”</span>
+//                           <span className="hm-muted text-xs">—</span>
 //                         )}
 //                       </td>
 
 //                       <td>
 //                         <span className="text-sm">
-//                           {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : 'â€”'}
+//                           {helper.acceptanceRate != null ? `${helper.acceptanceRate}%` : '—'}
 //                         </span>
 //                       </td>
 
 //                       <td>
-//                         <span className="text-sm font-bold">{helper.totalBookings ?? 'â€”'}</span>
+//                         <span className="text-sm font-bold">{helper.totalBookings ?? '—'}</span>
 //                       </td>
 
 //                       <td>
@@ -1984,7 +1984,7 @@
 //             {loading && (
 //               <span className="hm-muted inline-flex items-center gap-1.5 text-xs">
 //                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-//                 Updatingâ€¦
+//                 Updating…
 //               </span>
 //             )}
 //           </div>
@@ -2062,7 +2062,7 @@
 // /* Constants and utilities                                                    */
 // /* -------------------------------------------------------------------------- */
 
-// const EMPTY_VALUE = '—'
+// const EMPTY_VALUE = '�'
 
 // const AVATAR_COLORS = [
 //   'bg-blue-500',
@@ -2361,7 +2361,7 @@
 //               <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-primary)]" />
 
 //               <p className="hm-muted mt-3 text-sm">
-//                 Loading helper details…
+//                 Loading helper details�
 //               </p>
 //             </div>
 //           )}
@@ -3969,7 +3969,7 @@
 //             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
 //           />
 
-//           {loading ? 'Refreshing…' : 'Refresh'}
+//           {loading ? 'Refreshing�' : 'Refresh'}
 //         </button>
 //       </div>
 
@@ -4092,7 +4092,7 @@
 
 //             <input
 //               type="search"
-//               placeholder="Search by name, ID, phone, email…"
+//               placeholder="Search by name, ID, phone, email�"
 //               value={search}
 //               onChange={(event) => setSearch(event.target.value)}
 //               className="hm-filter-input"
@@ -4197,7 +4197,7 @@
 //                       <Loader2 className="h-7 w-7 animate-spin text-[var(--hm-primary)]" />
 
 //                       <span className="hm-muted text-sm">
-//                         Loading helper directory…
+//                         Loading helper directory�
 //                       </span>
 //                     </div>
 //                   </td>
@@ -4266,7 +4266,7 @@
 //                             <p className="hm-muted mt-0.5 text-xs">
 //                               ID: {helper.id || EMPTY_VALUE}
 
-//                               {helper.city ? ` · ${helper.city}` : ''}
+//                               {helper.city ? ` � ${helper.city}` : ''}
 //                             </p>
 //                           </div>
 //                         </div>
@@ -4428,7 +4428,7 @@
 //             {loading && (
 //               <span className="hm-muted inline-flex items-center gap-1.5 text-xs">
 //                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-//                 Updating…
+//                 Updating�
 //               </span>
 //             )}
 //           </div>
@@ -4510,7 +4510,7 @@
 // /* Constants                                                                  */
 // /* -------------------------------------------------------------------------- */
 
-// const EMPTY_VALUE = '—'
+// const EMPTY_VALUE = '�'
 
 // const AVATAR_COLORS = [
 //   'bg-blue-500',
@@ -4855,7 +4855,7 @@
 //           {loading && !helper && (
 //             <div className="flex flex-col items-center py-14">
 //               <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-primary)]" />
-//               <p className="hm-muted mt-3 text-sm">Loading helper details…</p>
+//               <p className="hm-muted mt-3 text-sm">Loading helper details�</p>
 //             </div>
 //           )}
 
@@ -5176,7 +5176,7 @@
 //           >
 //             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
 
-//             {submitting ? 'Deactivating…' : 'Deactivate Account'}
+//             {submitting ? 'Deactivating�' : 'Deactivate Account'}
 //           </button>
 //         </div>
 //       </div>
@@ -6271,7 +6271,7 @@
 //           aria-label="Refresh helper directory"
 //         >
 //           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-//           {loading ? 'Refreshing…' : 'Refresh'}
+//           {loading ? 'Refreshing�' : 'Refresh'}
 //         </button>
 //       </div>
 
@@ -6370,7 +6370,7 @@
 
 //             <input
 //               type="search"
-//               placeholder="Search by name, ID, phone, email…"
+//               placeholder="Search by name, ID, phone, email�"
 //               value={search}
 //               onChange={(event) => setSearch(event.target.value)}
 //               className="hm-filter-input"
@@ -6498,7 +6498,7 @@
 //                   <td colSpan={8}>
 //                     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
 //                       <Loader2 className="h-7 w-7 animate-spin text-[var(--hm-primary)]" />
-//                       <span className="hm-muted text-sm">Loading helper directory…</span>
+//                       <span className="hm-muted text-sm">Loading helper directory�</span>
 //                     </div>
 //                   </td>
 //                 </tr>
@@ -6585,7 +6585,7 @@
 
 //                             <p className="hm-muted mt-0.5 text-xs">
 //                               ID: {helper.id || EMPTY_VALUE}
-//                               {helper.city ? ` · ${helper.city}` : ''}
+//                               {helper.city ? ` � ${helper.city}` : ''}
 //                             </p>
 //                           </div>
 //                         </div>
@@ -6725,7 +6725,7 @@
 //           {loading && (
 //             <span className="hm-muted inline-flex items-center gap-1.5 text-xs">
 //               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-//               Updating…
+//               Updating�
 //             </span>
 //           )}
 //         </div>
@@ -6805,7 +6805,7 @@ import { getAdminDashboard } from '../../services/dashboardService'
 import type { HelperMetrics } from '../../types/dashboard.types'
 import { API_BASE_URL } from '../../api/apiBaseUrl'
 
-const EMPTY_VALUE = '—'
+const EMPTY_VALUE = '�'
 
 const AVATAR_COLORS = [
   'bg-blue-500',
@@ -6852,31 +6852,27 @@ function getInitials(name?: string): string {
 
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
+function resolveHelperPhotoUrl(helper: { id: string; photoObjectKey?: string }): string {
+  const keyOrUrl = helper.photoObjectKey?.trim()
 
-function resolveHelperPhotoUrl(keyOrUrl?: string): string {
-  const trimmed = keyOrUrl?.trim()
-
-  if (!trimmed) return ''
+  if (!keyOrUrl) return ''
 
   if (
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('data:image/')
+    keyOrUrl.startsWith('http://') ||
+    keyOrUrl.startsWith('https://') ||
+    keyOrUrl.startsWith('data:image/')
   ) {
-    return trimmed
+    return keyOrUrl
   }
 
-  if (trimmed.startsWith('/')) {
-    const base = API_BASE_URL.replace(/\/+$/, '')
+  const base = API_BASE_URL.replace(/\/+$/, '')
+  const photoEndpoint = `/public/helpers/${encodeURIComponent(helper.id)}/profile-picture`
 
-    if (base.endsWith('/api/v1') && trimmed.startsWith('/api/v1/')) {
-      return `${base}${trimmed.slice('/api/v1'.length)}`
-    }
-
-    return `${base}${trimmed}`
+  if (base.endsWith('/api/v1')) {
+    return `${base}${photoEndpoint}`
   }
 
-  return ''
+  return `${base}/api/v1${photoEndpoint}`
 }
 
 function formatDate(dateStr?: string): string {
@@ -6893,12 +6889,6 @@ function formatDate(dateStr?: string): string {
   })
 }
 
-/**
- * Backend account_status is authoritative.
- *
- * This prevents an old isDeactivated=true field from overriding
- * account_status=ACTIVE after successful reactivation.
- */
 function isHelperDeactivated(helper: AdminHelper): boolean {
   const accountStatus = String(helper.accountStatus || '').toUpperCase()
 
@@ -6993,7 +6983,8 @@ function HelperAvatar({
 
   const fullName = helper.fullName || 'Helper'
   const avatarSeed = helper.id || fullName
-  const resolvedPhotoUrl = resolveHelperPhotoUrl(helper.photoObjectKey)
+  // const resolvedPhotoUrl = resolveHelperPhotoUrl(helper.photoObjectKey)
+  const resolvedPhotoUrl = resolveHelperPhotoUrl(helper)
 
   useEffect(() => {
     setImgError(false)
@@ -7149,7 +7140,7 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
           {loading && !helper && (
             <div className="flex flex-col items-center py-14">
               <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-primary)]" />
-              <p className="hm-muted mt-3 text-sm">Loading helper details…</p>
+              <p className="hm-muted mt-3 text-sm">Loading helper details�</p>
             </div>
           )}
 
@@ -7225,7 +7216,7 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
                   </div>
                 </div>
               </section>
-
+              {/*
               <section className="hm-photo-key">
                 <div className="flex items-center gap-2 font-semibold">
                   <ImageIcon className="h-4 w-4 text-[var(--hm-primary)]" />
@@ -7262,6 +7253,49 @@ function DetailModal({ helperId, initialData, onClose, onHelperLoaded }: DetailM
 
                           <p className="hm-muted mt-1 break-all font-mono text-xs">
                             {helper.photoObjectKey}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })()
+                ) : (
+                  <p className="hm-muted mt-2 text-sm">No profile photo uploaded</p>
+                )}
+              </section> */}
+
+              <section className="hm-photo-key">
+                <div className="flex items-center gap-2 font-semibold">
+                  <ImageIcon className="h-4 w-4 text-[var(--hm-primary)]" />
+                  Profile Photo
+                </div>
+
+                {helper.photoObjectKey ? (
+                  (() => {
+                    const photoUrl = resolveHelperPhotoUrl(helper)
+
+                    return (
+                      <div className="mt-3 flex items-center gap-4">
+                        {photoUrl && !photoFailed ? (
+                          <img
+                            src={photoUrl}
+                            alt={`${helper.fullName} profile`}
+                            onError={() => setPhotoFailed(true)}
+                            className="h-20 w-20 rounded-xl border border-[var(--hm-border)] object-cover"
+                          />
+                        ) : (
+                          <div className="hm-photo-placeholder">
+                            <ImageIcon className="h-5 w-5" />
+                          </div>
+                        )}
+
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold">
+                            {photoFailed ? 'Profile photo unavailable' : 'Profile photo'}
+                          </p>
+                          <p className="hm-muted mt-1 text-xs">
+                            {photoFailed
+                              ? 'The profile photo could not be loaded.'
+                              : 'Helper profile picture'}
                           </p>
                         </div>
                       </div>
@@ -7465,7 +7499,7 @@ function DeactivateModal({ helper, onClose, onSuccess }: DeactivateModalProps) {
             className="hm-danger-solid-button"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {submitting ? 'Deactivating…' : 'Deactivate Account'}
+            {submitting ? 'Deactivating�' : 'Deactivate Account'}
           </button>
         </div>
       </div>
@@ -7583,7 +7617,7 @@ function ReactivateModal({ helper, onClose, onSuccess }: ReactivateModalProps) {
             className="hm-success-solid-button"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {submitting ? 'Reactivating…' : 'Reactivate Account'}
+            {submitting ? 'Reactivating�' : 'Reactivate Account'}
           </button>
         </div>
       </div>
@@ -7907,7 +7941,7 @@ export default function HelperManagement() {
   /* ------------------------------------------------------------------------ */
 
   return (
-    <div className="helper-management-page">
+    <div className="helper-management-page admin-page-background">
       <style>{`
         :root {
           --hm-primary: var(--primary-color, var(--color-primary, var(--theme-primary, var(--primary, var(--accent-color, #EC4899)))));
@@ -7960,8 +7994,12 @@ export default function HelperManagement() {
           box-sizing: border-box;
           padding: 20px 24px 34px;
           color: var(--hm-text);
-          background: transparent;
+
         }
+
+
+
+
 
         .helper-management-page *,
         .helper-management-page *::before,
@@ -8851,7 +8889,7 @@ export default function HelperManagement() {
           aria-label="Refresh helper directory"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          {loading ? 'Refreshing…' : 'Refresh'}
+          {loading ? 'Refreshing�' : 'Refresh'}
         </button>
       </div>
 
@@ -8948,7 +8986,7 @@ export default function HelperManagement() {
 
             <input
               type="search"
-              placeholder="Search by name, ID, phone, email…"
+              placeholder="Search by name, ID, phone, email�"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="hm-filter-input"
@@ -9093,7 +9131,7 @@ export default function HelperManagement() {
                   <td colSpan={8}>
                     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
                       <Loader2 className="h-7 w-7 animate-spin text-[var(--hm-primary)]" />
-                      <span className="hm-muted text-sm">Loading helper directory…</span>
+                      <span className="hm-muted text-sm">Loading helper directory�</span>
                     </div>
                   </td>
                 </tr>
@@ -9185,7 +9223,7 @@ export default function HelperManagement() {
 
                             <p className="hm-muted mt-0.5 text-xs">
                               ID: {helper.id || EMPTY_VALUE}
-                              {helper.city ? ` · ${helper.city}` : ''}
+                              {helper.city ? ` � ${helper.city}` : ''}
                             </p>
                           </div>
                         </div>
@@ -9348,7 +9386,7 @@ export default function HelperManagement() {
           {loading && (
             <span className="hm-muted inline-flex items-center gap-1.5 text-xs">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Updating…
+              Updating�
             </span>
           )}
         </div>
